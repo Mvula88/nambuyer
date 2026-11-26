@@ -1,0 +1,296 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase-client";
+import {
+  damageTypeLabels,
+  discountPercent,
+  errorMessage,
+  formatCurrency,
+  formatDateTime,
+  listingTitle,
+  vehicleStatusLabels,
+} from "@/lib/utils";
+import { ListingStatus, ListingWithPhotos } from "@/types";
+import StatusBadge from "@/components/StatusBadge";
+import OffersList, { BidWithBidder } from "@/components/OffersList";
+
+type AdminListingDetail = ListingWithPhotos & {
+  seller: { id: string; full_name: string; location: string | null; created_at: string } | null;
+};
+
+const inputClass =
+  "w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40 input-modern text-sm";
+
+function Field({ label, value, danger }: { label: string; value: React.ReactNode; danger?: boolean }) {
+  return (
+    <div>
+      <p className="text-stone-400 text-xs">{label}</p>
+      <p className={`font-medium capitalize ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
+    </div>
+  );
+}
+
+export default function AdminListingDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const id = params.id as string;
+
+  const [listing, setListing] = useState<AdminListingDetail | null>(null);
+  const [sellerPhone, setSellerPhone] = useState<string | null>(null);
+  const [sellerListingCount, setSellerListingCount] = useState(0);
+  const [bids, setBids] = useState<BidWithBidder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const fetchData = useCallback(async () => {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("listings")
+      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(id, full_name, location, created_at)")
+      .eq("id", id)
+      .single();
+
+    if (!data) {
+      router.push("/admin/listings");
+      return;
+    }
+    const l = data as AdminListingDetail;
+    setListing(l);
+    setReason(l.rejection_reason || "");
+
+    const [{ data: contact }, { count }, { data: bidData }] = await Promise.all([
+      supabase.from("profile_contacts").select("phone").eq("user_id", l.seller_id).single(),
+      supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", l.seller_id),
+      supabase
+        .from("bids")
+        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location)")
+        .eq("listing_id", id)
+        .order("amount", { ascending: false }),
+    ]);
+    setSellerPhone(contact?.phone || null);
+    setSellerListingCount(count || 0);
+    setBids((bidData as BidWithBidder[]) || []);
+    setLoading(false);
+  }, [id, router]);
+
+  useEffect(() => {
+    // Async fetch: state is set after the request resolves
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+fetchData();
+  }, [fetchData]);
+
+  const setStatus = async (status: ListingStatus) => {
+    if (status === "rejected" && !reason.trim()) {
+      setMessage("Failed: please give the seller a reason for rejecting.");
+      return;
+    }
+    setSaving(true);
+    setMessage("");
+    const { error } = await createClient()
+      .from("listings")
+      .update({ status, rejection_reason: status === "rejected" ? reason.trim() : null })
+      .eq("id", id);
+    setMessage(error ? `Failed: ${errorMessage(error)}` : `Listing marked as ${status}.`);
+    setSaving(false);
+    fetchData();
+  };
+
+  const deleteListing = async () => {
+    if (!listing || !confirm("Permanently delete this listing, its photos, offers and chats?")) return;
+    const supabase = createClient();
+    const paths = listing.listing_photos.map((p) => p.photo_path);
+    if (paths.length) await supabase.storage.from("car-photos").remove(paths);
+    const { error } = await supabase.from("listings").delete().eq("id", id);
+    if (error) {
+      setMessage(`Failed: ${errorMessage(error)}`);
+      return;
+    }
+    router.push("/admin/listings");
+  };
+
+  if (loading || !listing) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <p className="text-stone-400">Loading listing...</p>
+      </div>
+    );
+  }
+
+  const photos = [...listing.listing_photos].sort((a, b) => a.position - b.position);
+  const discount = discountPercent(listing);
+  const damaged = listing.vehicle_status === "accident_damaged";
+
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <Link href="/admin/listings" className="text-sm text-brand-600 hover:text-brand-700 mb-1 inline-block">
+            &larr; Back to Listings
+          </Link>
+          <h1 className="text-2xl font-bold text-stone-900">{listingTitle(listing)}</h1>
+          <p className="text-stone-400 text-sm">Submitted {formatDateTime(listing.created_at)}</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <StatusBadge status={listing.status} />
+          <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium">
+            View public page
+          </Link>
+        </div>
+      </div>
+
+      {message && (
+        <div
+          className={`p-3 rounded-xl mb-6 text-sm ${
+            message.startsWith("Failed")
+              ? "bg-red-50 border border-red-200 text-red-600"
+              : "bg-brand-50 border border-brand-200 text-brand-600"
+          }`}
+        >
+          {message}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Photos ({photos.length})</h2>
+            <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
+              {photos.map((p) => (
+                <button key={p.id} onClick={() => setLightbox(p.photo_url)} className="aspect-square rounded-lg overflow-hidden bg-stone-100">
+                  <img src={p.photo_url} alt="" className="w-full h-full object-cover hover:opacity-90" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Car details</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+              <Field label="Make" value={listing.make} />
+              <Field label="Model" value={listing.model} />
+              <Field label="Year" value={listing.year} />
+              <Field label="Mileage" value={`${listing.mileage.toLocaleString()} km`} />
+              <Field label="Color" value={listing.color} />
+              <Field label="Transmission" value={listing.transmission} />
+              <Field label="Fuel" value={listing.fuel_type} />
+              <Field label="Condition" value={listing.condition} />
+              <Field label="Vehicle status" value={vehicleStatusLabels[listing.vehicle_status]} danger={damaged} />
+              <Field label="Location" value={listing.location} />
+              <Field label="Sale type" value={listing.sale_type === "auction" ? `Auction (${listing.auction_days || 7} days)` : "Offers"} />
+              {listing.auction_ends_at && <Field label="Auction ends" value={formatDateTime(listing.auction_ends_at)} />}
+              <Field label="Asking price" value={formatCurrency(listing.asking_price)} />
+              <Field label="Market value (seller's claim)" value={listing.market_value ? formatCurrency(listing.market_value) : "—"} />
+              {discount && <Field label="Discount" value={`${discount}% below market`} />}
+            </div>
+
+            {damaged && (
+              <div className="mt-4 pt-4 border-t border-stone-100 grid grid-cols-2 gap-4 text-sm">
+                <Field label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                <Field label="Drivable" value={listing.is_drivable ? "Yes" : "No"} />
+                {listing.damage_description && (
+                  <div className="col-span-2">
+                    <p className="text-stone-400 text-xs">Damage description</p>
+                    <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.damage_description}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {listing.known_issues && (
+              <div className="mt-4 pt-4 border-t border-stone-100">
+                <p className="text-stone-400 text-xs">Known issues</p>
+                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.known_issues}</p>
+              </div>
+            )}
+            {listing.description && (
+              <div className="mt-4 pt-4 border-t border-stone-100">
+                <p className="text-stone-400 text-xs">Description</p>
+                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.description}</p>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Offers / bids ({bids.length})</h2>
+            <OffersList bids={bids} canRespond={false} onChanged={fetchData} />
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Review</h2>
+            {listing.status !== "active" && listing.status !== "sold" && (
+              <button
+                onClick={() => setStatus("active")}
+                disabled={saving}
+                className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
+              >
+                Approve &amp; publish
+              </button>
+            )}
+            <div>
+              <label className="block text-xs text-stone-500 mb-1">Reason (shown to the seller if rejected)</label>
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={3}
+                placeholder="e.g. Photos are blurry, price looks unrealistic, missing damage photos..."
+                className={`${inputClass} resize-none`}
+              />
+            </div>
+            {listing.status !== "rejected" && (
+              <button
+                onClick={() => setStatus("rejected")}
+                disabled={saving}
+                className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold disabled:opacity-50"
+              >
+                Reject
+              </button>
+            )}
+            {listing.status === "active" && (
+              <button
+                onClick={() => setStatus("withdrawn")}
+                disabled={saving}
+                className="w-full py-2.5 rounded-xl border border-stone-300 text-stone-700 hover:bg-stone-50 text-sm font-semibold disabled:opacity-50"
+              >
+                Take down
+              </button>
+            )}
+            <button onClick={deleteListing} className="w-full py-2 text-xs text-stone-400 hover:text-red-600">
+              Delete permanently
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm text-sm space-y-3">
+            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Seller</h2>
+            <Field label="Name" value={listing.seller?.full_name || "—"} />
+            <div>
+              <p className="text-stone-400 text-xs">Phone</p>
+              {sellerPhone ? (
+                <a href={`tel:${sellerPhone}`} className="font-medium text-brand-600">
+                  {sellerPhone}
+                </a>
+              ) : (
+                <p className="text-stone-900">—</p>
+              )}
+            </div>
+            <Field label="Town" value={listing.seller?.location || "—"} />
+            <Field label="Member since" value={listing.seller ? formatDateTime(listing.seller.created_at) : "—"} />
+            <Field label="Total listings" value={sellerListingCount} />
+          </div>
+        </div>
+      </div>
+
+      {lightbox && (
+        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
+          <img src={lightbox} alt="" className="max-w-full max-h-full object-contain" />
+        </div>
+      )}
+    </div>
+  );
+}

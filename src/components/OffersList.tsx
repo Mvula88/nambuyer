@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase-client";
+import { errorMessage, formatCurrency, formatDateTime } from "@/lib/utils";
+import { Bid } from "@/types";
+import { BidStatusBadge } from "./StatusBadge";
+
+export type BidWithBidder = Bid & { bidder: { full_name: string; location: string | null } | null };
+
+/** Seller's view of offers on a listing, with accept / decline buttons. */
+export default function OffersList({
+  bids,
+  canRespond,
+  onChanged,
+  chatLinks,
+}: {
+  bids: BidWithBidder[];
+  canRespond: boolean;
+  onChanged: () => void;
+  /** Map of bidder id -> conversation id, to link to existing chats */
+  chatLinks?: Record<string, string>;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  const respond = async (bid: BidWithBidder, accept: boolean) => {
+    if (accept && !confirm(`Accept ${formatCurrency(bid.amount)} from ${bid.bidder?.full_name || "this buyer"}? The car will be marked as sold.`)) {
+      return;
+    }
+    setBusy(bid.id);
+    setError("");
+    const { error: rpcError } = await createClient().rpc("respond_to_bid", { p_bid_id: bid.id, p_accept: accept });
+    if (rpcError) setError(errorMessage(rpcError));
+    setBusy(null);
+    onChanged();
+  };
+
+  if (bids.length === 0) {
+    return <p className="text-sm text-stone-400">No offers yet.</p>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {bids.map((bid) => (
+        <div key={bid.id} className="border border-stone-200 rounded-lg p-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-bold text-stone-900">{formatCurrency(bid.amount)}</p>
+              <p className="text-xs text-stone-500">
+                {bid.bidder?.full_name || "Buyer"}
+                {bid.bidder?.location ? ` · ${bid.bidder.location}` : ""} · {formatDateTime(bid.created_at)}
+              </p>
+            </div>
+            <BidStatusBadge status={bid.status} />
+          </div>
+          {bid.message && <p className="text-sm text-stone-600 mt-2">&ldquo;{bid.message}&rdquo;</p>}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            {canRespond && bid.status === "pending" && (
+              <>
+                <button
+                  onClick={() => respond(bid, true)}
+                  disabled={busy === bid.id}
+                  className="px-3 py-1.5 rounded bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50"
+                >
+                  Accept
+                </button>
+                <button
+                  onClick={() => respond(bid, false)}
+                  disabled={busy === bid.id}
+                  className="px-3 py-1.5 rounded border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-semibold disabled:opacity-50"
+                >
+                  Decline
+                </button>
+              </>
+            )}
+            {chatLinks?.[bid.bidder_id] && (
+              <Link href={`/messages/${chatLinks[bid.bidder_id]}`} className="text-xs text-brand-600 font-medium">
+                Open chat
+              </Link>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

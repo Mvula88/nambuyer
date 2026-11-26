@@ -1,0 +1,482 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
+import OffersList, { BidWithBidder } from "@/components/OffersList";
+import { createClient } from "@/lib/supabase-client";
+import { useAuth } from "@/lib/useAuth";
+import { authHref, useHasAccount } from "@/lib/accountMemory";
+import {
+  auctionEnded,
+  damageTypeLabels,
+  discountPercent,
+  errorMessage,
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  listingTitle,
+  timeLeft,
+  vehicleStatusLabels,
+} from "@/lib/utils";
+import { Bid, ListingWithPhotos } from "@/types";
+
+type ListingDetail = ListingWithPhotos & {
+  seller: { full_name: string; location: string | null; created_at: string } | null;
+};
+
+const inputClass =
+  "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm";
+
+function Spec({ label, value, danger }: { label: string; value: React.ReactNode; danger?: boolean }) {
+  return (
+    <div>
+      <p className="text-stone-400 text-xs">{label}</p>
+      <p className={`font-medium capitalize ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
+    </div>
+  );
+}
+
+export default function ListingDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const id = params.id as string;
+  const { user, profile } = useAuth();
+  const hasAccount = useHasAccount();
+
+  const [listing, setListing] = useState<ListingDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [myBids, setMyBids] = useState<Bid[]>([]);
+  const [allBids, setAllBids] = useState<BidWithBidder[]>([]);
+  const [chatLinks, setChatLinks] = useState<Record<string, string>>({});
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const isOwner = !!user && listing?.seller_id === user.id;
+
+  const fetchListing = useCallback(async () => {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("listings")
+      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(full_name, location, created_at)")
+      .eq("id", id)
+      .single();
+    setListing((data as ListingDetail) || null);
+    setLoading(false);
+  }, [id]);
+
+  const fetchBids = useCallback(async () => {
+    if (!user || !listing) return;
+    const supabase = createClient();
+    if (listing.seller_id === user.id || profile?.is_admin) {
+      const { data } = await supabase
+        .from("bids")
+        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location)")
+        .eq("listing_id", id)
+        .order("amount", { ascending: false });
+      setAllBids((data as BidWithBidder[]) || []);
+
+      const { data: convs } = await supabase.from("conversations").select("id, buyer_id").eq("listing_id", id);
+      setChatLinks(Object.fromEntries((convs || []).map((c) => [c.buyer_id, c.id])));
+    }
+    if (listing.seller_id !== user.id) {
+      const { data } = await supabase
+        .from("bids")
+        .select("*")
+        .eq("listing_id", id)
+        .eq("bidder_id", user.id)
+        .order("created_at", { ascending: false });
+      setMyBids((data as Bid[]) || []);
+    }
+  }, [user, profile, listing, id]);
+
+  useEffect(() => {
+    // Async fetch: state is set after the request resolves
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+fetchListing();
+  }, [fetchListing]);
+
+  useEffect(() => {
+    // Async fetch: state is set after the request resolves
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+fetchBids();
+  }, [fetchBids]);
+
+  const refresh = () => {
+    fetchListing();
+    fetchBids();
+  };
+
+  const requireLogin = () => {
+    if (!user) {
+      router.push(authHref(hasAccount, `/cars/${id}`));
+      return false;
+    }
+    return true;
+  };
+
+  const placeBid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!requireLogin() || !listing) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: insertError } = await createClient()
+      .from("bids")
+      .insert({ listing_id: id, bidder_id: user!.id, amount: Number(amount), message: note || null });
+    if (insertError) {
+      setError(errorMessage(insertError));
+    } else {
+      setAmount("");
+      setNote("");
+      setNotice(listing.sale_type === "auction" ? "Your bid has been placed." : "Your offer was sent to the seller.");
+      refresh();
+    }
+    setBusy(false);
+  };
+
+  const withdraw = async (bidId: string) => {
+    const { error: rpcError } = await createClient().rpc("withdraw_bid", { p_bid_id: bidId });
+    if (rpcError) setError(errorMessage(rpcError));
+    refresh();
+  };
+
+  const messageSeller = async () => {
+    if (!requireLogin()) return;
+    setBusy(true);
+    const { data, error: rpcError } = await createClient().rpc("start_conversation", { p_listing_id: id });
+    if (rpcError) {
+      setError(errorMessage(rpcError));
+      setBusy(false);
+      return;
+    }
+    router.push(`/messages/${data}`);
+  };
+
+  const setStatus = async (status: "withdrawn" | "sold" | "pending") => {
+    const label = { withdrawn: "remove this listing", sold: "mark this car as sold", pending: "resubmit for approval" }[status];
+    if (!confirm(`Are you sure you want to ${label}?`)) return;
+    const { error: updateError } = await createClient().from("listings").update({ status }).eq("id", id);
+    if (updateError) setError(errorMessage(updateError));
+    refresh();
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navbar />
+        <div className="pt-40 text-center text-stone-400">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navbar />
+        <div className="pt-40 pb-20 text-center">
+          <p className="text-stone-500">This car isn&apos;t available.</p>
+          <Link href="/cars" className="text-brand-600 font-medium text-sm mt-2 inline-block">
+            Browse other cars
+          </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const photos = [...listing.listing_photos].sort((a, b) => a.position - b.position);
+  const discount = discountPercent(listing);
+  const damaged = listing.vehicle_status === "accident_damaged";
+  const isAuction = listing.sale_type === "auction";
+  const ended = auctionEnded(listing);
+  const open = listing.status === "active" && !ended;
+  const minBid = isAuction ? Math.max(listing.asking_price, (listing.highest_bid || 0) + 500) : 1;
+
+  return (
+    <div className="min-h-screen bg-stone-50">
+      <Navbar />
+
+      <main className="pt-24 md:pt-28 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link href="/cars" className="text-sm text-brand-600 hover:text-brand-700 mb-4 inline-block">
+            &larr; All cars
+          </Link>
+
+          {(isOwner || profile?.is_admin) && listing.status !== "active" && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 bg-white border border-stone-200 rounded-lg px-4 py-3 text-sm">
+              <StatusBadge status={listing.status} />
+              {listing.status === "pending" && <span className="text-stone-600">Our team is reviewing this listing. Only you can see it for now.</span>}
+              {listing.status === "rejected" && (
+                <span className="text-red-700">Not approved{listing.rejection_reason ? `: ${listing.rejection_reason}` : "."}</span>
+              )}
+              {profile?.is_admin && (
+                <Link href={`/admin/listings/${listing.id}`} className="text-brand-600 font-medium ml-auto">
+                  Review in admin
+                </Link>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left: photos + details */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+                <div className="relative aspect-[16/10] bg-stone-100">
+                  {photos[activePhoto] ? (
+                    <img src={photos[activePhoto].photo_url} alt={listingTitle(listing)} className="w-full h-full object-contain bg-stone-100" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-stone-300">No photos</div>
+                  )}
+                  {listing.status === "sold" && (
+                    <div className="absolute top-4 left-4 bg-stone-900 text-white font-bold px-3 py-1 rounded">SOLD</div>
+                  )}
+                </div>
+                {photos.length > 1 && (
+                  <div className="flex gap-2 p-3 overflow-x-auto">
+                    {photos.map((p, i) => (
+                      <button
+                        key={p.id}
+                        onClick={() => setActivePhoto(i)}
+                        className={`shrink-0 w-20 h-16 rounded overflow-hidden border-2 ${i === activePhoto ? "border-brand-600" : "border-transparent"}`}
+                      >
+                        <img src={p.photo_url} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white rounded-xl border border-stone-200 p-5">
+                <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Vehicle details</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <Spec label="Make" value={listing.make} />
+                  <Spec label="Model" value={listing.model} />
+                  <Spec label="Year" value={listing.year} />
+                  <Spec label="Mileage" value={`${listing.mileage.toLocaleString()} km`} />
+                  <Spec label="Color" value={listing.color} />
+                  <Spec label="Transmission" value={listing.transmission} />
+                  <Spec label="Fuel" value={listing.fuel_type} />
+                  <Spec label="Condition" value={listing.condition} />
+                  <Spec label="Status" value={vehicleStatusLabels[listing.vehicle_status]} danger={damaged} />
+                  <Spec label="Location" value={listing.location} />
+                </div>
+
+                {damaged && (
+                  <div className="mt-5 pt-5 border-t border-stone-100">
+                    <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-3">Damage report</p>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <Spec label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                      <Spec label="Drivable" value={listing.is_drivable ? "Yes" : "No"} danger={!listing.is_drivable} />
+                    </div>
+                    {listing.damage_description && (
+                      <p className="text-sm text-stone-700 mt-3 whitespace-pre-line">{listing.damage_description}</p>
+                    )}
+                  </div>
+                )}
+
+                {listing.known_issues && (
+                  <div className="mt-5 pt-5 border-t border-stone-100">
+                    <p className="text-stone-400 text-xs">Known issues</p>
+                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line">{listing.known_issues}</p>
+                  </div>
+                )}
+
+                {listing.description && (
+                  <div className="mt-5 pt-5 border-t border-stone-100">
+                    <p className="text-stone-400 text-xs">From the seller</p>
+                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line">{listing.description}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: price + actions */}
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl border border-stone-200 p-5 lg:sticky lg:top-28">
+                <h1 className="text-xl font-bold text-stone-900">{listingTitle(listing)}</h1>
+                <p className="text-xs text-stone-500 mt-0.5">Listed {formatDate(listing.created_at)}</p>
+
+                <div className="mt-4">
+                  <p className="text-xs text-stone-400">{isAuction ? "Starting price" : "Asking price"}</p>
+                  <p className="text-3xl font-bold text-stone-900">{formatCurrency(listing.asking_price)}</p>
+                  {discount && listing.market_value && (
+                    <p className="text-sm mt-1">
+                      <span className="text-stone-400 line-through mr-2">{formatCurrency(listing.market_value)}</span>
+                      <span className="text-brand-700 font-semibold">{discount}% below market</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3 text-sm bg-stone-50 rounded-lg p-3">
+                  <div>
+                    <p className="text-xs text-stone-400">{isAuction ? "Highest bid" : "Best offer"}</p>
+                    <p className="font-bold text-stone-900">{listing.highest_bid ? formatCurrency(listing.highest_bid) : "None yet"}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-stone-400">{isAuction ? "Bids" : "Offers"}</p>
+                    <p className="font-bold text-stone-900">{listing.bid_count}</p>
+                  </div>
+                  {isAuction && listing.auction_ends_at && (
+                    <div className="col-span-2">
+                      <p className="text-xs text-stone-400">Auction ends</p>
+                      <p className={`font-bold ${ended ? "text-red-600" : "text-stone-900"}`}>
+                        {ended ? "Ended" : timeLeft(listing.auction_ends_at)} · {formatDateTime(listing.auction_ends_at)}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {error && <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+                {notice && <div className="mt-4 bg-brand-50 border border-brand-200 text-brand-700 px-3 py-2 rounded text-sm">{notice}</div>}
+
+                {/* Buyer actions */}
+                {!user && open && (
+                  <Link
+                    href={authHref(hasAccount, `/cars/${id}`)}
+                    className="mt-5 block w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm text-center"
+                  >
+                    {hasAccount ? "Log in" : "Sign up"} to {isAuction ? "bid" : "make an offer"}
+                  </Link>
+                )}
+
+                {user && !isOwner && open && (
+                  <form onSubmit={placeBid} className="mt-5 space-y-3">
+                    <label className="block text-sm font-medium text-stone-700">
+                      {isAuction ? "Your bid" : "Make an offer"}
+                    </label>
+                    <div className="relative">
+                      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                        <span className="text-stone-500 font-medium text-sm">N$</span>
+                      </div>
+                      <input
+                        type="number"
+                        required
+                        min={minBid}
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder={isAuction ? `${minBid} or more` : `e.g. ${Math.round(listing.asking_price * 0.9)}`}
+                        className={`${inputClass} pl-10`}
+                      />
+                    </div>
+                    <textarea
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      rows={2}
+                      placeholder="Optional note to the seller (e.g. cash buyer, can collect this week)"
+                      className={`${inputClass} resize-none`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="w-full py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm disabled:bg-stone-300"
+                    >
+                      {isAuction ? "Place bid" : "Send offer"}
+                    </button>
+                  </form>
+                )}
+
+                {!isOwner && (listing.status === "active" || listing.status === "sold") && (
+                  <button
+                    onClick={messageSeller}
+                    disabled={busy}
+                    className="mt-3 w-full py-3 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-900 font-semibold text-sm"
+                  >
+                    Message seller
+                  </button>
+                )}
+
+                {!isOwner && !open && listing.status === "active" && ended && (
+                  <p className="mt-4 text-sm text-stone-500">This auction has ended. The seller is choosing a buyer.</p>
+                )}
+
+                {myBids.length > 0 && (
+                  <div className="mt-5 pt-4 border-t border-stone-100">
+                    <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Your offers</p>
+                    <div className="space-y-2">
+                      {myBids.map((b) => (
+                        <div key={b.id} className="flex items-center justify-between text-sm">
+                          <span className="font-semibold text-stone-900">{formatCurrency(b.amount)}</span>
+                          <div className="flex items-center gap-2">
+                            <BidStatusBadge status={b.status} />
+                            {b.status === "pending" && (
+                              <button onClick={() => withdraw(b.id)} className="text-xs text-stone-500 hover:text-red-600">
+                                Withdraw
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Seller actions */}
+                {isOwner && (
+                  <div className="mt-5 pt-4 border-t border-stone-100 space-y-2">
+                    <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Your listing</p>
+                    <div className="flex flex-wrap gap-2">
+                      {listing.status === "active" && (
+                        <button onClick={() => setStatus("sold")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
+                          Mark as sold
+                        </button>
+                      )}
+                      {listing.status === "rejected" && (
+                        <button onClick={() => setStatus("pending")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
+                          Resubmit
+                        </button>
+                      )}
+                      {["active", "pending", "rejected"].includes(listing.status) && (
+                        <button onClick={() => setStatus("withdrawn")} className="px-3 py-2 rounded border border-red-200 text-red-600 text-sm hover:bg-red-50">
+                          Remove listing
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {listing.seller && (
+                  <div className="mt-5 pt-4 border-t border-stone-100 text-sm">
+                    <p className="text-xs text-stone-400">Seller</p>
+                    <p className="font-medium text-stone-900">{listing.seller.full_name || "NamBuyer member"}</p>
+                    <p className="text-xs text-stone-500">
+                      {listing.seller.location ? `${listing.seller.location} · ` : ""}Member since {formatDate(listing.seller.created_at)}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {(isOwner || profile?.is_admin) && (
+                <div className="bg-white rounded-xl border border-stone-200 p-5">
+                  <h2 className="font-semibold text-stone-900 mb-3 text-sm uppercase tracking-wider">
+                    {isAuction ? "Bids" : "Offers"} received
+                  </h2>
+                  <OffersList
+                    bids={allBids}
+                    canRespond={isOwner && listing.status === "active"}
+                    onChanged={refresh}
+                    chatLinks={chatLinks}
+                  />
+                </div>
+              )}
+
+              <p className="text-xs text-stone-400 px-1">
+                Safety tip: always view the car and check the papers (NaTIS registration) before paying. Never pay a deposit to
+                someone you haven&apos;t met.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

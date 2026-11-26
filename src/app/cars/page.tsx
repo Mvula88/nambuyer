@@ -1,0 +1,164 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ListingCard from "@/components/ListingCard";
+import { createClient } from "@/lib/supabase-client";
+import { carMakes, discountPercent, namibianTowns } from "@/lib/utils";
+import { ListingWithPhotos } from "@/types";
+
+const filterClass =
+  "bg-white border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40";
+
+function BrowseCars() {
+  const searchParams = useSearchParams();
+  const [listings, setListings] = useState<ListingWithPhotos[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState(searchParams.get("q") || "");
+  const [make, setMake] = useState("");
+  const [condition, setCondition] = useState(searchParams.get("type") || "");
+  const [saleType, setSaleType] = useState(searchParams.get("sale") || "");
+  const [location, setLocation] = useState(searchParams.get("location") || "");
+  const [dealsOnly, setDealsOnly] = useState(searchParams.get("deals") === "1");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [showSold, setShowSold] = useState(false);
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      setLoading(true);
+      const supabase = createClient();
+      let query = supabase
+        .from("listings")
+        .select("*, listing_photos(*)")
+        .in("status", showSold ? ["active", "sold"] : ["active"]);
+
+      if (make) query = query.eq("make", make);
+      if (condition === "damaged") query = query.eq("vehicle_status", "accident_damaged");
+      if (condition === "rebuilt") query = query.eq("vehicle_status", "rebuilt");
+      if (condition === "running") query = query.eq("vehicle_status", "used");
+      if (dealsOnly) query = query.not("market_value", "is", null);
+      if (saleType) query = query.eq("sale_type", saleType);
+      if (location) query = query.eq("location", location);
+      if (maxPrice) query = query.lte("asking_price", Number(maxPrice));
+
+      if (sort === "price_asc") query = query.order("asking_price", { ascending: true });
+      else if (sort === "price_desc") query = query.order("asking_price", { ascending: false });
+      else query = query.order("created_at", { ascending: false });
+
+      const { data } = await query.limit(120);
+      setListings((data as ListingWithPhotos[]) || []);
+      setLoading(false);
+    };
+    fetchListings();
+  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly]);
+
+  const term = search.trim().toLowerCase();
+  const filtered = listings.filter(
+    (l) =>
+      (!term || `${l.year} ${l.make} ${l.model} ${l.color}`.toLowerCase().includes(term)) &&
+      (!dealsOnly || discountPercent(l) !== null)
+  );
+
+  return (
+    <main className="pt-28 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">Bargain & damaged cars</h1>
+          <p className="mt-1 text-stone-500 text-sm">Below-market deals from sellers across Namibia. Make an offer or bid.</p>
+        </div>
+
+        <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search model, year..."
+            className={`${filterClass} col-span-2`}
+          />
+          <select value={make} onChange={(e) => setMake(e.target.value)} className={filterClass}>
+            <option value="">All makes</option>
+            {carMakes.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <select value={condition} onChange={(e) => setCondition(e.target.value)} className={filterClass}>
+            <option value="">Any condition</option>
+            <option value="damaged">Accident-damaged</option>
+            <option value="rebuilt">Rebuilt</option>
+            <option value="running">Running / used</option>
+          </select>
+          <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
+            <option value="">Offers & auctions</option>
+            <option value="offers">Offers only</option>
+            <option value="auction">Auctions only</option>
+          </select>
+          <select value={location} onChange={(e) => setLocation(e.target.value)} className={filterClass}>
+            <option value="">All of Namibia</option>
+            {namibianTowns.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          <input
+            type="number"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="Max price N$"
+            className={filterClass}
+          />
+        </div>
+
+        <div className="flex items-center justify-between mb-4 text-sm">
+          <p className="text-stone-500">
+            {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
+          </p>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+              <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
+              Below market only
+            </label>
+            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+              <input type="checkbox" checked={showSold} onChange={(e) => setShowSold(e.target.checked)} />
+              Show sold
+            </label>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className={filterClass}>
+              <option value="newest">Newest first</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+            </select>
+          </div>
+        </div>
+
+        {!loading && filtered.length === 0 ? (
+          <div className="text-center py-20 border border-dashed border-stone-200 rounded-xl">
+            <p className="text-stone-500">No cars match your filters yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {filtered.map((l) => (
+              <ListingCard key={l.id} listing={l} />
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default function CarsPage() {
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <Suspense>
+        <BrowseCars />
+      </Suspense>
+      <Footer />
+    </div>
+  );
+}

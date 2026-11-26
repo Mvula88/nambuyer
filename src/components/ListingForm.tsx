@@ -1,0 +1,598 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase-client";
+import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/utils";
+import PhotoUploader from "./PhotoUploader";
+
+interface FormData {
+  make: string;
+  model: string;
+  year: string;
+  mileage: string;
+  color: string;
+  transmission: string;
+  fuel_type: string;
+  condition: string;
+  vehicle_status: string;
+  damage_type: string;
+  is_drivable: string;
+  damage_description: string;
+  known_issues: string;
+  description: string;
+  asking_price: string;
+  market_value: string;
+  sale_type: string;
+  auction_days: string;
+  location: string;
+}
+
+const inputClass =
+  "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm";
+const selectClass =
+  "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm appearance-none cursor-pointer";
+const labelClass = "block text-sm font-medium text-stone-700 mb-1";
+
+const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Price & how to sell"];
+const TOTAL_STEPS = 5;
+
+function SelectWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+        <svg className="h-4 w-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function ChoiceGroup({
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  name: string;
+  value: string;
+  options: { value: string; label: string; hint?: string }[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="flex gap-3 mt-1">
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={`flex-1 flex flex-col items-center justify-center px-4 py-3 rounded-lg border cursor-pointer transition-colors text-sm font-medium text-center ${
+            value === o.value
+              ? "border-brand-600 bg-brand-50 text-brand-700"
+              : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
+          }`}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            onChange={(e) => onChange(e.target.value)}
+            className="hidden"
+          />
+          {o.label}
+          {o.hint && <span className="text-xs font-normal text-stone-500 mt-0.5">{o.hint}</span>}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export default function ListingForm({ userId, defaultLocation }: { userId: string; defaultLocation?: string | null }) {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState<FormData>({
+    make: "",
+    model: "",
+    year: "",
+    mileage: "",
+    color: "",
+    transmission: "",
+    fuel_type: "",
+    condition: "",
+    vehicle_status: "",
+    damage_type: "",
+    is_drivable: "",
+    damage_description: "",
+    known_issues: "",
+    description: "",
+    asking_price: "",
+    market_value: "",
+    sale_type: "offers",
+    auction_days: "7",
+    location: defaultLocation && namibianTowns.includes(defaultLocation) ? defaultLocation : "",
+  });
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const updateField = (field: keyof FormData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const damaged = formData.vehicle_status === "accident_damaged";
+  const price = Number(formData.asking_price);
+  const market = Number(formData.market_value);
+
+  const canContinue = () => {
+    switch (step) {
+      case 1:
+        return !!(formData.make && formData.model && formData.year);
+      case 2:
+        return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
+      case 3:
+        if (!formData.vehicle_status) return false;
+        return damaged ? !!(formData.damage_type && formData.is_drivable && formData.damage_description) : true;
+      case 4:
+        return photos.length >= 3;
+      case 5:
+        return price > 0 && !!formData.location && (!formData.market_value || market > 0);
+      default:
+        return false;
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!canContinue()) return;
+    setSubmitting(true);
+    setError("");
+
+    try {
+      const supabase = createClient();
+
+      const { data: listing, error: insertError } = await supabase
+        .from("listings")
+        .insert({
+          seller_id: userId,
+          make: formData.make,
+          model: formData.model,
+          year: parseInt(formData.year),
+          mileage: parseInt(formData.mileage),
+          color: formData.color,
+          transmission: formData.transmission,
+          fuel_type: formData.fuel_type,
+          condition: formData.condition,
+          vehicle_status: formData.vehicle_status,
+          damage_type: damaged ? formData.damage_type : null,
+          is_drivable: damaged ? formData.is_drivable === "yes" : null,
+          damage_description: damaged ? formData.damage_description : null,
+          known_issues: formData.known_issues || null,
+          description: formData.description || null,
+          location: formData.location,
+          asking_price: price,
+          market_value: formData.market_value ? market : null,
+          sale_type: formData.sale_type,
+          auction_days: formData.sale_type === "auction" ? Number(formData.auction_days) : null,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
+      for (let i = 0; i < photos.length; i++) {
+        const file = photos[i];
+        const fileExt = file.name.split(".").pop();
+        const filePath = `${userId}/${listing.id}/${i}-${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabase.storage.from("car-photos").upload(filePath, file);
+        if (uploadError) {
+          console.error("Photo upload error:", uploadError);
+          continue;
+        }
+
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("car-photos").getPublicUrl(filePath);
+
+        await supabase.from("listing_photos").insert({
+          listing_id: listing.id,
+          photo_url: publicUrl,
+          photo_path: filePath,
+          position: i,
+        });
+      }
+
+      router.push("/account?listed=1");
+    } catch (err) {
+      console.error("Listing error:", err);
+      setError(errorMessage(err, "Could not create your listing. Please try again."));
+      setSubmitting(false);
+    }
+  };
+
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <div className="bg-white border border-stone-200 rounded-lg p-5 md:p-7">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <p className="text-xs text-stone-400">
+            Step {step} of {TOTAL_STEPS}
+          </p>
+          <p className="text-sm font-semibold text-stone-900 mt-0.5">{stepTitles[step - 1]}</p>
+        </div>
+        <div className="flex gap-1">
+          {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s) => (
+            <div key={s} className={`w-2 h-2 rounded-full ${step >= s ? "bg-brand-600" : "bg-stone-200"}`} />
+          ))}
+        </div>
+      </div>
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2.5 rounded mb-5 text-sm">{error}</div>
+      )}
+
+      {step === 1 && (
+        <div className="space-y-5">
+          <div>
+            <label className={labelClass}>Make</label>
+            <SelectWrapper>
+              <select value={formData.make} onChange={(e) => updateField("make", e.target.value)} className={selectClass}>
+                <option value="">Select make</option>
+                {carMakes.map((make) => (
+                  <option key={make} value={make}>
+                    {make}
+                  </option>
+                ))}
+              </select>
+            </SelectWrapper>
+          </div>
+
+          <div>
+            <label className={labelClass}>Model</label>
+            <input
+              type="text"
+              value={formData.model}
+              onChange={(e) => updateField("model", e.target.value)}
+              placeholder="e.g. Hilux, Polo, X5"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>Year</label>
+            <SelectWrapper>
+              <select value={formData.year} onChange={(e) => updateField("year", e.target.value)} className={selectClass}>
+                <option value="">Select year</option>
+                {Array.from({ length: 35 }, (_, i) => currentYear - i).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </SelectWrapper>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className={labelClass}>Mileage (km)</label>
+              <input
+                type="number"
+                value={formData.mileage}
+                onChange={(e) => updateField("mileage", e.target.value)}
+                placeholder="e.g. 85000"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Color</label>
+              <input
+                type="text"
+                value={formData.color}
+                onChange={(e) => updateField("color", e.target.value)}
+                placeholder="e.g. White, Silver"
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Transmission</label>
+            <SelectWrapper>
+              <select
+                value={formData.transmission}
+                onChange={(e) => updateField("transmission", e.target.value)}
+                className={selectClass}
+              >
+                <option value="">Select</option>
+                <option value="manual">Manual</option>
+                <option value="automatic">Automatic</option>
+              </select>
+            </SelectWrapper>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className={labelClass}>Fuel Type</label>
+              <SelectWrapper>
+                <select
+                  value={formData.fuel_type}
+                  onChange={(e) => updateField("fuel_type", e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="">Select</option>
+                  <option value="petrol">Petrol</option>
+                  <option value="diesel">Diesel</option>
+                </select>
+              </SelectWrapper>
+            </div>
+            <div>
+              <label className={labelClass}>Overall Condition</label>
+              <SelectWrapper>
+                <select
+                  value={formData.condition}
+                  onChange={(e) => updateField("condition", e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="">Select</option>
+                  <option value="excellent">Excellent</option>
+                  <option value="good">Good</option>
+                  <option value="fair">Fair</option>
+                  <option value="poor">Poor</option>
+                </select>
+              </SelectWrapper>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-5">
+          <div>
+            <label className={labelClass}>Vehicle Status</label>
+            <SelectWrapper>
+              <select
+                value={formData.vehicle_status}
+                onChange={(e) => updateField("vehicle_status", e.target.value)}
+                className={selectClass}
+              >
+                <option value="">Select</option>
+                <option value="used">Used (runs fine)</option>
+                <option value="rebuilt">Rebuilt</option>
+                <option value="accident_damaged">Accident Damaged / Write-Off</option>
+              </select>
+            </SelectWrapper>
+          </div>
+
+          {damaged && (
+            <div className="border border-stone-200 rounded p-4 space-y-4">
+              <p className="text-sm font-medium text-stone-900">Damage Details</p>
+
+              <div>
+                <label className={labelClass}>Type of Damage</label>
+                <SelectWrapper>
+                  <select
+                    value={formData.damage_type}
+                    onChange={(e) => updateField("damage_type", e.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="">Select</option>
+                    <option value="front">Front Collision</option>
+                    <option value="rear">Rear Collision</option>
+                    <option value="side">Side Impact</option>
+                    <option value="rollover">Rollover</option>
+                    <option value="flood">Flood Damage</option>
+                    <option value="fire">Fire Damage</option>
+                    <option value="hail">Hail Damage</option>
+                    <option value="multiple">Multiple / Extensive</option>
+                  </select>
+                </SelectWrapper>
+              </div>
+
+              <div>
+                <label className={labelClass}>Is the car drivable?</label>
+                <ChoiceGroup
+                  name="is_drivable"
+                  value={formData.is_drivable}
+                  onChange={(v) => updateField("is_drivable", v)}
+                  options={[
+                    { value: "yes", label: "Yes" },
+                    { value: "no", label: "No" },
+                  ]}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>Describe the damage</label>
+                <textarea
+                  value={formData.damage_description}
+                  onChange={(e) => updateField("damage_description", e.target.value)}
+                  rows={3}
+                  placeholder="What parts are affected? Is the engine/gearbox okay? Airbags deployed?"
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+            </div>
+          )}
+
+          {formData.vehicle_status && (
+            <div>
+              <label className={labelClass}>
+                Known Issues <span className="text-stone-400 font-normal">(optional)</span>
+              </label>
+              <textarea
+                value={formData.known_issues}
+                onChange={(e) => updateField("known_issues", e.target.value)}
+                rows={3}
+                placeholder="e.g. Engine light on, AC not working, dent on left door..."
+                className={`${inputClass} resize-none`}
+              />
+              <p className="mt-1 text-xs text-stone-400">Being honest here builds trust and avoids wasted viewings.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {step === 4 && (
+        <div className="space-y-6">
+          <div>
+            <p className="text-sm text-stone-500 mb-4">
+              Upload at least 3 clear photos. The first photo is the cover.{damaged && " Include close-ups of the damage."}
+            </p>
+            <PhotoUploader photos={photos} onPhotosChange={setPhotos} />
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Description <span className="text-stone-400 font-normal">(optional)</span>
+            </label>
+            <textarea
+              value={formData.description}
+              onChange={(e) => updateField("description", e.target.value)}
+              rows={4}
+              placeholder="Why are you selling? Recent repairs, extras included, papers in order..."
+              className={`${inputClass} resize-none`}
+            />
+          </div>
+        </div>
+      )}
+
+      {step === 5 && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className={labelClass}>
+                {formData.sale_type === "auction" ? "Starting / reserve price (NAD)" : "Your bargain price (NAD)"}
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                  <span className="text-stone-500 font-medium text-sm">N$</span>
+                </div>
+                <input
+                  type="number"
+                  value={formData.asking_price}
+                  onChange={(e) => updateField("asking_price", e.target.value)}
+                  placeholder="e.g. 95000"
+                  className={`${inputClass} pl-10`}
+                />
+              </div>
+            </div>
+            <div>
+              <label className={labelClass}>
+                Normal market value <span className="text-stone-400 font-normal">(optional)</span>
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                  <span className="text-stone-500 font-medium text-sm">N$</span>
+                </div>
+                <input
+                  type="number"
+                  value={formData.market_value}
+                  onChange={(e) => updateField("market_value", e.target.value)}
+                  placeholder="e.g. 140000"
+                  className={`${inputClass} pl-10`}
+                />
+              </div>
+            </div>
+          </div>
+          {price > 0 && market > price && (
+            <p className="text-sm text-brand-700 bg-brand-50 border border-brand-200 rounded px-3 py-2">
+              Buyers will see this as {Math.round(((market - price) / market) * 100)}% below market — saving them{" "}
+              {formatCurrency(market - price)}.
+            </p>
+          )}
+
+          <div>
+            <label className={labelClass}>How do you want to sell?</label>
+            <ChoiceGroup
+              name="sale_type"
+              value={formData.sale_type}
+              onChange={(v) => updateField("sale_type", v)}
+              options={[
+                { value: "offers", label: "Accept offers", hint: "Buyers send offers, you pick one" },
+                { value: "auction", label: "Auction", hint: "Highest bid by the deadline" },
+              ]}
+            />
+          </div>
+
+          {formData.sale_type === "auction" && (
+            <div>
+              <label className={labelClass}>Auction length</label>
+              <SelectWrapper>
+                <select
+                  value={formData.auction_days}
+                  onChange={(e) => updateField("auction_days", e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="3">3 days</option>
+                  <option value="5">5 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                </select>
+              </SelectWrapper>
+              <p className="mt-1 text-xs text-stone-400">The countdown starts once your listing is approved and goes live.</p>
+            </div>
+          )}
+
+          <div>
+            <label className={labelClass}>Where is the car?</label>
+            <SelectWrapper>
+              <select
+                value={formData.location}
+                onChange={(e) => updateField("location", e.target.value)}
+                className={selectClass}
+              >
+                <option value="">Select town/city</option>
+                {namibianTowns.map((town) => (
+                  <option key={town} value={town}>
+                    {town}
+                  </option>
+                ))}
+              </select>
+            </SelectWrapper>
+          </div>
+
+          <p className="text-xs text-stone-400">
+            Your listing will be checked by our team before it goes live. Buyers contact you through NamBuyer
+            messages — your phone number is never shown publicly.
+          </p>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mt-6 pt-5 border-t border-stone-100">
+        {step > 1 ? (
+          <button
+            onClick={() => setStep((s) => s - 1)}
+            className="text-sm text-stone-500 hover:text-stone-900 font-medium transition-colors"
+          >
+            Back
+          </button>
+        ) : (
+          <div />
+        )}
+
+        {step < TOTAL_STEPS ? (
+          <button
+            onClick={() => canContinue() && setStep((s) => s + 1)}
+            disabled={!canContinue()}
+            className="px-5 py-2.5 rounded bg-brand-600 hover:bg-brand-700 text-white font-medium disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed transition-colors text-sm"
+          >
+            Continue
+          </button>
+        ) : (
+          <button
+            onClick={handleSubmit}
+            disabled={!canContinue() || submitting}
+            className="px-5 py-2.5 rounded bg-brand-600 hover:bg-brand-700 text-white font-medium disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed transition-colors text-sm"
+          >
+            {submitting ? "Submitting..." : "Submit for approval"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

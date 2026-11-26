@@ -6,10 +6,10 @@ interface StatsCardProps {
 }
 
 const colorMap = {
-  blue: "bg-blue-50 border-blue-200 text-blue-600",
-  yellow: "bg-yellow-50 border-yellow-200 text-yellow-600",
-  green: "bg-green-50 border-green-200 text-green-600",
-  purple: "bg-purple-50 border-purple-200 text-purple-600",
+  blue: "bg-brand-50 text-brand-700",
+  yellow: "bg-amber-50 text-amber-700",
+  green: "bg-brand-50 text-brand-700",
+  purple: "bg-stone-100 text-stone-700",
 };
 
 export default function StatsCard({
@@ -19,15 +19,15 @@ export default function StatsCard({
   color,
 }: StatsCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 card-hover shadow-sm">
+    <div className="bg-white rounded-xl border border-stone-200 p-5 shadow-sm">
       <div
-        className={`w-10 h-10 rounded-xl border flex items-center justify-center mb-3 ${colorMap[color]}`}
+        className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${colorMap[color]}`}
       >
         <span className="text-lg font-bold">#</span>
       </div>
-      <p className="text-xs text-gray-500 uppercase tracking-wider">{title}</p>
-      <p className="text-2xl font-black text-gray-900 mt-1">{value}</p>
-      {subtitle && <p className="text-xs text-gray-400 mt-1">{subtitle}</p>}
+      <p className="text-xs text-stone-500 uppercase tracking-wider">{title}</p>
+      <p className="text-2xl font-bold text-stone-900 mt-1">{value}</p>
+      {subtitle && <p className="text-xs text-stone-400 mt-1">{subtitle}</p>}
     </div>
   );
 }

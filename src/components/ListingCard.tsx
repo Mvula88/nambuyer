@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { ListingWithPhotos } from "@/types";
+import {
+  discountPercent,
+  formatCurrency,
+  listingTitle,
+  timeLeft,
+  vehicleStatusLabels,
+} from "@/lib/utils";
+
+export default function ListingCard({ listing }: { listing: ListingWithPhotos }) {
+  const photo = [...(listing.listing_photos || [])].sort((a, b) => a.position - b.position)[0];
+  const discount = discountPercent(listing);
+  const sold = listing.status === "sold";
+
+  return (
+    <Link
+      href={`/cars/${listing.id}`}
+      className="group block bg-white rounded-xl border border-stone-200 overflow-hidden hover:border-stone-300 hover:shadow-sm transition-all"
+    >
+      <div className="relative aspect-[4/3] bg-stone-100">
+        {photo ? (
+          <img
+            src={photo.photo_url}
+            alt={listingTitle(listing)}
+            className={`w-full h-full object-cover ${sold ? "grayscale" : ""}`}
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">No photo</div>
+        )}
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+          {listing.vehicle_status === "accident_damaged" && (
+            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Damaged</span>
+          )}
+          {listing.sale_type === "auction" && (
+            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Auction</span>
+          )}
+          {discount && (
+            <span className="bg-fresh-300 text-brand-900 text-[11px] font-semibold px-2 py-0.5 rounded">
+              {discount}% below market
+            </span>
+          )}
+        </div>
+        {sold && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/60">
+            <span className="text-stone-900 text-sm font-semibold tracking-widest bg-white px-3 py-1 rounded">SOLD</span>
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+        <h3 className="font-semibold text-stone-900 truncate">{listingTitle(listing)}</h3>
+        <p className="text-xs text-stone-500 mt-0.5">
+          {listing.mileage.toLocaleString()} km · {listing.transmission} · {listing.location}
+        </p>
+
+        <div className="mt-3 flex items-end justify-between gap-2">
+          <div>
+            <p className="text-lg font-bold text-stone-900">{formatCurrency(listing.asking_price)}</p>
+            {listing.market_value && discount && (
+              <p className="text-xs text-stone-400 line-through">{formatCurrency(listing.market_value)}</p>
+            )}
+          </div>
+          <div className="text-right text-xs text-stone-500">
+            {listing.sale_type === "auction" ? (
+              <>
+                {listing.highest_bid ? (
+                  <p className="font-semibold text-stone-900">Top bid {formatCurrency(listing.highest_bid)}</p>
+                ) : (
+                  <p>No bids yet</p>
+                )}
+                {listing.auction_ends_at && <p>{timeLeft(listing.auction_ends_at)}</p>}
+              </>
+            ) : (
+              <>
+                <p>{vehicleStatusLabels[listing.vehicle_status]}</p>
+                <p>
+                  {listing.bid_count} offer{listing.bid_count === 1 ? "" : "s"}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}

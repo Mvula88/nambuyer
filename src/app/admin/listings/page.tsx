@@ -1,0 +1,152 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase-client";
+import { formatCurrency, formatDate, listingTitle, statusLabels } from "@/lib/utils";
+import { Listing, ListingStatus } from "@/types";
+import StatusBadge from "@/components/StatusBadge";
+
+type AdminListing = Listing & { seller: { full_name: string } | null };
+
+function ListingsTable() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [listings, setListings] = useState<AdminListing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "");
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      let query = createClient()
+        .from("listings")
+        .select("*, seller:profiles!listings_seller_id_fkey(full_name)")
+        .order("created_at", { ascending: false });
+      if (statusFilter) query = query.eq("status", statusFilter);
+      const { data } = await query;
+      setListings((data as AdminListing[]) || []);
+      setLoading(false);
+    };
+    fetchListings();
+  }, [statusFilter]);
+
+  const term = search.toLowerCase();
+  const filtered = listings.filter(
+    (l) =>
+      !term ||
+      listingTitle(l).toLowerCase().includes(term) ||
+      (l.seller?.full_name || "").toLowerCase().includes(term) ||
+      l.location.toLowerCase().includes(term)
+  );
+
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-stone-900">Listings</h1>
+        <p className="text-stone-500 text-sm mt-1">Approve, reject and manage cars on the marketplace</p>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-stone-200 p-4 mb-6 flex flex-col sm:flex-row gap-3 shadow-sm">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by car, seller or town..."
+          className="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40 input-modern"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm text-stone-900 focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40 input-modern"
+        >
+          <option value="">All statuses</option>
+          {(Object.keys(statusLabels) as ListingStatus[]).map((s) => (
+            <option key={s} value={s}>
+              {statusLabels[s]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+        {loading ? (
+          <div className="p-10 text-center text-stone-400">Loading listings...</div>
+        ) : filtered.length === 0 ? (
+          <div className="p-10 text-center text-stone-400">No listings found.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="text-left text-[11px] text-stone-400 uppercase tracking-wider border-b border-stone-100">
+                  <th className="px-5 py-3">Car</th>
+                  <th className="px-5 py-3">Price</th>
+                  <th className="px-5 py-3">Type</th>
+                  <th className="px-5 py-3">Offers</th>
+                  <th className="px-5 py-3">Seller</th>
+                  <th className="px-5 py-3">Location</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((l) => (
+                  <tr
+                    key={l.id}
+                    onClick={() => router.push(`/admin/listings/${l.id}`)}
+                    className="border-b border-stone-50 hover:bg-stone-50 transition-colors cursor-pointer"
+                  >
+                    <td className="px-5 py-3">
+                      <Link href={`/admin/listings/${l.id}`} className="text-brand-600 hover:text-brand-700 font-medium text-sm">
+                        {listingTitle(l)}
+                      </Link>
+                      {l.vehicle_status === "accident_damaged" && <span className="ml-2 text-[11px] text-red-600">damaged</span>}
+                    </td>
+                    <td className="px-5 py-3 text-sm text-stone-900 font-semibold">{formatCurrency(l.asking_price)}</td>
+                    <td className="px-5 py-3 text-sm text-stone-600 capitalize">{l.sale_type}</td>
+                    <td className="px-5 py-3 text-sm text-stone-600">
+                      {l.bid_count}
+                      {l.highest_bid ? ` (${formatCurrency(l.highest_bid)})` : ""}
+                    </td>
+                    <td className="px-5 py-3 text-sm text-stone-600">{l.seller?.full_name || "—"}</td>
+                    <td className="px-5 py-3 text-sm text-stone-500">{l.location}</td>
+                    <td className="px-5 py-3">
+                      <StatusBadge status={l.status} />
+                    </td>
+                    <td className="px-5 py-3 text-sm text-stone-400">{formatDate(l.created_at)}</td>
+                    <td className="px-5 py-3 text-right">
+                      <Link
+                        href={`/admin/listings/${l.id}`}
+                        className={`inline-block px-4 py-1.5 rounded-lg text-sm font-semibold ${
+                          l.status === "pending"
+                            ? "bg-brand-600 hover:bg-brand-700 text-white"
+                            : "border border-stone-300 text-stone-700 hover:bg-white"
+                        }`}
+                      >
+                        {l.status === "pending" ? "Review" : "View"}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="px-5 py-3 border-t border-stone-100 text-xs text-stone-400">
+          Showing {filtered.length} of {listings.length} listings
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminListingsPage() {
+  return (
+    <Suspense>
+      <ListingsTable />
+    </Suspense>
+  );
+}

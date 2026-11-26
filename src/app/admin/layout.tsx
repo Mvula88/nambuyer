@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase-client";
+import { useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/useAuth";
 import AdminSidebar from "@/components/AdminSidebar";
+import { isSigningOut } from "@/lib/signOut";
 
 export default function AdminLayout({
   children,
@@ -11,52 +13,33 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
-  const [authenticated, setAuthenticated] = useState(false);
+  const { user, profile, loading } = useAuth();
 
   useEffect(() => {
-    const checkAuth = async () => {
-      if (pathname === "/admin/login") {
-        setLoading(false);
-        setAuthenticated(false);
-        return;
-      }
+    if (!loading && !user && !isSigningOut()) router.replace("/login?next=/admin");
+  }, [loading, user, router]);
 
-      const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        router.push("/admin/login");
-      } else {
-        setAuthenticated(true);
-      }
-      setLoading(false);
-    };
-
-    checkAuth();
-  }, [pathname, router]);
-
-  if (pathname === "/admin/login") {
-    return <>{children}</>;
-  }
-
-  if (loading) {
+  if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-gray-400">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-stone-50">
+        <div className="text-stone-400">Loading...</div>
       </div>
     );
   }
 
-  if (!authenticated) {
-    return null;
+  if (!profile?.is_admin) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-stone-50 gap-2">
+        <p className="text-stone-700 font-medium">You don&apos;t have admin access.</p>
+        <Link href="/" className="text-brand-600 text-sm">
+          Back to NamBuyer
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-stone-50">
       <AdminSidebar />
       <main className="flex-1 p-6 md:p-8 overflow-auto">{children}</main>
     </div>

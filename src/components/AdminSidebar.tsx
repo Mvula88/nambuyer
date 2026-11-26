@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase-client";
+import { usePathname } from "next/navigation";
+import { signOutToHome } from "@/lib/signOut";
 
 const navItems = [
   {
@@ -15,8 +15,8 @@ const navItems = [
     ),
   },
   {
-    label: "Submissions",
-    href: "/admin/submissions",
+    label: "Listings",
+    href: "/admin/listings",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -27,21 +27,17 @@ const navItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/admin/login");
-    router.refresh();
+    await signOutToHome();
   };
 
   return (
-    <aside className="w-64 bg-white text-gray-900 min-h-screen flex flex-col border-r border-gray-200">
-      <div className="p-5 border-b border-gray-200">
+    <aside className="w-64 bg-white text-stone-900 min-h-screen flex flex-col border-r border-stone-200">
+      <div className="p-5 border-b border-stone-200">
         <div className="flex items-center gap-2.5">
           <img src="/logo.png" alt="NamBuyer" className="h-8 w-auto" />
-          <p className="text-[11px] text-gray-400">Admin Panel</p>
+          <p className="text-[11px] text-stone-400">Admin Panel</p>
         </div>
       </div>
 
@@ -56,8 +52,8 @@ export default function AdminSidebar() {
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 isActive
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                  : "text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                  ? "bg-brand-600 text-white "
+                  : "text-stone-500 hover:bg-stone-100 hover:text-stone-900"
               }`}
             >
               {item.icon}
@@ -67,10 +63,19 @@ export default function AdminSidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-gray-200">
+      <div className="p-3 border-t border-stone-200 space-y-1">
+        <Link
+          href="/"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 w-full transition-colors"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to site
+        </Link>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 w-full transition-colors"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 w-full transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

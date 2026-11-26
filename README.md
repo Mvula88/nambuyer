@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NamBuyer Marketplace
 
-## Getting Started
+A marketplace for bargain, urgent-sale and accident-damaged cars in Namibia.
 
-First, run the development server:
+- **Sellers** sign up, list a car (photos, damage report, bargain price vs. market value) and choose **offers** or a timed **auction**.
+- **Admins** approve or reject every listing before it goes public.
+- **Buyers** browse and filter, send offers or bid, and **chat with the seller on the site**.
+- When a seller accepts an offer, the car is marked sold, other offers are declined and the buyer gets a message in their chat.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Built with Next.js + Supabase (database, auth, storage, realtime chat).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run [`supabase/marketplace-schema.sql`](supabase/marketplace-schema.sql).
+   (The old `schema.sql` / `migration-add-damage-fields.sql` files are from the previous "we buy cars" site and are not needed.)
+3. Fill in `.env.local` (copy `.env.example` if it is missing):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co          # Project Settings → Data API
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...    # Project Settings → API Keys
+   ```
 
-## Learn More
+4. Install and run:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Sign up on the site at `/signup`, then make yourself an admin in the SQL Editor:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```sql
+   update profiles set is_admin = true
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
 
-## Deploy on Vercel
+   The admin panel is at `/admin`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Email confirmation:** Supabase asks new users to confirm their email by default. To turn it off while testing, go to
+**Authentication → Sign In / Providers → Email** and disable "Confirm email".
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Pages
+
+| Route | What it does |
+| --- | --- |
+| `/` | Home page with latest deals |
+| `/cars` | Browse and filter listings |
+| `/cars/[id]` | Car details, make an offer / bid, message the seller; sellers accept or decline offers here |
+| `/sell` | List a car (login required) |
+| `/account` | My listings, my offers, profile |
+| `/messages` | Inbox and live chat |
+| `/admin` | Approval queue, all listings, approve / reject / take down |

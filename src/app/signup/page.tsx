@@ -1,0 +1,184 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase-client";
+import { namibianTowns, safeNext } from "@/lib/utils";
+import { rememberAccount } from "@/lib/accountMemory";
+import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
+
+function SignupForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // Only the "Sell your car" route signs people up as sellers
+  const asSeller = searchParams.get("as") === "seller";
+  const next = safeNext(searchParams.get("next"), asSeller ? "/sell" : "/cars");
+  const [form, setForm] = useState({ full_name: "", phone: "", location: "", email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [checkEmail, setCheckEmail] = useState(false);
+
+  const update = (field: keyof typeof form, value: string) => setForm((f) => ({ ...f, [field]: value }));
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+
+    const { data, error: authError } = await createClient().auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: {
+        data: asSeller
+          ? { full_name: form.full_name, phone: form.phone, location: form.location, account_type: "seller" }
+          : { full_name: form.full_name, account_type: "buyer" },
+        emailRedirectTo: `${window.location.origin}/login?next=${encodeURIComponent(next)}`,
+      },
+    });
+
+    if (authError) {
+      setError(authError.message);
+      setLoading(false);
+      return;
+    }
+
+    rememberAccount();
+
+    // If email confirmation is switched on in Supabase there is no session yet
+    if (!data.session) {
+      setCheckEmail(true);
+      setLoading(false);
+      return;
+    }
+
+    router.push(next);
+    router.refresh();
+  };
+
+  if (checkEmail) {
+    return (
+      <AuthCard title="Check your email" subtitle={`We sent a confirmation link to ${form.email}`}>
+        <p className="text-sm text-stone-600 text-center">
+          Click the link in the email to activate your account, then{" "}
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-brand-600 font-medium">
+            log in
+          </Link>
+          .
+        </p>
+      </AuthCard>
+    );
+  }
+
+  return (
+    <AuthCard
+      title={asSeller ? "Create your seller account" : "Create your account"}
+      subtitle={
+        asSeller
+          ? "Sign up to list your car for free and get offers from buyers"
+          : "Browse bargains, make offers and chat with sellers"
+      }
+    >
+      {error && <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl mb-5 text-sm">{error}</div>}
+
+      <form onSubmit={handleSignup} className="space-y-4">
+        <div>
+          <label className={authLabelClass}>Full name</label>
+          <input
+            type="text"
+            value={form.full_name}
+            onChange={(e) => update("full_name", e.target.value)}
+            required
+            className={authInputClass}
+          />
+        </div>
+
+        {asSeller && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className={authLabelClass}>Phone</label>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => update("phone", e.target.value)}
+                placeholder="081 234 5678"
+                required
+                className={authInputClass}
+              />
+            </div>
+            <div>
+              <label className={authLabelClass}>Town</label>
+              <select
+                value={form.location}
+                onChange={(e) => update("location", e.target.value)}
+                required
+                className={authInputClass}
+              >
+                <option value="">Select</option>
+                {namibianTowns.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <label className={authLabelClass}>Email</label>
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
+            required
+            className={authInputClass}
+          />
+        </div>
+        <div>
+          <label className={authLabelClass}>Password</label>
+          <input
+            type="password"
+            value={form.password}
+            onChange={(e) => update("password", e.target.value)}
+            required
+            minLength={6}
+            className={authInputClass}
+          />
+        </div>
+
+        {asSeller ? (
+          <p className="text-xs text-stone-400">Your phone number is private and only visible to NamBuyer admins.</p>
+        ) : (
+          <p className="text-xs text-stone-400">Want to sell a car? You can list one any time after signing up.</p>
+        )}
+
+        <button type="submit" disabled={loading} className={authButtonClass}>
+          {loading ? "Creating account..." : asSeller ? "Create account & list my car" : "Create account"}
+        </button>
+      </form>
+
+      <p className="text-center text-sm text-stone-500 mt-6">
+        Already have an account?{" "}
+        <Link
+          href={`/login?next=${encodeURIComponent(next)}${asSeller ? "&as=seller" : ""}`}
+          className="text-brand-600 font-medium hover:text-brand-700"
+        >
+          Log in
+        </Link>
+      </p>
+    </AuthCard>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
+  );
+}

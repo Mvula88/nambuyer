@@ -52,15 +52,15 @@ export default function PhotoUploader({
         }}
         className={`relative border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
           isDragging
-            ? "border-blue-400 bg-blue-50/80 scale-[1.01]"
-            : "border-gray-200 hover:border-blue-300 hover:bg-gray-50/50"
+            ? "border-brand-400 bg-brand-50/80 scale-[1.01]"
+            : "border-stone-200 hover:border-brand-300 hover:bg-stone-50/50"
         }`}
       >
         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-colors ${
-          isDragging ? "bg-blue-100" : "bg-gray-100"
+          isDragging ? "bg-brand-100" : "bg-stone-100"
         }`}>
           <svg
-            className={`w-6 h-6 transition-colors ${isDragging ? "text-blue-600" : "text-gray-400"}`}
+            className={`w-6 h-6 transition-colors ${isDragging ? "text-brand-600" : "text-stone-400"}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -73,10 +73,10 @@ export default function PhotoUploader({
             />
           </svg>
         </div>
-        <p className="text-gray-700 font-medium text-sm">
-          <span className="text-blue-600 font-semibold">Click to upload</span> or drag and drop
+        <p className="text-stone-700 font-medium text-sm">
+          <span className="text-brand-600 font-semibold">Click to upload</span> or drag and drop
         </p>
-        <p className="text-xs text-gray-400 mt-1.5">
+        <p className="text-xs text-stone-400 mt-1.5">
           JPG, PNG up to 10MB each
         </p>
         <input
@@ -92,7 +92,7 @@ export default function PhotoUploader({
       {photos.length > 0 && (
         <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
           {photos.map((photo, index) => (
-            <div key={index} className="relative group rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
+            <div key={index} className="relative group rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
               <img
                 src={URL.createObjectURL(photo)}
                 alt={`Car photo ${index + 1}`}
@@ -102,7 +102,7 @@ export default function PhotoUploader({
               <button
                 type="button"
                 onClick={() => removePhoto(index)}
-                className="absolute top-1.5 right-1.5 w-6 h-6 bg-white/90 backdrop-blur-sm text-gray-600 rounded-lg text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-sm"
+                className="absolute top-1.5 right-1.5 w-6 h-6 bg-white/90 backdrop-blur-sm text-stone-600 rounded-lg text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-sm"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -119,15 +119,15 @@ export default function PhotoUploader({
       {/* Progress bar */}
       <div className="mt-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex-1 h-1.5 bg-gray-100 rounded-full w-32 overflow-hidden">
+          <div className="flex-1 h-1.5 bg-stone-100 rounded-full w-32 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
-                photos.length >= 3 ? "bg-green-500" : "bg-amber-500"
+                photos.length >= 3 ? "bg-brand-500" : "bg-amber-500"
               }`}
               style={{ width: `${Math.min((photos.length / 3) * 100, 100)}%` }}
             />
           </div>
-          <span className="text-xs text-gray-500 font-medium">{photos.length}/10</span>
+          <span className="text-xs text-stone-500 font-medium">{photos.length}/10</span>
         </div>
         {photos.length < 3 && (
           <span className="text-xs text-amber-600 font-medium flex items-center gap-1">
@@ -138,7 +138,7 @@ export default function PhotoUploader({
           </span>
         )}
         {photos.length >= 3 && (
-          <span className="text-xs text-green-600 font-medium flex items-center gap-1">
+          <span className="text-xs text-brand-600 font-medium flex items-center gap-1">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>

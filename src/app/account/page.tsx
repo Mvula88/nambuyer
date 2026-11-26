@@ -1,0 +1,296 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import RequireLogin from "@/components/RequireLogin";
+import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
+import { createClient } from "@/lib/supabase-client";
+import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns } from "@/lib/utils";
+import { Bid, Listing, ListingPhoto, ListingWithPhotos, Profile } from "@/types";
+
+type BidWithListing = Bid & {
+  listing: (Pick<Listing, "id" | "year" | "make" | "model" | "status" | "asking_price"> & {
+    listing_photos: Pick<ListingPhoto, "photo_url" | "position">[];
+  }) | null;
+};
+
+const inputClass =
+  "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm";
+
+function coverPhoto(photos: Pick<ListingPhoto, "photo_url" | "position">[] | undefined) {
+  return [...(photos || [])].sort((a, b) => a.position - b.position)[0]?.photo_url;
+}
+
+function MyListings({ user }: { user: User }) {
+  const [listings, setListings] = useState<ListingWithPhotos[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    createClient()
+      .from("listings")
+      .select("*, listing_photos(*)")
+      .eq("seller_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        setListings((data as ListingWithPhotos[]) || []);
+        setLoading(false);
+      });
+  }, [user.id]);
+
+  if (loading) return <p className="text-stone-400 text-sm">Loading...</p>;
+
+  if (listings.length === 0) {
+    return (
+      <div className="text-center py-16 border border-dashed border-stone-200 rounded-xl bg-white">
+        <p className="text-stone-500 mb-3">You haven&apos;t listed a car yet.</p>
+        <Link href="/sell" className="inline-block bg-brand-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
+          List a car
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {listings.map((l) => (
+        <Link
+          key={l.id}
+          href={`/cars/${l.id}`}
+          className="flex gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
+        >
+          <div className="w-28 h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+            {coverPhoto(l.listing_photos) && <img src={coverPhoto(l.listing_photos)} alt="" className="w-full h-full object-cover" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-bold text-stone-900 truncate">{listingTitle(l)}</p>
+              <StatusBadge status={l.status} />
+            </div>
+            <p className="text-sm text-stone-900 font-semibold mt-0.5">{formatCurrency(l.asking_price)}</p>
+            <p className="text-xs text-stone-500 mt-1">
+              {l.bid_count} {l.sale_type === "auction" ? "bid" : "offer"}
+              {l.bid_count === 1 ? "" : "s"}
+              {l.highest_bid ? ` · best ${formatCurrency(l.highest_bid)}` : ""} · listed {formatDate(l.created_at)}
+            </p>
+            {l.status === "rejected" && l.rejection_reason && (
+              <p className="text-xs text-red-600 mt-1">Reason: {l.rejection_reason}</p>
+            )}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function MyOffers({ user }: { user: User }) {
+  const [bids, setBids] = useState<BidWithListing[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    createClient()
+      .from("bids")
+      .select("*, listing:listings(id, year, make, model, status, asking_price, listing_photos(photo_url, position))")
+      .eq("bidder_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        setBids((data as BidWithListing[]) || []);
+        setLoading(false);
+      });
+  }, [user.id]);
+
+  if (loading) return <p className="text-stone-400 text-sm">Loading...</p>;
+
+  if (bids.length === 0) {
+    return (
+      <div className="text-center py-16 border border-dashed border-stone-200 rounded-xl bg-white">
+        <p className="text-stone-500 mb-3">You haven&apos;t made any offers yet.</p>
+        <Link href="/cars" className="inline-block bg-brand-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
+          Browse cars
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {bids.map((b) =>
+        b.listing ? (
+          <Link
+            key={b.id}
+            href={`/cars/${b.listing.id}`}
+            className="flex gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
+          >
+            <div className="w-28 h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+              {coverPhoto(b.listing.listing_photos) && (
+                <img src={coverPhoto(b.listing.listing_photos)} alt="" className="w-full h-full object-cover" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-bold text-stone-900 truncate">{listingTitle(b.listing)}</p>
+                <BidStatusBadge status={b.status} />
+              </div>
+              <p className="text-sm mt-0.5">
+                <span className="font-semibold text-stone-900">Your offer {formatCurrency(b.amount)}</span>
+                <span className="text-stone-400"> · asking {formatCurrency(b.listing.asking_price)}</span>
+              </p>
+              <p className="text-xs text-stone-500 mt-1">{formatDate(b.created_at)}</p>
+              {b.status === "accepted" && (
+                <p className="text-xs text-brand-700 font-medium mt-1">Accepted! Check your messages to arrange the handover.</p>
+              )}
+            </div>
+          </Link>
+        ) : null
+      )}
+    </div>
+  );
+}
+
+function ProfileForm({ user, profile }: { user: User; profile: Profile | null }) {
+  const [fullName, setFullName] = useState(profile?.full_name || "");
+  const [location, setLocation] = useState(profile?.location || "");
+  const [phone, setPhone] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    createClient()
+      .from("profile_contacts")
+      .select("phone")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => setPhone(data?.phone || ""));
+  }, [user.id]);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setMessage("");
+    const supabase = createClient();
+    const [{ error: e1 }, { error: e2 }] = await Promise.all([
+      supabase.from("profiles").update({ full_name: fullName, location }).eq("id", user.id),
+      supabase.from("profile_contacts").update({ phone }).eq("user_id", user.id),
+    ]);
+    setMessage(e1 || e2 ? errorMessage(e1 || e2) : "Saved.");
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={save} className="bg-white border border-stone-200 rounded-xl p-5 space-y-4 max-w-lg">
+      <div>
+        <label className="block text-sm font-medium text-stone-700 mb-1">Full name</label>
+        <input value={fullName} onChange={(e) => setFullName(e.target.value)} required className={inputClass} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-stone-700 mb-1">Town</label>
+        <select value={location} onChange={(e) => setLocation(e.target.value)} className={inputClass}>
+          <option value="">Select</option>
+          {namibianTowns.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-stone-700 mb-1">Phone (private)</label>
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-stone-700 mb-1">Email</label>
+        <input value={user.email || ""} disabled className={`${inputClass} bg-stone-50 text-stone-500`} />
+      </div>
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-5 py-2.5 rounded bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm disabled:bg-stone-300"
+        >
+          {saving ? "Saving..." : "Save"}
+        </button>
+        {message && <span className="text-sm text-stone-600">{message}</span>}
+      </div>
+    </form>
+  );
+}
+
+const tabs = [
+  { key: "listings", label: "My listings" },
+  { key: "offers", label: "My offers" },
+  { key: "profile", label: "Profile" },
+] as const;
+
+function AccountContent({ user, profile }: { user: User; profile: Profile | null }) {
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<(typeof tabs)[number]["key"]>("listings");
+  const justListed = searchParams.get("listed") === "1";
+
+  return (
+    <>
+      <div className="flex items-end justify-between flex-wrap gap-3 mb-6">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">
+            Hi{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}
+          </h1>
+          <p className="text-stone-500 text-sm mt-1">Manage your cars, offers and details.</p>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/messages" className="px-4 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-medium hover:bg-stone-50">
+            Messages
+          </Link>
+          <Link href="/sell" className="px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
+            List a car
+          </Link>
+        </div>
+      </div>
+
+      {justListed && (
+        <div className="mb-6 bg-brand-50 border border-brand-200 text-brand-800 px-4 py-3 rounded-lg text-sm">
+          Your car was submitted! Our team will review it shortly — usually within 24 hours. You&apos;ll see it go live here.
+        </div>
+      )}
+
+      <div className="flex gap-1 border-b border-stone-200 mb-6">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+              tab === t.key ? "border-brand-600 text-brand-600" : "border-transparent text-stone-500 hover:text-stone-900"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "listings" && <MyListings user={user} />}
+      {tab === "offers" && <MyOffers user={user} />}
+      {tab === "profile" && <ProfileForm user={user} profile={profile} />}
+    </>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <div className="min-h-screen bg-stone-50">
+      <Navbar />
+      <main className="pt-28 pb-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RequireLogin>
+            {(user, profile) => (
+              <Suspense>
+                <AccountContent user={user} profile={profile} />
+              </Suspense>
+            )}
+          </RequireLogin>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

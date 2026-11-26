@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NamBuyer - We Buy Cars For Cash",
+  title: "NamBuyer - Bargain & Damaged Cars in Namibia",
   description:
-    "Need money fast? Car been in an accident? NamBuyer buys urgent-sale and damaged vehicles across Namibia. Cash same day.",
+    "Buy and sell cars below market price in Namibia. Urgent sales, accident-damaged cars and write-offs. Make offers, bid and chat with sellers on NamBuyer.",
 };
 
 export default function RootLayout({

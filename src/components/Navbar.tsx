@@ -2,145 +2,167 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { createClient } from "@/lib/supabase-client";
+import { useAuth } from "@/lib/useAuth";
+import { useHasAccount } from "@/lib/accountMemory";
+import { signOutToHome } from "@/lib/signOut";
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const { user, profile } = useAuth();
+  const hasAccount = useHasAccount();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!user) return;
+    const supabase = createClient();
+    const fetchUnread = async () => {
+      const { data: convs } = await supabase
+        .from("conversations")
+        .select("id")
+        .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`);
+      const ids = (convs || []).map((c) => c.id);
+      if (ids.length === 0) return setUnread(0);
+      const { count } = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .in("conversation_id", ids)
+        .neq("sender_id", user.id)
+        .is("read_at", null);
+      setUnread(count || 0);
+    };
+    fetchUnread();
+    const timer = setInterval(fetchUnread, 30000);
+    return () => clearInterval(timer);
+  }, [user, pathname]);
+
+  const handleLogout = async () => {
+    setMobileMenuOpen(false);
+    await signOutToHome();
+  };
+
+  const centerLink = "px-4 py-2 text-[15px] font-medium text-ink hover:text-brand-600 transition-colors";
+  const mobileLinkClass =
+    "block text-stone-700 hover:text-ink py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-stone-100 transition-colors";
+
+  const unreadBadge =
+    unread > 0 ? (
+      <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold">
+        {unread}
+      </span>
+    ) : null;
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/90 backdrop-blur-xl shadow-lg shadow-black/5 border-b border-gray-200/50"
-          : "bg-transparent"
-      }`}
-    >
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-stone-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 md:h-20">
-          <div className="flex items-center">
-            <Link href="/" className="flex items-center">
-              <img
-                src="/logo.png"
-                alt="NamBuyer"
-                className={`h-10 md:h-12 w-auto transition-all ${
-                  scrolled ? "brightness-100" : "brightness-0 invert"
-                }`}
-              />
+        <div className="flex items-center justify-between h-[72px]">
+          <Link href="/" className="flex items-center shrink-0">
+            <img src="/logo.png" alt="NamBuyer – Cars at Better Value" className="h-14 w-auto" />
+          </Link>
+
+          <div className="hidden md:flex items-center gap-2">
+            <Link href="/cars" className={centerLink}>
+              Browse Cars
             </Link>
+            {user ? (
+              <Link href="/messages" className={`${centerLink} inline-flex items-center`}>
+                Messages
+                {unreadBadge}
+              </Link>
+            ) : (
+              <Link href="/#help" className={centerLink}>
+                Help
+              </Link>
+            )}
           </div>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-3">
+            {user ? (
+              <>
+                {profile?.is_admin && (
+                  <Link href="/admin" className="text-sm font-medium text-stone-600 hover:text-ink px-2">
+                    Admin
+                  </Link>
+                )}
+                <Link
+                  href="/account"
+                  className="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
+                >
+                  My Account
+                </Link>
+                <button onClick={handleLogout} className="text-sm font-medium text-stone-500 hover:text-ink px-2">
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Link
+                href={hasAccount ? "/login" : "/signup"}
+                className="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
+              >
+                {hasAccount ? "Log in" : "Sign up"}
+              </Link>
+            )}
             <Link
-              href="/"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                scrolled
-                  ? "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  : "text-white/80 hover:text-white hover:bg-white/10"
-              }`}
-            >
-              Home
-            </Link>
-            <Link
-              href="/submit"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                scrolled
-                  ? "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  : "text-white/80 hover:text-white hover:bg-white/10"
-              }`}
+              href="/sell"
+              className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors"
             >
               Sell Your Car
             </Link>
-            <Link
-              href="/track"
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                scrolled
-                  ? "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  : "text-white/80 hover:text-white hover:bg-white/10"
-              }`}
-            >
-              Track Status
-            </Link>
-            <a
-              href="#submit-form"
-              className="ml-3 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/25 transition-colors"
-            >
-              Get an Offer
-            </a>
           </div>
 
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`p-2 rounded-lg transition-colors ${
-                scrolled
-                  ? "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  : "text-white hover:bg-white/10"
-              }`}
-            >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                {mobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
-            </button>
-          </div>
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100"
+            aria-label="Menu"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200/50">
-          <div className="px-4 py-4 space-y-1">
-            <Link
-              href="/"
-              className="block text-gray-600 hover:text-gray-900 py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Home
+        <div className="md:hidden bg-white border-t border-stone-200">
+          <div className="px-4 py-4 space-y-1" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/cars" className={mobileLinkClass}>
+              Browse Cars
             </Link>
+            {user ? (
+              <>
+                <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>
+                  Messages
+                  {unreadBadge}
+                </Link>
+                <Link href="/account" className={mobileLinkClass}>
+                  My Account
+                </Link>
+                {profile?.is_admin && (
+                  <Link href="/admin" className={mobileLinkClass}>
+                    Admin
+                  </Link>
+                )}
+                <button onClick={handleLogout} className={`${mobileLinkClass} w-full text-left`}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/#help" className={mobileLinkClass}>
+                  Help
+                </Link>
+                <Link href={hasAccount ? "/login" : "/signup"} className={mobileLinkClass}>
+                  {hasAccount ? "Log in" : "Sign up"}
+                </Link>
+              </>
+            )}
             <Link
-              href="/submit"
-              className="block text-gray-600 hover:text-gray-900 py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
+              href="/sell"
+              className="block bg-brand-600 text-white px-5 py-3 rounded-xl text-sm font-semibold text-center mt-2"
             >
               Sell Your Car
             </Link>
-            <Link
-              href="/track"
-              className="block text-gray-600 hover:text-gray-900 py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Track Status
-            </Link>
-            <a
-              href="#submit-form"
-              className="block bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold text-center mt-2 shadow-lg shadow-blue-600/25"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Get an Offer
-            </a>
           </div>
         </div>
       )}

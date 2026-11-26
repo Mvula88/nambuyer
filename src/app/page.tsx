@@ -1,270 +1,102 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SubmissionForm from "@/components/SubmissionForm";
 import ScrollToTop from "@/components/ScrollToTop";
+import LatestListings from "@/components/LatestListings";
+import HeroSearch from "@/components/HeroSearch";
+import HeroCarousel from "@/components/HeroCarousel";
+
+const faqs = [
+  {
+    q: "Is it free to list my car?",
+    a: "Yes. Listing is free. Our team checks every car before it goes live, usually within 24 hours.",
+  },
+  {
+    q: "How do I contact a seller?",
+    a: "Open the car and tap “Message seller”, or send an offer. You chat on NamBuyer — phone numbers stay private.",
+  },
+  {
+    q: "How do offers and auctions work?",
+    a: "With offers, the seller picks the offer they like. With auctions, buyers bid until the timer ends and the seller accepts a bid.",
+  },
+  {
+    q: "How do I stay safe?",
+    a: "Always view the car and check its NaTIS papers before paying. Never pay a deposit to someone you haven’t met.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-page">
       <Navbar />
 
-      {/* Hero Section - Full-width immersive background */}
-      <section className="relative min-h-[600px] md:min-h-[700px] flex items-center overflow-hidden">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <img
-            src="https://xkalnrbgueowflmebmch.supabase.co/storage/v1/object/public/car-photos/039c27ca-7fe7-46f0-9798-bbeb3fe18004/2021-Toyota-Hilux-Legend-RS-Header-4.webp"
-            alt=""
-            className="w-full h-full object-cover"
-          />
-          {/* Dark overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
-        </div>
+      {/* Hero */}
+      <section className="relative pt-[72px] overflow-hidden">
+        {/* Rotating car pictures on the right, fading into the page on their left edge */}
+        <HeroCarousel className="hidden lg:block absolute top-[72px] right-0 w-[60%] max-w-[1100px] aspect-[1944/860]" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-28 pb-20 md:pt-36 md:pb-28">
-          <div className="flex items-center justify-between gap-12">
-            {/* Left content */}
-            <div className="max-w-xl">
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white leading-[1.15] tracking-tight whitespace-nowrap">
-                We buy cars for cash.
-                <br />
-                <span className="text-blue-400">Even damaged ones.</span>
-              </h1>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-              <p className="mt-5 text-base md:text-lg text-gray-300 leading-relaxed max-w-md">
-                Need money fast? Car been in an accident? We&apos;ll make you an offer and pay you today.
-              </p>
-
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <a
-                  href="#submit-form"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-lg font-semibold text-sm text-center transition-colors"
+          <div className="max-w-xl pt-12 pb-10 lg:pt-10 lg:pb-12 lg:min-h-[400px] lg:flex lg:flex-col lg:justify-center">
+            <h1 className="text-[44px] leading-[1.05] sm:text-6xl font-extrabold tracking-tight text-ink">
+              Good cars at
+              <br />
+              <span className="relative inline-block text-brand-600">
+                bargain prices.
+                <svg
+                  className="absolute left-[50%] -bottom-3 w-[48%] h-4 text-brand-600"
+                  viewBox="0 0 200 16"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden
                 >
-                  Sell Your Car Now
-                </a>
-                <Link
-                  href="/track"
-                  className="bg-white/10 hover:bg-white/20 text-white px-8 py-3.5 rounded-lg font-semibold text-sm transition-colors text-center border border-white/20"
-                >
-                  Track Submission
-                </Link>
-              </div>
+                  <path d="M2 13 C 60 3, 140 1, 198 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span className="text-sm text-gray-400">Cash same day</span>
-                <span className="text-gray-600">·</span>
-                <span className="text-sm text-gray-400">Fast offer</span>
-                <span className="text-gray-600">·</span>
-                <span className="text-sm text-gray-400">We also buy damaged cars</span>
-                <span className="text-gray-600">·</span>
-                <span className="text-sm text-gray-400">Free to submit</span>
-              </div>
-            </div>
-
-            {/* Right - We Buy Cars blocks */}
-            <div className="hidden lg:flex flex-col items-start gap-4 select-none pointer-events-none shrink-0">
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-7 py-3 rounded-lg">
-                <span className="text-5xl xl:text-6xl font-black text-white">Urgent Sale?</span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 px-7 py-3 rounded-lg ml-6">
-                <span className="text-5xl xl:text-6xl font-black text-white">Damaged Car?</span>
-              </div>
-              <div className="bg-blue-600 px-7 py-3 rounded-lg">
-                <span className="text-5xl xl:text-6xl font-black text-white">We Buy It.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Submit Form Section */}
-      <section id="submit-form" className="py-20 md:py-28 bg-gray-50 border-t border-gray-200">
-        <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
-              Tell us about your car
-            </h2>
-            <p className="mt-2 text-gray-500 text-sm">
-              Fill in the details below. We&apos;ll get back to you within 24 hours.
+            <p className="mt-8 max-w-lg text-lg sm:text-xl text-ink/85 leading-relaxed">
+              Buy and sell below-market and accident-damaged cars across Namibia. Make an offer, agree a price, done.
             </p>
           </div>
 
-          <SubmissionForm />
+          {/* Mobile: photos under the text */}
+          <HeroCarousel className="lg:hidden relative h-56 sm:h-80 mb-6 -mx-4 sm:-mx-6" />
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-gray-400">
-            <span>Your data is secure</span>
-            <span>·</span>
-            <span>Response within 24hrs</span>
-            <span>·</span>
-            <span>No obligation</span>
-          </div>
+          <HeroSearch />
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-20 md:py-28 bg-gray-950">
+      {/* Latest cars */}
+      <section className="pt-16 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight">
-              How to sell your car
-            </h2>
-            <p className="mt-3 text-gray-400 text-lg">
-              Whether your car was in an accident or you just need cash fast — here&apos;s how it works.
-            </p>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Latest cars</h2>
+            <Link href="/cars" className="text-brand-600 hover:text-brand-700 font-semibold shrink-0 inline-flex items-center gap-1">
+              See all <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-
-          <div className="grid md:grid-cols-3 gap-px bg-gray-800 rounded-xl overflow-hidden">
-            {/* Step 1 */}
-            <div className="bg-gray-950 p-8 md:p-10">
-              <span className="text-5xl font-black text-blue-500">1</span>
-              <h3 className="text-lg font-bold text-white mt-4 mb-2">
-                Send us your car details
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Tell us the make, model, and condition. Upload a few photos.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-gray-950 p-8 md:p-10">
-              <span className="text-5xl font-black text-blue-500">2</span>
-              <h3 className="text-lg font-bold text-white mt-4 mb-2">
-                We come and check it
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Our team inspects the car at your location. No cost to you.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-gray-950 p-8 md:p-10">
-              <span className="text-5xl font-black text-blue-500">3</span>
-              <h3 className="text-lg font-bold text-white mt-4 mb-2">
-                Get your cash
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Accept the offer, we pay you same day.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8">
-            <a
-              href="#submit-form"
-              className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-lg font-semibold text-sm transition-colors"
-            >
-              Sell Your Car Now
-            </a>
-          </div>
+          <LatestListings />
         </div>
       </section>
 
-      {/* Why NamBuyer */}
-      <section className="py-20 md:py-28 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left - Image grid */}
-            <div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-3">
-                  <div className="rounded-lg overflow-hidden">
-                    <img
-                      src="https://xkalnrbgueowflmebmch.supabase.co/storage/v1/object/public/car-photos/039c27ca-7fe7-46f0-9798-bbeb3fe18004/2015-Audi-A4-front_9719_032_2400x1800_0C0C.png"
-                      alt="Audi A4"
-                      className="w-full h-48 object-cover"
-                    />
-                  </div>
-                  <div className="rounded-lg overflow-hidden">
-                    <img
-                      src="https://xkalnrbgueowflmebmch.supabase.co/storage/v1/object/public/car-photos/039c27ca-7fe7-46f0-9798-bbeb3fe18004/VW-PoloVivo-12.jpg"
-                      alt="VW Polo Vivo"
-                      className="w-full h-36 object-cover"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-3 pt-6">
-                  <div className="rounded-lg overflow-hidden">
-                    <img
-                      src="https://xkalnrbgueowflmebmch.supabase.co/storage/v1/object/public/car-photos/039c27ca-7fe7-46f0-9798-bbeb3fe18004/2015-Volkswagen-Touareg-front_10268_032_2400x1800_0Q0Q.png"
-                      alt="Volkswagen Touareg"
-                      className="w-full h-36 object-cover"
-                    />
-                  </div>
-                  <div className="rounded-lg overflow-hidden">
-                    <img
-                      src="https://xkalnrbgueowflmebmch.supabase.co/storage/v1/object/public/car-photos/039c27ca-7fe7-46f0-9798-bbeb3fe18004/496390165_1249212973875312_3503794304214430696_n.jpg"
-                      alt="Car for sale"
-                      className="w-full h-48 object-cover"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right - Features */}
-            <div>
-              <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-                Why sell to us?
-              </h2>
-
-              <div className="mt-8 space-y-6">
-                <div>
-                  <h3 className="text-gray-900 font-bold">Cash same day</h3>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Receive cash the same day you accept.
-                  </p>
-                </div>
-
-                <div className="border-t border-gray-200" />
-
-                <div>
-                  <h3 className="text-gray-900 font-bold">We buy damaged cars</h3>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Accident, not running — we still buy it.
-                  </p>
-                </div>
-
-                <div className="border-t border-gray-200" />
-
-                <div>
-                  <h3 className="text-gray-900 font-bold">No paperwork stress</h3>
-                  <p className="text-gray-500 text-sm mt-1">
-                    We handle NaTIS and everything else.
-                  </p>
-                </div>
-
-                <div className="border-t border-gray-200" />
-
-                <div>
-                  <h3 className="text-gray-900 font-bold">We come to you</h3>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Windhoek, Walvis Bay, Oshakati, anywhere.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 md:py-28 bg-white border-t border-gray-100">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-            Ready to sell?
-          </h2>
-          <p className="mt-4 text-gray-500 text-lg max-w-xl mx-auto">
-            Submit your car details and get an offer within 24 hours.
-          </p>
-
-          <div className="mt-8">
-            <a
-              href="#submit-form"
-              className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-lg font-semibold text-sm transition-colors"
-            >
-              Sell Your Car Now
-            </a>
+      {/* Help */}
+      <section id="help" className="scroll-mt-20 py-20 bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight text-center">Questions?</h2>
+          <div className="mt-10 divide-y divide-stone-200 border-y border-stone-200">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-5">
+                <summary className="flex items-center justify-between cursor-pointer list-none font-semibold text-ink">
+                  {f.q}
+                  <span className="text-brand-600 text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p className="mt-3 text-stone-600">{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
