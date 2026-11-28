@@ -1,13 +1,28 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-export const metadata = {
+const description =
+  "NamBuyer is Namibia's online marketplace for bargain, urgent-sale, damaged and end-of-life cars. Checked listings, honest condition reports and safe on-site chat.";
+
+export const metadata: Metadata = {
   title: "About Us - NamBuyer",
-  description:
-    "NamBuyer is Namibia's online marketplace for bargain, urgent-sale, damaged and end-of-life cars. Checked listings, honest condition reports and safe on-site chat.",
+  description,
   alternates: { canonical: "/about" },
+  // How the page looks when the link is shared on WhatsApp, Facebook, etc.
+  openGraph: {
+    title: "About NamBuyer",
+    description,
+    url: "/about",
+    siteName: "NamBuyer",
+    type: "website",
+    images: [{ url: "/hero/golf-r-damaged-v2.jpg", width: 1944, height: 860 }],
+  },
+  twitter: { card: "summary_large_image", title: "About NamBuyer", description, images: ["/hero/golf-r-damaged-v2.jpg"] },
 };
+
+const h2 = "text-2xl sm:text-3xl font-bold text-ink tracking-tight";
 
 const categories = [
   {
@@ -40,12 +55,12 @@ export default function AboutPage() {
 
       <main className="pt-[72px]">
         {/* Intro */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12 md:pt-20 pb-10 sm:pb-14">
           <div className="max-w-3xl">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+            <h1 className="text-[2.5rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
               About NamBuyer
             </h1>
-            <p className="mt-6 text-lg text-stone-600 leading-relaxed max-w-xl">
+            <p className="mt-5 sm:mt-6 text-[17px] sm:text-lg text-stone-600 leading-relaxed max-w-xl">
               NamBuyer is Namibia&apos;s online marketplace for bargain, urgent-sale, damaged and end-of-life cars. We
               connect people who need to sell a car quickly with buyers looking for a good deal, anywhere in the country.
             </p>
@@ -54,11 +69,11 @@ export default function AboutPage() {
 
         {/* Why */}
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 md:gap-16">
             <div>
-              <h2 className="text-3xl font-bold text-ink tracking-tight">Why we started</h2>
+              <h2 className={h2}>Why we started</h2>
             </div>
-            <div className="space-y-5 text-stone-700 text-[17px] leading-relaxed">
+            <div className="space-y-4 sm:space-y-5 text-stone-700 text-[17px] leading-relaxed">
               <p>
                 Selling a car with a problem is hard. Maybe it was in an accident, the gearbox is giving trouble, or you need
                 the money this month. On general classified sites these cars get lost between perfect cars, buyers don&apos;t
@@ -77,9 +92,9 @@ export default function AboutPage() {
         </section>
 
         {/* What you'll find */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
-          <h2 className="text-3xl font-bold text-ink tracking-tight">What you&apos;ll find here</h2>
-          <div className="mt-10 grid md:grid-cols-3 gap-x-10 gap-y-8">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20">
+          <h2 className={h2}>What you&apos;ll find here</h2>
+          <div className="mt-6 sm:mt-10 grid md:grid-cols-3 gap-x-10 gap-y-7">
             {categories.map((c) => (
               <div key={c.title} className="border-t-2 border-ink pt-5">
                 <h3 className="text-lg font-bold text-ink">{c.title}</h3>
@@ -90,20 +105,20 @@ export default function AboutPage() {
         </section>
 
         {/* Safety */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-14 md:pb-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 sm:pt-4 pb-10 sm:pb-14 md:pb-20 grid md:grid-cols-[1fr_1.4fr] gap-6 md:gap-16">
           <div>
-            <h2 className="text-3xl font-bold text-ink tracking-tight">How we keep it safe</h2>
+            <h2 className={h2}>How we keep it safe</h2>
             <p className="mt-4 text-stone-600 leading-relaxed">
               Trust is the whole point. NamBuyer connects you with the other person, but the sale is between the two of
               you, so always view the car and check the original papers before you pay.
             </p>
-            <Link href="/safety" className="inline-block mt-4 text-brand-700 font-semibold underline underline-offset-4">
+            <Link href="/safety" className="inline-block mt-3 py-1 text-brand-700 font-semibold underline underline-offset-4">
               Read our safety tips
             </Link>
           </div>
           <ol className="divide-y divide-stone-300 border-y border-stone-300">
             {safety.map(([title, text], i) => (
-              <li key={title} className="py-5 grid grid-cols-[3rem_1fr] gap-2">
+              <li key={title} className="py-4 sm:py-5 grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] gap-2">
                 <span className="text-sm font-bold text-brand-600 tabular-nums pt-0.5">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <p className="font-bold text-ink">{title}</p>
@@ -116,8 +131,8 @@ export default function AboutPage() {
 
         {/* Who */}
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 text-[17px] leading-relaxed text-stone-700">
-            <h2 className="text-3xl font-bold text-ink tracking-tight mb-5">Who we are</h2>
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-16 text-[17px] leading-relaxed text-stone-700">
+            <h2 className={`${h2} mb-4 sm:mb-5`}>Who we are</h2>
             <p>
               NamBuyer is a Namibian business. We work fully online, so you can buy or sell from anywhere in Namibia.
             </p>
@@ -137,8 +152,8 @@ export default function AboutPage() {
 
         {/* CTA */}
         <section className="bg-brand-900 text-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Got a car to sell, or looking for a deal?</h2>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <h2 className="text-[1.75rem] leading-tight sm:text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Got a car to sell, or looking for a deal?</h2>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link href="/sell" className="px-7 py-3.5 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold text-center">
                 Sell your car
