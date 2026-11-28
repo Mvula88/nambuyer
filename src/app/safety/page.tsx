@@ -86,14 +86,20 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
-            <div>
-              <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
-              <p className="mt-4 text-stone-600 leading-relaxed">
-                Bargains are real, but so is the risk. Go through these before any money changes hands.
-              </p>
-            </div>
-            <NumberedList items={buyerSteps} />
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+            <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
+            <p className="mt-4 text-stone-600 leading-relaxed max-w-2xl">
+              Bargains are real, but so is the risk. Go through these before any money changes hands.
+            </p>
+            <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+              {buyerSteps.map(([title, text], i) => (
+                <li key={title} className="border-t-2 border-ink pt-5">
+                  <span className="text-sm font-bold text-brand-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="mt-2 text-lg font-bold text-ink">{title}</p>
+                  <p className="mt-2 text-stone-600 leading-relaxed">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
