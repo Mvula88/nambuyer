@@ -119,9 +119,7 @@ export default function AboutPage() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 text-[17px] leading-relaxed text-stone-700">
             <h2 className="text-3xl font-bold text-ink tracking-tight mb-5">Who we are</h2>
             <p>
-              NamBuyer is a Namibian business, operated by{" "}
-              <strong className="text-ink">Digital Wave Technologies cc t/a NamBuyer</strong>. We work fully online, so you
-              can buy or sell from anywhere in Namibia.
+              NamBuyer is a Namibian business. We work fully online, so you can buy or sell from anywhere in Namibia.
             </p>
             <p className="mt-4">
               Questions? WhatsApp us on{" "}
