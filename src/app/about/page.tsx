@@ -40,8 +40,8 @@ export default function AboutPage() {
 
       <main className="pt-[72px]">
         {/* Intro */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
-          <div>
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14">
+          <div className="max-w-3xl">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
               About NamBuyer
             </h1>
@@ -50,16 +50,6 @@ export default function AboutPage() {
               connect people who need to sell a car quickly with buyers looking for a good deal, anywhere in the country.
             </p>
           </div>
-          <figure>
-            <img
-              src="/listings/mercedes-c180-w204/01.jpg"
-              alt="Silver 2007 Mercedes-Benz C180 for sale on NamBuyer"
-              className="w-full aspect-[4/3] object-cover rounded-2xl"
-            />
-            <figcaption className="mt-2 text-xs text-stone-500">
-              A real NamBuyer listing: 2007 Mercedes-Benz C180, high mileage, priced to match.
-            </figcaption>
-          </figure>
         </section>
 
         {/* Why */}
@@ -99,15 +89,8 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-3 gap-3">
-            <img src="/listings/mercedes-c180-w204/04.jpg" alt="" className="col-span-2 w-full h-56 md:h-80 object-cover rounded-2xl" />
-            <img src="/listings/mercedes-c180-w204/12.jpg" alt="" className="w-full h-56 md:h-80 object-cover rounded-2xl" />
-          </div>
-        </section>
-
         {/* Safety */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-14 md:pb-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
           <div>
             <h2 className="text-3xl font-bold text-ink tracking-tight">How we keep it safe</h2>
             <p className="mt-4 text-stone-600 leading-relaxed">
