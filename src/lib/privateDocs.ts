@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PrivateDocument } from "@/types";
+import { compressImage } from "./imageCompress";
 
 const BUCKET = "private-docs";
 
@@ -14,6 +15,8 @@ export async function uploadPrivateDoc(
   docType: PrivateDocument["doc_type"],
   listingId: string | null = null
 ) {
+  // Keep documents sharper than car photos so the text stays readable (PDFs are left as they are)
+  file = await compressImage(file, 2400, 0.85);
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const folder = listingId ? `${userId}/${listingId}` : `${userId}/id`;
   const path = `${folder}/${docType}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

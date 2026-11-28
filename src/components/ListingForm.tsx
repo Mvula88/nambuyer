@@ -7,6 +7,7 @@ import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/uti
 import PhotoUploader from "./PhotoUploader";
 import DocPicker from "./DocPicker";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
+import { compressImage } from "@/lib/imageCompress";
 import Link from "next/link";
 
 interface FormData {
@@ -188,7 +189,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       if (insertError) throw insertError;
 
       for (let i = 0; i < photos.length; i++) {
-        const file = photos[i];
+        // Shrink big phone photos so pages load fast on mobile data
+        const file = await compressImage(photos[i]);
         const fileExt = file.name.split(".").pop();
         const filePath = `${userId}/${listing.id}/${i}-${Date.now()}.${fileExt}`;
 
