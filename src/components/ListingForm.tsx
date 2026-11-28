@@ -9,6 +9,8 @@ import DocPicker from "./DocPicker";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { compressImage } from "@/lib/imageCompress";
 import Link from "next/link";
+import { needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
+import { Listing, WriteoffStatus } from "@/types";
 
 interface FormData {
   make: string;
@@ -21,6 +23,7 @@ interface FormData {
   condition: string;
   vehicle_status: string;
   damage_type: string;
+  writeoff_status: string;
   is_drivable: string;
   damage_description: string;
   known_issues: string;
@@ -106,6 +109,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
     condition: "",
     vehicle_status: "",
     damage_type: "",
+    writeoff_status: "",
     is_drivable: "",
     damage_description: "",
     known_issues: "",
@@ -130,6 +134,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const mechanical = formData.vehicle_status === "mechanical";
   // Accident damage and mechanical problems both need "drivable?" and a description
   const problem = damaged || mechanical;
+  // Accident-damaged and rebuilt cars must say whether the insurer wrote them off
+  const askWriteoff = needsWriteoffStatus(formData.vehicle_status as Listing["vehicle_status"] | "");
   const price = Number(formData.asking_price);
   const market = Number(formData.market_value);
 
@@ -141,6 +147,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
       case 3:
         if (!formData.vehicle_status) return false;
+        if (askWriteoff && !formData.writeoff_status) return false;
         if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
         if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
         return true;
@@ -177,6 +184,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           condition: formData.condition,
           vehicle_status: formData.vehicle_status,
           damage_type: damaged ? formData.damage_type : null,
+          writeoff_status: askWriteoff ? formData.writeoff_status : null,
           is_drivable: problem ? formData.is_drivable === "yes" : null,
           damage_description: problem ? formData.damage_description.trim() : null,
           known_issues: formData.known_issues || null,
@@ -390,10 +398,42 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                 <option value="used">Used (runs fine)</option>
                 <option value="mechanical">Mechanical Issues / Breakdown</option>
                 <option value="rebuilt">Rebuilt</option>
-                <option value="accident_damaged">Accident Damaged / Write-Off</option>
+                <option value="accident_damaged">Accident Damaged</option>
               </select>
             </SelectWrapper>
           </div>
+
+          {askWriteoff && (
+            <div>
+              <label className={labelClass}>Was the car written off by an insurance company?</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                {(Object.keys(writeoffLabels) as WriteoffStatus[]).map((w) => (
+                  <label
+                    key={w}
+                    className={`flex flex-col px-3 py-2.5 rounded-lg border cursor-pointer text-sm transition-colors ${
+                      formData.writeoff_status === w
+                        ? "border-brand-600 bg-brand-50 text-brand-800"
+                        : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="writeoff_status"
+                      value={w}
+                      checked={formData.writeoff_status === w}
+                      onChange={(e) => updateField("writeoff_status", e.target.value)}
+                      className="hidden"
+                    />
+                    <span className="font-medium">{writeoffLabels[w].label}</span>
+                    <span className="text-xs text-stone-500 mt-0.5">{writeoffLabels[w].hint}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-stone-400">
+                Our team checks this against the registration papers. Buyers see it on your listing.
+              </p>
+            </div>
+          )}
 
           {problem && (
             <div className="border border-stone-200 rounded p-4 space-y-4">

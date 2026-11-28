@@ -26,6 +26,7 @@ function BrowseCars() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
   const [showSold, setShowSold] = useState(false);
+  const [hideWriteoffs, setHideWriteoffs] = useState(false);
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -40,6 +41,7 @@ function BrowseCars() {
       const conditionStatus = conditionFilters.find((c) => c.value === condition)?.status;
       if (conditionStatus) query = query.eq("vehicle_status", conditionStatus);
       if (dealsOnly) query = query.not("market_value", "is", null);
+      if (hideWriteoffs) query = query.or("writeoff_status.is.null,writeoff_status.not.in.(repairable,parts_only)");
       if (saleType) query = query.eq("sale_type", saleType);
       if (location) query = query.eq("location", location);
       if (maxPrice) query = query.lte("asking_price", Number(maxPrice));
@@ -55,7 +57,7 @@ function BrowseCars() {
       setLoading(false);
     };
     fetchListings();
-  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly]);
+  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs]);
 
   const term = search.trim().toLowerCase();
   const filtered = listings.filter(
@@ -138,6 +140,10 @@ function BrowseCars() {
             <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
               <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
               Below market only
+            </label>
+            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+              <input type="checkbox" checked={hideWriteoffs} onChange={(e) => setHideWriteoffs(e.target.checked)} />
+              Hide write-offs
             </label>
             <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
               <input type="checkbox" checked={showSold} onChange={(e) => setShowSold(e.target.checked)} />

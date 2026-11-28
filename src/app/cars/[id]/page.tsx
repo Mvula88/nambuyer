@@ -26,6 +26,8 @@ import {
   formatDateTime,
   hasProblemReport,
   isFeatured,
+  isWriteoff,
+  writeoffLabels,
   isUrgent,
   listingTitle,
   timeLeft,
@@ -294,6 +296,15 @@ fetchBids();
                   <Spec label="Fuel" value={listing.fuel_type} />
                   <Spec label="Condition" value={listing.condition} />
                   <Spec label="Status" value={vehicleStatusLabels[listing.vehicle_status]} danger={problem} />
+                  {listing.writeoff_status && (
+                    <Spec
+                      label="Insurance write-off"
+                      value={
+                        <span title={writeoffLabels[listing.writeoff_status].hint}>{writeoffLabels[listing.writeoff_status].label}</span>
+                      }
+                      danger={isWriteoff(listing)}
+                    />
+                  )}
                   <Spec label="Location" value={listing.location} />
                 </div>
 

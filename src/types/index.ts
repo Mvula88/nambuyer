@@ -14,7 +14,9 @@ export type DamageType =
 
 export type VerificationStatus = "none" | "pending" | "verified" | "rejected";
 
-export type PapersStatus = "none" | "submitted" | "verified" | "rejected";
+export type WriteoffStatus = "not_written_off" | "repairable" | "parts_only" | "unknown";
+
+export type PapersStatus ="none" | "submitted" | "verified" | "rejected";
 
 export interface Profile {
   id: string;
@@ -49,6 +51,7 @@ export interface Listing {
   fuel_type: "petrol" | "diesel";
   condition: "excellent" | "good" | "fair" | "poor";
   vehicle_status: "used" | "rebuilt" | "accident_damaged" | "mechanical";
+  writeoff_status: WriteoffStatus | null;
   damage_type: DamageType | null;
   is_drivable: boolean | null;
   damage_description: string | null;

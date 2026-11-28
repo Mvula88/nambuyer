@@ -11,7 +11,9 @@ import {
   formatCurrency,
   formatDateTime,
   hasProblemReport,
+  isWriteoff,
   listingTitle,
+  writeoffLabels,
   vehicleStatusLabels,
 } from "@/lib/utils";
 import { ListingStatus, ListingWithPhotos, PapersStatus, PrivateDocument } from "@/types";
@@ -215,6 +217,13 @@ fetchData();
               <Field label="Fuel" value={listing.fuel_type} />
               <Field label="Condition" value={listing.condition} />
               <Field label="Vehicle status" value={vehicleStatusLabels[listing.vehicle_status]} danger={hasProblemReport(listing.vehicle_status)} />
+              {listing.writeoff_status && (
+                <Field
+                  label="Write-off (seller's claim, check papers)"
+                  value={writeoffLabels[listing.writeoff_status].label}
+                  danger={isWriteoff(listing)}
+                />
+              )}
               <Field label="Location" value={listing.location} />
               <Field label="Sale type" value={listing.sale_type === "auction" ? `Auction (${listing.auction_days || 7} days)` : "Offers"} />
               {listing.auction_ends_at && <Field label="Auction ends" value={formatDateTime(listing.auction_ends_at)} />}

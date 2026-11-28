@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, Listing, ListingStatus, ReportReason } from "@/types";
+import { BidStatus, DamageType, Listing, ListingStatus, ReportReason, WriteoffStatus } from "@/types";
 
 export const namibianTowns = [
   "Windhoek",
@@ -120,6 +120,22 @@ export const conditionFilters: { value: string; status: Listing["vehicle_status"
   { value: "rebuilt", status: "rebuilt", label: "Rebuilt" },
   { value: "running", status: "used", label: "Running / used" },
 ];
+
+/** Whether the insurer wrote the car off. Asked for accident-damaged and rebuilt cars. */
+export const writeoffLabels: Record<WriteoffStatus, { label: string; hint: string }> = {
+  not_written_off: { label: "Not written off", hint: "Still has its normal registration papers" },
+  repairable: { label: "Write-off, repairable", hint: "Insurance write-off that can be rebuilt and re-registered" },
+  parts_only: { label: "Write-off, parts only", hint: "Insurance write-off for parts or scrap only" },
+  unknown: { label: "Not sure", hint: "Seller doesn't know the write-off status" },
+};
+
+export function needsWriteoffStatus(status: Listing["vehicle_status"] | ""): boolean {
+  return status === "accident_damaged" || status === "rebuilt";
+}
+
+export function isWriteoff(l: Pick<Listing, "writeoff_status">): boolean {
+  return l.writeoff_status === "repairable" || l.writeoff_status === "parts_only";
+}
 
 /** Statuses where the seller must say if the car drives and describe the problem. */
 export function hasProblemReport(status: Listing["vehicle_status"] | ""): boolean {

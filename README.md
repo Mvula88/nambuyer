@@ -15,7 +15,8 @@ Built with Next.js + Supabase (database, auth, storage, realtime chat).
 2. In **SQL Editor**, run [`supabase/marketplace-schema.sql`](supabase/marketplace-schema.sql), then
    [`supabase/migration-trust-growth.sql`](supabase/migration-trust-growth.sql) (reports, registration papers,
    verified sellers, boosts, saved searches, notifications, stats), then
-   [`supabase/migration-mechanical-status.sql`](supabase/migration-mechanical-status.sql).
+   [`supabase/migration-mechanical-status.sql`](supabase/migration-mechanical-status.sql) and
+   [`supabase/migration-writeoff-status.sql`](supabase/migration-writeoff-status.sql).
    (The old `schema.sql` / `migration-add-damage-fields.sql` files are from the previous "we buy cars" site and are not needed.)
 3. Fill in `.env.local` (copy `.env.example` if it is missing):
 

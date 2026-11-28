@@ -6,6 +6,7 @@ import {
   formatCurrency,
   isFeatured,
   isUrgent,
+  isWriteoff,
   listingTitle,
   timeLeft,
   vehicleStatusLabels,
@@ -40,6 +41,9 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
             <span className="bg-brand-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Featured</span>
           )}
           {urgent && <span className="bg-red-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Urgent sale</span>}
+          {isWriteoff(listing) && (
+            <span className="bg-stone-900/85 text-white text-[11px] font-medium px-2 py-0.5 rounded">Write-off</span>
+          )}
           {listing.vehicle_status === "mechanical" && (
             <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Mechanical issues</span>
           )}
