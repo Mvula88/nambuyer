@@ -20,3 +20,6 @@ select 'c1800000-2007-4204-8000-000000000001',
        n - 1
 from generate_series(1, 12) n
 where not exists (select 1 from listing_photos where listing_id = 'c1800000-2007-4204-8000-000000000001');
+
+-- NaTIS registration status from the certificate
+update listings set natis_status = 'used' where id = 'c1800000-2007-4204-8000-000000000001';
