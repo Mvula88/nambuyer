@@ -1,56 +1,177 @@
 import Link from "next/link";
-import LegalPage, { Bullets, Section } from "@/components/LegalPage";
-import SafetyTips from "@/components/SafetyTips";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Safety Tips - NamBuyer",
-  description: "How to buy and sell bargain and damaged cars safely in Namibia.",
+  description: "How to buy and sell bargain, damaged and end-of-life cars safely in Namibia.",
+  alternates: { canonical: "/safety" },
 };
+
+const buyerSteps: [string, string][] = [
+  ["See the car before you pay anything", "Never pay for a car you have only seen in photos, and never pay a deposit to “hold” it."],
+  [
+    "Check the registration papers",
+    "The name and ID on the papers must match the seller. The VIN and engine numbers must match the car itself.",
+  ],
+  [
+    "Check the NaTIS status",
+    "New, used, rebuilt or deregistered? A deregistered car must be registered again before it can drive on public roads, which can mean a police clearance and a roadworthy test.",
+  ],
+  ["Bring a mechanic", "Especially for damaged, rebuilt or high-mileage cars. A short inspection can save you thousands."],
+  ["Meet somewhere safe", "Choose a busy public place in daylight, and take someone with you."],
+  [
+    "Pay in a way you can trace",
+    "Use a bank transfer, and only once you have the car, the keys and the signed papers. Avoid carrying large amounts of cash.",
+  ],
+];
+
+const warningSigns = [
+  "The seller asks for a deposit before you have seen the car.",
+  "The price is far below every similar car and the seller is rushing you.",
+  "The seller is “out of town” and wants to deliver the car after you pay.",
+  "The name on the registration papers doesn’t match the seller’s ID.",
+  "The seller wants to move the chat off NamBuyer straight away.",
+  "You are asked to pay into a personal account in someone else’s name.",
+];
+
+const sellerSteps: [string, string][] = [
+  [
+    "Hand over only when the money has cleared",
+    "Check your own banking app. A screenshot or SMS of a payment is not proof.",
+  ],
+  ["Be honest in your listing", "Show the damage and the problems. It saves wasted viewings and protects you after the sale."],
+  [
+    "Sign a simple sale agreement",
+    "Write down the buyer’s name and ID number, the price, the date and the car’s VIN, and both of you sign it.",
+  ],
+  [
+    "Change the ownership at NaTIS together",
+    "Until the car is in the buyer’s name, you can still be billed for licence fees and fines. If a buyer never changes it, the car can end up deregistered.",
+  ],
+];
+
+function NumberedList({ items }: { items: [string, string][] }) {
+  return (
+    <ol className="divide-y divide-stone-300 border-y border-stone-300">
+      {items.map(([title, text], i) => (
+        <li key={title} className="py-5 grid grid-cols-[3rem_1fr] gap-2">
+          <span className="text-sm font-bold text-brand-600 tabular-nums pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <p className="font-bold text-ink">{title}</p>
+            <p className="text-stone-600 mt-0.5 leading-relaxed">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function SafetyPage() {
   return (
-    <LegalPage
-      title="Buying and selling safely"
-      intro="Most people on NamBuyer are honest. These steps protect you from the few who are not."
-    >
-      <SafetyTips />
+    <div className="min-h-screen bg-page">
+      <Navbar />
 
-      <Section title="Warning signs of a scam">
-        <Bullets
-          items={[
-            "The seller asks for a deposit before you have seen the car.",
-            "The price is far below every similar car and the seller is in a hurry.",
-            "The seller is \"out of town\" and wants to deliver the car after you pay.",
-            "The name on the registration papers does not match the seller's ID.",
-            "The seller wants to move the chat off NamBuyer straight away.",
-          ]}
-        />
-      </Section>
+      <main className="pt-[72px]">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14">
+          <div className="max-w-3xl">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+              Buying and selling safely
+            </h1>
+            <p className="mt-6 text-lg text-stone-600 leading-relaxed">
+              Most people on NamBuyer are honest. These steps protect you from the few who are not. NamBuyer connects you
+              with the other person, but the sale itself is between the two of you.
+            </p>
+          </div>
+        </section>
 
-      <Section title="Tips for sellers">
-        <Bullets
-          items={[
-            "Only hand over the car and papers once the money is in your account. Check your bank app, not a screenshot.",
-            "Be honest about damage and known problems. It saves wasted viewings and protects you later.",
-            "Sign a simple sale agreement with the buyer's name, ID number, the price, the date and the car's VIN.",
-            "Complete the change of ownership with the buyer at NaTIS so you are no longer responsible for the car.",
-          ]}
-        />
-      </Section>
+        <section className="bg-white border-y border-stone-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+            <div>
+              <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
+              <p className="mt-4 text-stone-600 leading-relaxed">
+                Bargains are real, but so is the risk. Go through these before any money changes hands.
+              </p>
+            </div>
+            <NumberedList items={buyerSteps} />
+          </div>
+        </section>
 
-      <Section title="Something wrong?">
-        <p>
-          Use the <strong>Report this listing</strong> button on any car page, or contact us at info@nambuyer.com. If you
-          have lost money, report it to the Namibian Police as well.
-        </p>
-        <p>
-          Read our{" "}
-          <Link href="/terms" className="text-brand-600 underline">
-            Terms of Use
-          </Link>{" "}
-          for how NamBuyer works.
-        </p>
-      </Section>
-    </LegalPage>
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+          <div>
+            <h2 className="text-3xl font-bold text-ink tracking-tight">Warning signs of a scam</h2>
+            <p className="mt-4 text-stone-600 leading-relaxed">If you notice any of these, stop and report the listing.</p>
+          </div>
+          <ul className="border-l-4 border-red-500 pl-6 space-y-4">
+            {warningSigns.map((s) => (
+              <li key={s} className="text-ink leading-relaxed">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-white border-y border-stone-200">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+            <div>
+              <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re selling</h2>
+              <p className="mt-4 text-stone-600 leading-relaxed">
+                Protect yourself during the sale, and after it.
+              </p>
+            </div>
+            <NumberedList items={sellerSteps} />
+          </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+          <h2 className="text-3xl font-bold text-ink tracking-tight">Something wrong?</h2>
+          <div className="space-y-4 text-[17px] text-stone-700 leading-relaxed">
+            <p>
+              Use the <strong className="text-ink">Report this listing</strong> button on the car&apos;s page. Our team looks
+              at every report and removes listings that break the rules. We don&apos;t tell the seller who reported it.
+            </p>
+            <p>
+              You can also WhatsApp us on{" "}
+              <a
+                href="https://wa.me/264813214813"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-700 font-semibold underline underline-offset-4"
+              >
+                +264 81 321 4813
+              </a>{" "}
+              or email{" "}
+              <a href="mailto:info@nambuyer.com" className="text-brand-700 font-semibold underline underline-offset-4">
+                info@nambuyer.com
+              </a>
+              . If you have lost money, report it to the Namibian Police as well.
+            </p>
+            <p className="text-sm text-stone-500">
+              See our{" "}
+              <Link href="/terms" className="underline underline-offset-4 hover:text-ink">
+                Terms of Use
+              </Link>{" "}
+              for how NamBuyer works.
+            </p>
+          </div>
+        </section>
+
+        <section className="bg-brand-900 text-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Ready to find your next car?</h2>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/cars" className="px-7 py-3.5 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold text-center">
+                Browse cars
+              </Link>
+              <Link href="/sell" className="px-7 py-3.5 rounded-xl border border-white/40 hover:bg-white/10 font-semibold text-center">
+                Sell your car
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
   );
 }
