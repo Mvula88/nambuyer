@@ -12,12 +12,19 @@ export type DamageType =
   | "hail"
   | "multiple";
 
+export type VerificationStatus = "none" | "pending" | "verified" | "rejected";
+
+export type PapersStatus = "none" | "submitted" | "verified" | "rejected";
+
 export interface Profile {
   id: string;
   full_name: string;
   location: string | null;
   account_type: "buyer" | "seller";
   is_admin: boolean;
+  verification_status: VerificationStatus;
+  verified_at: string | null;
+  email_notifications: boolean;
   created_at: string;
 }
 
@@ -57,6 +64,12 @@ export interface Listing {
   rejection_reason: string | null;
   highest_bid: number | null;
   bid_count: number;
+  papers_status: PapersStatus;
+  ownership_declared_at: string | null;
+  featured_until: string | null;
+  urgent_until: string | null;
+  ranked_at: string;
+  sold_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -90,5 +103,75 @@ export interface Message {
   sender_id: string;
   body: string;
   read_at: string | null;
+  created_at: string;
+}
+
+export interface AppNotification {
+  id: string;
+  user_id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+export type ReportReason = "scam" | "not_owner" | "wrong_info" | "already_sold" | "duplicate" | "offensive" | "other";
+
+export interface ListingReport {
+  id: string;
+  listing_id: string;
+  reporter_id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: "open" | "resolved" | "dismissed";
+  created_at: string;
+}
+
+export interface SavedSearch {
+  id: string;
+  user_id: string;
+  make: string | null;
+  model: string | null;
+  max_price: number | null;
+  location: string | null;
+  vehicle_status: Listing["vehicle_status"] | null;
+  sale_type: Listing["sale_type"] | null;
+  created_at: string;
+}
+
+export type BoostKind = "featured" | "urgent" | "bump";
+
+export interface BoostOption {
+  kind: BoostKind;
+  label: string;
+  description: string;
+  price: number;
+  days: number;
+  sort: number;
+  active: boolean;
+}
+
+export interface Boost {
+  id: string;
+  listing_id: string;
+  seller_id: string;
+  kind: BoostKind;
+  price: number;
+  days: number;
+  reference: string;
+  status: "awaiting_payment" | "payment_sent" | "active" | "cancelled";
+  activated_at: string | null;
+  ends_at: string | null;
+  created_at: string;
+}
+
+export interface PrivateDocument {
+  id: string;
+  owner_id: string;
+  listing_id: string | null;
+  doc_type: "registration" | "id_document";
+  file_path: string;
   created_at: string;
 }

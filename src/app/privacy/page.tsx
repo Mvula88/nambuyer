@@ -1,0 +1,96 @@
+import LegalPage, { Bullets, Section } from "@/components/LegalPage";
+
+export const metadata = {
+  title: "Privacy Policy - NamBuyer",
+  description: "What personal information NamBuyer collects and how we protect it.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy Policy"
+      intro="This policy explains what personal information NamBuyer collects, why, who can see it and how long we keep it."
+    >
+      <Section title="What we collect">
+        <Bullets
+          items={[
+            <><strong>Account details:</strong> your name, email address, town and (for sellers) phone number.</>,
+            <><strong>Listings:</strong> the car details, photos, price and location you add.</>,
+            <><strong>Offers, bids and messages</strong> you send on NamBuyer.</>,
+            <>
+              <strong>Ownership and identity documents:</strong> registration papers you upload for a listing, and your ID
+              if you ask to become a Verified seller.
+            </>,
+            <>
+              <strong>Payments for promotions:</strong> the payment reference and amount. We never see your card or bank
+              login details.
+            </>,
+            <>
+              <strong>Usage information:</strong> how you found NamBuyer (for example a Facebook ad), pages visited and
+              basic device information, collected with cookies and Google Analytics.
+            </>,
+          ]}
+        />
+      </Section>
+
+      <Section title="Who can see what">
+        <Bullets
+          items={[
+            "Everyone: your name as you entered it, your town, your listings and their photos, and badges such as Verified seller.",
+            "The other person in a chat: the messages you send them.",
+            "Only you and NamBuyer staff: your email address, phone number, registration papers and ID documents. Documents are kept in private storage and are never shown to buyers.",
+          ]}
+        />
+        <p>We do not sell your personal information.</p>
+      </Section>
+
+      <Section title="Why we use it">
+        <Bullets
+          items={[
+            "To run your account, show your listings and deliver your messages.",
+            "To check that sellers own the cars they list, and to prevent fraud.",
+            "To send you notifications about offers, messages, saved-search matches and your listings. You can turn emails off under My account.",
+            "To understand which advertising works and to improve NamBuyer.",
+            "To meet legal obligations, for example if the police ask for information about fraud.",
+          ]}
+        />
+      </Section>
+
+      <Section title="Service providers">
+        <p>
+          We use trusted providers to run NamBuyer: Supabase (database, file storage and login), an email delivery service
+          for notifications, our website host, and Google Analytics. They only process data to provide their service to us.
+          Some of them store data outside Namibia.
+        </p>
+      </Section>
+
+      <Section title="How long we keep it">
+        <Bullets
+          items={[
+            "Registration papers and ID documents: until the listing is sold or removed and any dispute is closed, and no longer than 12 months after that.",
+            "Account, listing and message data: while your account is open. You can ask us to delete your account at any time.",
+            "Payment records: as long as the law requires for tax and accounting.",
+          ]}
+        />
+      </Section>
+
+      <Section title="Your choices">
+        <p>
+          You can view and update your details under My account. To get a copy of your information, correct it, or delete
+          your account and documents, email info@nambuyer.com. We will reply within 30 days.
+        </p>
+      </Section>
+
+      <Section title="Security">
+        <p>
+          Only the owner and NamBuyer staff can open private documents, and connections to NamBuyer are encrypted. No system
+          is perfectly secure, so please use a strong password and never share it.
+        </p>
+      </Section>
+
+      <Section title="Contact">
+        <p>NamBuyer, Windhoek, Namibia · info@nambuyer.com · +264 81 321 4813</p>
+      </Section>
+    </LegalPage>
+  );
+}

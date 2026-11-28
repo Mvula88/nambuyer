@@ -9,13 +9,28 @@ export default function LatestListings({ limit = 6 }: { limit?: number }) {
   const [listings, setListings] = useState<ListingWithPhotos[] | null>(null);
 
   useEffect(() => {
-    createClient()
-      .from("listings")
-      .select("*, listing_photos(*)")
-      .eq("status", "active")
-      .order("created_at", { ascending: false })
-      .limit(limit)
-      .then(({ data }) => setListings((data as ListingWithPhotos[]) || []));
+    const supabase = createClient();
+    const now = new Date().toISOString();
+    Promise.all([
+      supabase
+        .from("listings")
+        .select("*, listing_photos(*)")
+        .eq("status", "active")
+        .gt("featured_until", now)
+        .order("ranked_at", { ascending: false })
+        .limit(limit),
+      supabase
+        .from("listings")
+        .select("*, listing_photos(*)")
+        .eq("status", "active")
+        .order("ranked_at", { ascending: false })
+        .limit(limit),
+    ]).then(([featured, latest]) => {
+      // Featured cars first, then the newest, without duplicates
+      const seen = new Set<string>();
+      const merged = [...(featured.data || []), ...(latest.data || [])].filter((l) => !seen.has(l.id) && seen.add(l.id));
+      setListings((merged as ListingWithPhotos[]).slice(0, limit));
+    });
   }, [limit]);
 
   if (listings === null) {

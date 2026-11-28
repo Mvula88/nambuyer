@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOutToHome } from "@/lib/signOut";
+import { BadgeCheck, Flag, Wallet } from "lucide-react";
 
 const navItems = [
   {
@@ -23,6 +24,9 @@ const navItems = [
       </svg>
     ),
   },
+  { label: "Reports", href: "/admin/reports", icon: <Flag className="w-5 h-5" strokeWidth={1.5} /> },
+  { label: "Payments", href: "/admin/payments", icon: <Wallet className="w-5 h-5" strokeWidth={1.5} /> },
+  { label: "Verifications", href: "/admin/verifications", icon: <BadgeCheck className="w-5 h-5" strokeWidth={1.5} /> },
 ];
 
 export default function AdminSidebar() {

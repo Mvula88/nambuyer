@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Bell, Menu, X } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { useHasAccount } from "@/lib/accountMemory";
@@ -15,6 +15,7 @@ export default function Navbar() {
   const hasAccount = useHasAccount();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -34,9 +35,25 @@ export default function Navbar() {
         .is("read_at", null);
       setUnread(count || 0);
     };
-    fetchUnread();
-    const timer = setInterval(fetchUnread, 30000);
-    return () => clearInterval(timer);
+    const fetchNotifs = async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .is("read_at", null);
+      setUnreadNotifs(count || 0);
+    };
+    const refresh = () => {
+      fetchUnread();
+      fetchNotifs();
+    };
+    refresh();
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener("notifications-read", fetchNotifs);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("notifications-read", fetchNotifs);
+    };
   }, [user, pathname]);
 
   const handleLogout = async () => {
@@ -88,6 +105,18 @@ export default function Navbar() {
                   </Link>
                 )}
                 <Link
+                  href="/notifications"
+                  className="relative p-2 rounded-lg text-stone-600 hover:text-ink hover:bg-stone-100"
+                  aria-label={`Notifications${unreadNotifs ? ` (${unreadNotifs} new)` : ""}`}
+                >
+                  <Bell className="w-5 h-5" />
+                  {unreadNotifs > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold flex items-center justify-center">
+                      {unreadNotifs > 9 ? "9+" : unreadNotifs}
+                    </span>
+                  )}
+                </Link>
+                <Link
                   href="/account"
                   className="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
                 >
@@ -134,6 +163,14 @@ export default function Navbar() {
                 <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>
                   Messages
                   {unreadBadge}
+                </Link>
+                <Link href="/notifications" className={`${mobileLinkClass} flex items-center`}>
+                  Notifications
+                  {unreadNotifs > 0 && (
+                    <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold">
+                      {unreadNotifs}
+                    </span>
+                  )}
                 </Link>
                 <Link href="/account" className={mobileLinkClass}>
                   My Account

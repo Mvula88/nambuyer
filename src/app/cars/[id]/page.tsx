@@ -1,12 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { BadgeCheck, Info } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
 import OffersList, { BidWithBidder } from "@/components/OffersList";
+import ShareButtons from "@/components/ShareButtons";
+import ReportListingButton from "@/components/ReportListingButton";
+import SafetyTips from "@/components/SafetyTips";
+import PapersPanel from "@/components/PapersPanel";
+import PromotePanel from "@/components/PromotePanel";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { authHref, useHasAccount } from "@/lib/accountMemory";
@@ -18,6 +24,8 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  isFeatured,
+  isUrgent,
   listingTitle,
   timeLeft,
   vehicleStatusLabels,
@@ -25,7 +33,7 @@ import {
 import { Bid, ListingWithPhotos } from "@/types";
 
 type ListingDetail = ListingWithPhotos & {
-  seller: { full_name: string; location: string | null; created_at: string } | null;
+  seller: { full_name: string; location: string | null; created_at: string; verification_status: string } | null;
 };
 
 const inputClass =
@@ -43,6 +51,8 @@ function Spec({ label, value, danger }: { label: string; value: React.ReactNode;
 export default function ListingDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const papersFailed = searchParams.get("papers") === "failed";
   const id = params.id as string;
   const { user, profile } = useAuth();
   const hasAccount = useHasAccount();
@@ -65,7 +75,7 @@ export default function ListingDetailPage() {
     const supabase = createClient();
     const { data } = await supabase
       .from("listings")
-      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(full_name, location, created_at)")
+      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(full_name, location, created_at, verification_status)")
       .eq("id", id)
       .single();
     setListing((data as ListingDetail) || null);
@@ -225,6 +235,13 @@ fetchBids();
             </div>
           )}
 
+          {isOwner && papersFailed && listing.papers_status === "none" && (
+            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
+              Your car was submitted, but the registration papers did not upload. Please add them again under &quot;Your
+              listing&quot;.
+            </div>
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left: photos + details */}
             <div className="lg:col-span-2 space-y-6">
@@ -235,8 +252,17 @@ fetchBids();
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-stone-300">No photos</div>
                   )}
-                  {listing.status === "sold" && (
+                  {listing.status === "sold" ? (
                     <div className="absolute top-4 left-4 bg-stone-900 text-white font-bold px-3 py-1 rounded">SOLD</div>
+                  ) : (
+                    <div className="absolute top-4 left-4 flex gap-2">
+                      {isFeatured(listing) && (
+                        <span className="bg-brand-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Featured</span>
+                      )}
+                      {isUrgent(listing) && (
+                        <span className="bg-red-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Urgent sale</span>
+                      )}
+                    </div>
                   )}
                 </div>
                 {photos.length > 1 && (
@@ -296,6 +322,20 @@ fetchBids();
                   </div>
                 )}
               </div>
+
+              <SafetyTips compact />
+
+              <div className="flex gap-3 text-xs text-stone-500 bg-white border border-stone-200 rounded-xl p-4">
+                <Info className="w-4 h-4 shrink-0 mt-0.5 text-stone-400" />
+                <p>
+                  NamBuyer connects buyers and sellers. We do not own, inspect or guarantee this car. The details and photos
+                  come from the seller. Before you pay, view the car, check that the registration papers match the seller
+                  and the car, and confirm whether it is roadworthy.{" "}
+                  <Link href="/terms" className="underline">
+                    Terms of Use
+                  </Link>
+                </p>
+              </div>
             </div>
 
             {/* Right: price + actions */}
@@ -303,6 +343,15 @@ fetchBids();
               <div className="bg-white rounded-xl border border-stone-200 p-5 lg:sticky lg:top-28">
                 <h1 className="text-xl font-bold text-stone-900">{listingTitle(listing)}</h1>
                 <p className="text-xs text-stone-500 mt-0.5">Listed {formatDate(listing.created_at)}</p>
+                {listing.papers_status === "verified" && (
+                  <p
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-full px-2.5 py-1"
+                    title="Our team checked the registration papers the seller uploaded. Always check the original papers in person."
+                  >
+                    <BadgeCheck className="w-3.5 h-3.5" />
+                    Registration papers checked
+                  </p>
+                )}
 
                 <div className="mt-4">
                   <p className="text-xs text-stone-400">{isAuction ? "Starting price" : "Asking price"}</p>
@@ -422,7 +471,8 @@ fetchBids();
                 {isOwner && (
                   <div className="mt-5 pt-4 border-t border-stone-100 space-y-2">
                     <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Your listing</p>
-                    <div className="flex flex-wrap gap-2">
+                    <PapersPanel listingId={listing.id} userId={user!.id} status={listing.papers_status} onChanged={refresh} />
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {listing.status === "active" && (
                         <button onClick={() => setStatus("sold")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
                           Mark as sold
@@ -445,13 +495,41 @@ fetchBids();
                 {listing.seller && (
                   <div className="mt-5 pt-4 border-t border-stone-100 text-sm">
                     <p className="text-xs text-stone-400">Seller</p>
-                    <p className="font-medium text-stone-900">{listing.seller.full_name || "NamBuyer member"}</p>
+                    <p className="font-medium text-stone-900 flex flex-wrap items-center gap-1.5">
+                      {listing.seller.full_name || "NamBuyer member"}
+                      {listing.seller.verification_status === "verified" && (
+                        <span
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-full px-2 py-0.5"
+                          title="NamBuyer checked this seller's ID and phone number"
+                        >
+                          <BadgeCheck className="w-3 h-3" />
+                          Verified seller
+                        </span>
+                      )}
+                    </p>
                     <p className="text-xs text-stone-500">
                       {listing.seller.location ? `${listing.seller.location} · ` : ""}Member since {formatDate(listing.seller.created_at)}
                     </p>
                   </div>
                 )}
               </div>
+
+              {(listing.status === "active" || listing.status === "sold") && (
+                <div className="bg-white rounded-xl border border-stone-200 p-5 space-y-4">
+                  <ShareButtons title={listingTitle(listing)} price={formatCurrency(listing.asking_price)} />
+                  {!isOwner && (
+                    <div className="pt-3 border-t border-stone-100">
+                      <ReportListingButton listingId={listing.id} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {isOwner && listing.status === "active" && (
+                <div className="bg-white rounded-xl border border-stone-200 p-5">
+                  <PromotePanel listing={listing} />
+                </div>
+              )}
 
               {(isOwner || profile?.is_admin) && (
                 <div className="bg-white rounded-xl border border-stone-200 p-5">
@@ -467,10 +545,6 @@ fetchBids();
                 </div>
               )}
 
-              <p className="text-xs text-stone-400 px-1">
-                Safety tip: always view the car and check the papers (NaTIS registration) before paying. Never pay a deposit to
-                someone you haven&apos;t met.
-              </p>
             </div>
           </div>
         </div>

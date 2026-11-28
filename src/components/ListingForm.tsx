@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
 import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/utils";
 import PhotoUploader from "./PhotoUploader";
+import DocPicker from "./DocPicker";
+import { uploadPrivateDoc } from "@/lib/privateDocs";
+import Link from "next/link";
 
 interface FormData {
   make: string;
@@ -34,8 +37,8 @@ const selectClass =
   "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm appearance-none cursor-pointer";
 const labelClass = "block text-sm font-medium text-stone-700 mb-1";
 
-const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Price & how to sell"];
-const TOTAL_STEPS = 5;
+const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Ownership papers", "Price & how to sell"];
+const TOTAL_STEPS = 6;
 
 function SelectWrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -113,6 +116,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
     location: defaultLocation && namibianTowns.includes(defaultLocation) ? defaultLocation : "",
   });
   const [photos, setPhotos] = useState<File[]>([]);
+  const [papers, setPapers] = useState<File[]>([]);
+  const [ownerConfirmed, setOwnerConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -136,6 +141,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       case 4:
         return photos.length >= 3;
       case 5:
+        return papers.length > 0 && ownerConfirmed;
+      case 6:
         return price > 0 && !!formData.location && (!formData.market_value || market > 0);
       default:
         return false;
@@ -173,6 +180,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           market_value: formData.market_value ? market : null,
           sale_type: formData.sale_type,
           auction_days: formData.sale_type === "auction" ? Number(formData.auction_days) : null,
+          ownership_declared_at: new Date().toISOString(),
         })
         .select()
         .single();
@@ -202,7 +210,18 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         });
       }
 
-      router.push("/account?listed=1");
+      // Registration papers go to the private bucket (admins only)
+      let papersFailed = false;
+      for (const file of papers) {
+        try {
+          await uploadPrivateDoc(supabase, userId, file, "registration", listing.id);
+        } catch (err) {
+          console.error("Papers upload error:", err);
+          papersFailed = true;
+        }
+      }
+
+      router.push(papersFailed ? `/cars/${listing.id}?papers=failed` : "/account?listed=1");
     } catch (err) {
       console.error("Listing error:", err);
       setError(errorMessage(err, "Could not create your listing. Please try again."));
@@ -462,6 +481,40 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       )}
 
       {step === 5 && (
+        <div className="space-y-5">
+          <div>
+            <p className="text-sm text-stone-700">
+              Upload a clear photo of the car&apos;s <strong>registration certificate</strong> (NaTIS papers) showing your
+              name. This shows our team that you own the car.
+            </p>
+            <p className="text-sm text-stone-500 mt-2">
+              Buyers never see this document. Once we have checked it, your listing shows a{" "}
+              <span className="font-medium text-brand-700">Papers checked</span> badge, which helps you sell faster.
+            </p>
+          </div>
+
+          <DocPicker files={papers} onChange={setPapers} label="Add registration papers (photo or PDF)" />
+
+          <label className="flex items-start gap-2.5 text-sm text-stone-700 cursor-pointer bg-stone-50 border border-stone-200 rounded-lg p-3">
+            <input
+              type="checkbox"
+              checked={ownerConfirmed}
+              onChange={(e) => setOwnerConfirmed(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-brand-600"
+            />
+            <span>
+              I confirm that I own this car or am legally allowed to sell it, that it is not stolen, and that the details
+              I gave are true. I agree to the{" "}
+              <Link href="/terms" target="_blank" className="text-brand-600 underline">
+                Terms of Use
+              </Link>
+              .
+            </span>
+          </label>
+        </div>
+      )}
+
+      {step === 6 && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>

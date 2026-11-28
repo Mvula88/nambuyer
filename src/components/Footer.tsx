@@ -16,6 +16,22 @@ export default function Footer() {
             <p className="text-stone-500 text-sm leading-relaxed max-w-sm">
               Namibia&apos;s marketplace for bargain, urgent-sale and accident-damaged cars. Buy below market, sell fast.
             </p>
+            <p className="text-stone-400 text-xs leading-relaxed max-w-sm mt-3">
+              NamBuyer connects buyers and sellers. We do not own or guarantee the cars listed. Always view the car and
+              check the registration papers and roadworthiness before you pay.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-500 max-w-sm">
+              {["toyota", "volkswagen", "nissan", "ford", "mercedes-benz", "bmw"].map((m) => (
+                <Link key={m} href={`/make/${m}`} className="hover:text-stone-900 capitalize">
+                  {m.replace("-", " ")}
+                </Link>
+              ))}
+              {["windhoek", "walvis-bay", "swakopmund", "oshakati"].map((t) => (
+                <Link key={t} href={`/town/${t}`} className="hover:text-stone-900 capitalize">
+                  {t.replace("-", " ")}
+                </Link>
+              ))}
+            </div>
             <div className="flex gap-3 mt-6">
               <a href="https://www.facebook.com/profile.php?id=100063598640071" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-lg border border-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 hover:bg-stone-50 transition-colors">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -95,9 +111,12 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} NamBuyer. All rights
             reserved.
           </p>
-          <p className="text-xs text-stone-400">
-            Built in Namibia, for Namibians.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-stone-500">
+            <Link href="/safety" className="hover:text-stone-900">Safety tips</Link>
+            <Link href="/terms" className="hover:text-stone-900">Terms of Use</Link>
+            <Link href="/privacy" className="hover:text-stone-900">Privacy Policy</Link>
+            <span className="text-stone-400">Built in Namibia, for Namibians.</span>
+          </div>
         </div>
       </div>
     </footer>

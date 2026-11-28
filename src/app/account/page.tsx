@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RequireLogin from "@/components/RequireLogin";
 import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
+import { EmailToggle, SavedSearches, VerifySeller } from "@/components/AccountExtras";
 import { createClient } from "@/lib/supabase-client";
 import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns } from "@/lib/utils";
 import { Bid, Listing, ListingPhoto, ListingWithPhotos, Profile } from "@/types";
@@ -79,6 +80,10 @@ function MyListings({ user }: { user: User }) {
             {l.status === "rejected" && l.rejection_reason && (
               <p className="text-xs text-red-600 mt-1">Reason: {l.rejection_reason}</p>
             )}
+            {["pending", "active", "rejected"].includes(l.status) && (l.papers_status === "none" || l.papers_status === "rejected") && (
+              <p className="text-xs text-amber-700 mt-1">Registration papers needed. Open the listing to upload them.</p>
+            )}
+            {l.papers_status === "verified" && <p className="text-xs text-brand-700 mt-1">Papers checked</p>}
           </div>
         </Link>
       ))}
@@ -221,12 +226,16 @@ function ProfileForm({ user, profile }: { user: User; profile: Profile | null })
 const tabs = [
   { key: "listings", label: "My listings" },
   { key: "offers", label: "My offers" },
+  { key: "searches", label: "Saved searches" },
   { key: "profile", label: "Profile" },
 ] as const;
 
+type TabKey = (typeof tabs)[number]["key"];
+
 function AccountContent({ user, profile }: { user: User; profile: Profile | null }) {
   const searchParams = useSearchParams();
-  const [tab, setTab] = useState<(typeof tabs)[number]["key"]>("listings");
+  const initialTab = tabs.find((t) => t.key === searchParams.get("tab"))?.key;
+  const [tab, setTab] = useState<TabKey>(initialTab || "listings");
   const justListed = searchParams.get("listed") === "1";
 
   return (
@@ -254,7 +263,7 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
         </div>
       )}
 
-      <div className="flex gap-1 border-b border-stone-200 mb-6">
+      <div className="flex gap-1 border-b border-stone-200 mb-6 overflow-x-auto whitespace-nowrap">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -270,7 +279,14 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
 
       {tab === "listings" && <MyListings user={user} />}
       {tab === "offers" && <MyOffers user={user} />}
-      {tab === "profile" && <ProfileForm user={user} profile={profile} />}
+      {tab === "searches" && <SavedSearches user={user} />}
+      {tab === "profile" && (
+        <div className="space-y-4">
+          <ProfileForm user={user} profile={profile} />
+          <EmailToggle user={user} profile={profile} />
+          {profile?.account_type === "seller" && <VerifySeller user={user} profile={profile} />}
+        </div>
+      )}
     </>
   );
 }

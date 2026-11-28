@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
 import { namibianTowns, safeNext } from "@/lib/utils";
 import { rememberAccount } from "@/lib/accountMemory";
+import { getFirstTouch } from "@/lib/tracking";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 
 function SignupForm() {
@@ -18,6 +19,7 @@ function SignupForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [checkEmail, setCheckEmail] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const update = (field: keyof typeof form, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -27,6 +29,10 @@ function SignupForm() {
       setError("Password must be at least 6 characters.");
       return;
     }
+    if (!agreed) {
+      setError("Please accept the Terms of Use and Privacy Policy.");
+      return;
+    }
     setLoading(true);
     setError("");
 
@@ -34,9 +40,13 @@ function SignupForm() {
       email: form.email,
       password: form.password,
       options: {
-        data: asSeller
-          ? { full_name: form.full_name, phone: form.phone, location: form.location, account_type: "seller" }
-          : { full_name: form.full_name, account_type: "buyer" },
+        data: {
+          ...(asSeller
+            ? { full_name: form.full_name, phone: form.phone, location: form.location, account_type: "seller" }
+            : { full_name: form.full_name, account_type: "buyer" }),
+          ...getFirstTouch(),
+          terms_accepted: "true",
+        },
         emailRedirectTo: `${window.location.origin}/login?next=${encodeURIComponent(next)}`,
       },
     });
@@ -150,6 +160,27 @@ function SignupForm() {
             className={authInputClass}
           />
         </div>
+
+        <label className="flex items-start gap-2.5 text-sm text-stone-600 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 w-4 h-4 accent-brand-600"
+            required
+          />
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" className="text-brand-600 font-medium underline">
+              Terms of Use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className="text-brand-600 font-medium underline">
+              Privacy Policy
+            </Link>
+            , and I am 18 or older.
+          </span>
+        </label>
 
         {asSeller ? (
           <p className="text-xs text-stone-400">Your phone number is private and only visible to NamBuyer admins.</p>

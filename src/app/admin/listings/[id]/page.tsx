@@ -13,12 +13,21 @@ import {
   listingTitle,
   vehicleStatusLabels,
 } from "@/lib/utils";
-import { ListingStatus, ListingWithPhotos } from "@/types";
+import { ListingStatus, ListingWithPhotos, PapersStatus, PrivateDocument } from "@/types";
+import PrivateDocViewer from "@/components/PrivateDocViewer";
+import { deletePrivateDocs } from "@/lib/privateDocs";
 import StatusBadge from "@/components/StatusBadge";
 import OffersList, { BidWithBidder } from "@/components/OffersList";
 
 type AdminListingDetail = ListingWithPhotos & {
-  seller: { id: string; full_name: string; location: string | null; created_at: string } | null;
+  seller: { id: string; full_name: string; location: string | null; created_at: string; verification_status: string } | null;
+};
+
+const papersLabels: Record<PapersStatus, string> = {
+  none: "Not uploaded",
+  submitted: "Waiting for your check",
+  verified: "Checked - badge shown to buyers",
+  rejected: "Rejected - seller asked to upload again",
 };
 
 const inputClass =
@@ -42,6 +51,7 @@ export default function AdminListingDetailPage() {
   const [sellerPhone, setSellerPhone] = useState<string | null>(null);
   const [sellerListingCount, setSellerListingCount] = useState(0);
   const [bids, setBids] = useState<BidWithBidder[]>([]);
+  const [papers, setPapers] = useState<PrivateDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -52,7 +62,7 @@ export default function AdminListingDetailPage() {
     const supabase = createClient();
     const { data } = await supabase
       .from("listings")
-      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(id, full_name, location, created_at)")
+      .select("*, listing_photos(*), seller:profiles!listings_seller_id_fkey(id, full_name, location, created_at, verification_status)")
       .eq("id", id)
       .single();
 
@@ -64,7 +74,7 @@ export default function AdminListingDetailPage() {
     setListing(l);
     setReason(l.rejection_reason || "");
 
-    const [{ data: contact }, { count }, { data: bidData }] = await Promise.all([
+    const [{ data: contact }, { count }, { data: bidData }, { data: docData }] = await Promise.all([
       supabase.from("profile_contacts").select("phone").eq("user_id", l.seller_id).single(),
       supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", l.seller_id),
       supabase
@@ -72,7 +82,14 @@ export default function AdminListingDetailPage() {
         .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location)")
         .eq("listing_id", id)
         .order("amount", { ascending: false }),
+      supabase
+        .from("private_documents")
+        .select("*")
+        .eq("listing_id", id)
+        .eq("doc_type", "registration")
+        .order("created_at", { ascending: false }),
     ]);
+    setPapers((docData as PrivateDocument[]) || []);
     setSellerPhone(contact?.phone || null);
     setSellerListingCount(count || 0);
     setBids((bidData as BidWithBidder[]) || []);
@@ -101,11 +118,27 @@ fetchData();
     fetchData();
   };
 
+  const setPapersStatus = async (papers_status: PapersStatus) => {
+    setSaving(true);
+    setMessage("");
+    const { error } = await createClient().from("listings").update({ papers_status }).eq("id", id);
+    setMessage(
+      error
+        ? `Failed: ${errorMessage(error)}`
+        : papers_status === "verified"
+          ? "Papers marked as checked. Buyers now see the badge."
+          : "Papers rejected. The seller was asked to upload them again."
+    );
+    setSaving(false);
+    fetchData();
+  };
+
   const deleteListing = async () => {
-    if (!listing || !confirm("Permanently delete this listing, its photos, offers and chats?")) return;
+    if (!listing || !confirm("Permanently delete this listing, its photos, papers, offers and chats?")) return;
     const supabase = createClient();
     const paths = listing.listing_photos.map((p) => p.photo_path);
     if (paths.length) await supabase.storage.from("car-photos").remove(paths);
+    await deletePrivateDocs(supabase, papers);
     const { error } = await supabase.from("listings").delete().eq("id", id);
     if (error) {
       setMessage(`Failed: ${errorMessage(error)}`);
@@ -266,8 +299,52 @@ fetchData();
             </button>
           </div>
 
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Registration papers</h2>
+            <p className="text-xs text-stone-500">
+              Private: only admins and the seller can open these. Check that the name matches the seller, and the make,
+              model and VIN match the listing.
+            </p>
+            <p className="text-sm">
+              Status: <span className="font-medium">{papersLabels[listing.papers_status]}</span>
+            </p>
+            <PrivateDocViewer docs={papers} />
+            {papers.length > 0 && (
+              <div className="flex gap-2">
+                {listing.papers_status !== "verified" && (
+                  <button
+                    onClick={() => setPapersStatus("verified")}
+                    disabled={saving}
+                    className="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50"
+                  >
+                    Papers OK
+                  </button>
+                )}
+                {listing.papers_status !== "rejected" && (
+                  <button
+                    onClick={() => setPapersStatus("rejected")}
+                    disabled={saving}
+                    className="flex-1 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold disabled:opacity-50"
+                  >
+                    Not valid
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm text-sm space-y-3">
             <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Seller</h2>
+            <Field
+              label="Verification"
+              value={
+                listing.seller?.verification_status === "verified"
+                  ? "Verified seller"
+                  : listing.seller?.verification_status === "pending"
+                    ? "ID waiting for check"
+                    : "Not verified"
+              }
+            />
             <Field label="Name" value={listing.seller?.full_name || "—"} />
             <div>
               <p className="text-stone-400 text-xs">Phone</p>

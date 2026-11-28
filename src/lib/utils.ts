@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, Listing, ListingStatus } from "@/types";
+import { BidStatus, DamageType, Listing, ListingStatus, ReportReason } from "@/types";
 
 export const namibianTowns = [
   "Windhoek",
@@ -154,4 +154,56 @@ export function errorMessage(err: unknown, fallback = "Something went wrong. Ple
 /** Only allow redirects to pages on this site (blocks "//evil.com"). */
 export function safeNext(next: string | null, fallback = "/account"): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}
+
+// ---------- Boosts & badges ----------
+
+export function isFeatured(l: Pick<Listing, "featured_until">): boolean {
+  return !!l.featured_until && new Date(l.featured_until) > new Date();
+}
+
+export function isUrgent(l: Pick<Listing, "urgent_until">): boolean {
+  return !!l.urgent_until && new Date(l.urgent_until) > new Date();
+}
+
+/** Featured cars first, then by ranking time (newest / bumped first). Keeps the incoming order otherwise. */
+export function featuredFirst<T extends Pick<Listing, "featured_until">>(list: T[]): T[] {
+  return [...list.filter(isFeatured), ...list.filter((l) => !isFeatured(l))];
+}
+
+export const reportReasonLabels: Record<ReportReason, string> = {
+  scam: "Looks like a scam",
+  not_owner: "Seller may not own this car",
+  wrong_info: "Wrong or misleading details",
+  already_sold: "Car is already sold",
+  duplicate: "Duplicate listing",
+  offensive: "Offensive content",
+  other: "Something else",
+};
+
+// ---------- SEO pages (make & town) ----------
+
+export function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+export const makeSlugs = carMakes.filter((m) => m !== "Other").map((m) => ({ name: m, slug: slugify(m) }));
+export const townSlugs = namibianTowns.filter((t) => t !== "Other").map((t) => ({ name: t, slug: slugify(t) }));
+
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+
+// ---------- Private document uploads ----------
+
+export const MAX_DOC_BYTES = 10 * 1024 * 1024;
+export const DOC_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf";
+
+export function docProblem(file: File): string | null {
+  if (file.size > MAX_DOC_BYTES) return "That file is bigger than 10 MB. Please take a smaller photo.";
+  if (!DOC_ACCEPT.split(",").includes(file.type)) return "Please upload a photo (JPG, PNG) or a PDF.";
+  return null;
 }

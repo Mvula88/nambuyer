@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ListingWithPhotos } from "@/types";
+import { BadgeCheck } from "lucide-react";
 import {
   discountPercent,
   formatCurrency,
+  isFeatured,
+  isUrgent,
   listingTitle,
   timeLeft,
   vehicleStatusLabels,
@@ -12,11 +15,15 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
   const photo = [...(listing.listing_photos || [])].sort((a, b) => a.position - b.position)[0];
   const discount = discountPercent(listing);
   const sold = listing.status === "sold";
+  const featured = !sold && isFeatured(listing);
+  const urgent = !sold && isUrgent(listing);
 
   return (
     <Link
       href={`/cars/${listing.id}`}
-      className="group block bg-white rounded-xl border border-stone-200 overflow-hidden hover:border-stone-300 hover:shadow-sm transition-all"
+      className={`group block bg-white rounded-xl border overflow-hidden hover:shadow-sm transition-all ${
+        featured ? "border-brand-500 ring-1 ring-brand-500" : "border-stone-200 hover:border-stone-300"
+      }`}
     >
       <div className="relative aspect-[4/3] bg-stone-100">
         {photo ? (
@@ -28,7 +35,11 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">No photo</div>
         )}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+        <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
+          {featured && (
+            <span className="bg-brand-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Featured</span>
+          )}
+          {urgent && <span className="bg-red-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Urgent sale</span>}
           {listing.vehicle_status === "accident_damaged" && (
             <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Damaged</span>
           )}
@@ -50,6 +61,12 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
 
       <div className="p-4">
         <h3 className="font-semibold text-stone-900 truncate">{listingTitle(listing)}</h3>
+        {listing.papers_status === "verified" && (
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">
+            <BadgeCheck className="w-3.5 h-3.5" />
+            Papers checked
+          </p>
+        )}
         <p className="text-xs text-stone-500 mt-0.5">
           {listing.mileage.toLocaleString()} km · {listing.transmission} · {listing.location}
         </p>

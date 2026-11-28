@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import FirstTouchTracker from "@/components/FirstTouchTracker";
+import { siteUrl } from "@/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "NamBuyer - Bargain & Damaged Cars in Namibia",
   description:
     "Buy and sell cars below market price in Namibia. Urgent sales, accident-damaged cars and write-offs. Make offers, bid and chat with sellers on NamBuyer.",
@@ -43,6 +46,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <FirstTouchTracker />
         {children}
       </body>
     </html>

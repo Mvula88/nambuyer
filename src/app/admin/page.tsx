@@ -7,6 +7,7 @@ import { formatCurrency, formatDate, listingTitle } from "@/lib/utils";
 import { Listing } from "@/types";
 import StatsCard from "@/components/StatsCard";
 import StatusBadge from "@/components/StatusBadge";
+import AdminStats from "@/components/AdminStats";
 
 interface Stats {
   pending: number;
@@ -67,7 +68,7 @@ export default function AdminDashboard() {
         <StatsCard title="Registered Users" value={stats.users} color="purple" />
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm">
+      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm mb-8">
         <div className="p-5 border-b border-stone-200 flex items-center justify-between">
           <h2 className="font-semibold text-stone-900">Approval queue (oldest first)</h2>
           <Link href="/admin/listings?status=pending" className="text-sm text-brand-600 hover:text-brand-700 font-medium">
@@ -119,6 +120,9 @@ export default function AdminDashboard() {
           </div>
         )}
       </div>
+
+      <h2 className="text-lg font-bold text-stone-900 mb-4">Stats</h2>
+      <AdminStats />
     </div>
   );
 }

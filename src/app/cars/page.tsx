@@ -6,7 +6,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
 import { createClient } from "@/lib/supabase-client";
-import { carMakes, discountPercent, namibianTowns } from "@/lib/utils";
+import { carMakes, discountPercent, featuredFirst, namibianTowns } from "@/lib/utils";
+import SaveSearchButton from "@/components/SaveSearchButton";
 import { ListingWithPhotos } from "@/types";
 
 const filterClass =
@@ -17,7 +18,7 @@ function BrowseCars() {
   const [listings, setListings] = useState<ListingWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(searchParams.get("q") || "");
-  const [make, setMake] = useState("");
+  const [make, setMake] = useState(searchParams.get("make") || "");
   const [condition, setCondition] = useState(searchParams.get("type") || "");
   const [saleType, setSaleType] = useState(searchParams.get("sale") || "");
   const [location, setLocation] = useState(searchParams.get("location") || "");
@@ -46,10 +47,12 @@ function BrowseCars() {
 
       if (sort === "price_asc") query = query.order("asking_price", { ascending: true });
       else if (sort === "price_desc") query = query.order("asking_price", { ascending: false });
-      else query = query.order("created_at", { ascending: false });
+      else query = query.order("ranked_at", { ascending: false });
 
       const { data } = await query.limit(120);
-      setListings((data as ListingWithPhotos[]) || []);
+      const rows = (data as ListingWithPhotos[]) || [];
+      // Paid "Featured" cars stay on top when sorting by newest
+      setListings(sort === "newest" ? featuredFirst(rows) : rows);
       setLoading(false);
     };
     fetchListings();
@@ -114,10 +117,23 @@ function BrowseCars() {
           />
         </div>
 
-        <div className="flex items-center justify-between mb-4 text-sm">
-          <p className="text-stone-500">
-            {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
+          <div className="flex items-center gap-3">
+            <p className="text-stone-500">
+              {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
+            </p>
+            <SaveSearchButton
+              filters={{
+                make: make || null,
+                model: search.trim() || null,
+                max_price: maxPrice ? Number(maxPrice) : null,
+                location: location || null,
+                vehicle_status:
+                  condition === "damaged" ? "accident_damaged" : condition === "rebuilt" ? "rebuilt" : condition === "running" ? "used" : null,
+                sale_type: (saleType as "offers" | "auction") || null,
+              }}
+            />
+          </div>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
               <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
