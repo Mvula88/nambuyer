@@ -84,6 +84,9 @@ export default function Navbar() {
             <Link href="/cars" className={centerLink}>
               Browse Cars
             </Link>
+            <Link href="/about" className={centerLink}>
+              About
+            </Link>
             {user ? (
               <Link href="/messages" className={`${centerLink} inline-flex items-center`}>
                 Messages
@@ -157,6 +160,9 @@ export default function Navbar() {
           <div className="px-4 py-4 space-y-1" onClick={() => setMobileMenuOpen(false)}>
             <Link href="/cars" className={mobileLinkClass}>
               Browse Cars
+            </Link>
+            <Link href="/about" className={mobileLinkClass}>
+              About
             </Link>
             {user ? (
               <>

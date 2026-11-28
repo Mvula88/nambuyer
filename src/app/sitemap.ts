@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order("ranked_at", { ascending: false })
     .limit(5000);
 
-  const pages = ["", "/cars", "/sell", "/how-it-works", "/safety", "/terms", "/privacy"].map((p) => ({
+  const pages = ["", "/cars", "/sell", "/how-it-works", "/about", "/safety", "/terms", "/privacy"].map((p) => ({
     url: `${siteUrl}${p}`,
     changeFrequency: "daily" as const,
     priority: p === "" ? 1 : 0.7,

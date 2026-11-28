@@ -89,7 +89,10 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Contact">
-        <p>NamBuyer, Windhoek, Namibia · info@nambuyer.com · +264 81 321 4813</p>
+        <p>
+          NamBuyer (Digital Wave Technologies cc t/a NamBuyer), operating online across Namibia · info@nambuyer.com ·
+          +264 81 321 4813
+        </p>
       </Section>
     </LegalPage>
   );
