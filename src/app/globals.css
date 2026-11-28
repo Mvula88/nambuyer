@@ -42,6 +42,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Phones: iPhones zoom the page in when you tap a field whose text is smaller
+   than 16px. Keep form text at 16px on small screens so that never happens. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Glass Effect */
 .glass {
   background: rgba(255, 255, 255, 0.8);

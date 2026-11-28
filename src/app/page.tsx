@@ -40,8 +40,8 @@ export default function Home() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          <div className="max-w-xl pt-12 pb-10 lg:pt-10 lg:pb-12 lg:min-h-[400px] lg:flex lg:flex-col lg:justify-center">
-            <h1 className="text-[44px] leading-[1.05] sm:text-6xl font-extrabold tracking-tight text-ink">
+          <div className="max-w-xl pt-8 pb-7 sm:pt-12 sm:pb-10 lg:pt-10 lg:pb-12 lg:min-h-[400px] lg:flex lg:flex-col lg:justify-center">
+            <h1 className="text-[clamp(2.25rem,11vw,2.75rem)] leading-[1.05] sm:text-6xl font-extrabold tracking-tight text-ink">
               Good cars at
               <br />
               <span className="relative inline-block text-brand-600">
@@ -58,13 +58,14 @@ export default function Home() {
               </span>
             </h1>
 
-            <p className="mt-8 max-w-lg text-lg sm:text-xl text-ink/85 leading-relaxed">
+            <p className="mt-6 sm:mt-8 max-w-lg text-[17px] sm:text-xl text-ink/85 leading-relaxed">
               Buy and sell below-market and accident-damaged cars across Namibia. Make an offer, agree a price, done.
             </p>
           </div>
 
-          {/* Mobile: photos under the text */}
-          <HeroCarousel className="lg:hidden relative h-56 sm:h-80 mb-6 -mx-4 sm:-mx-6" />
+          {/* Phones and tablets: photos under the text, edge to edge. The shape is a bit
+              taller than the picture so the car fills the width without being cut off. */}
+          <HeroCarousel className="lg:hidden relative aspect-[16/9] sm:aspect-[2/1] mb-5 sm:mb-6 -mx-4 sm:-mx-6" />
 
           <HeroSearch />
         </div>
