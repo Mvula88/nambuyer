@@ -525,11 +525,7 @@ fetchBids();
                 </div>
               )}
 
-              {isOwner && listing.status === "active" && (
-                <div className="bg-white rounded-xl border border-stone-200 p-5">
-                  <PromotePanel listing={listing} />
-                </div>
-              )}
+              {isOwner && listing.status === "active" && <PromotePanel listing={listing} />}
 
               {(isOwner || profile?.is_admin) && (
                 <div className="bg-white rounded-xl border border-stone-200 p-5">

@@ -316,11 +316,11 @@ create table if not exists boost_options (
   active boolean not null default true
 );
 
--- Starting prices - change them any time in the Table Editor (boost_options)
-insert into boost_options (kind, label, description, price, days, sort) values
-  ('featured', 'Featured', 'Top of the home page and search results for 7 days, with a Featured badge.', 150, 7, 1),
-  ('urgent', 'Urgent sale', 'Red "Urgent sale" badge for 7 days so buyers know you want to sell fast.', 80, 7, 2),
-  ('bump', 'Bump to top', 'Move your car back to the top of the newest listings, once.', 50, 0, 3)
+-- Starting prices. Promotions start switched OFF: turn them on in Admin -> Payments when you are ready.
+insert into boost_options (kind, label, description, price, days, sort, active) values
+  ('featured', 'Featured', 'Top of the home page and search results for 7 days, with a Featured badge.', 150, 7, 1, false),
+  ('urgent', 'Urgent sale', 'Red "Urgent sale" badge for 7 days so buyers know you want to sell fast.', 80, 7, 2, false),
+  ('bump', 'Bump to top', 'Move your car back to the top of the newest listings, once.', 50, 0, 3, false)
 on conflict (kind) do nothing;
 
 create table if not exists boosts (

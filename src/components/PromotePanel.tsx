@@ -46,8 +46,11 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
     urgent: listing.urgent_until && new Date(listing.urgent_until) > now ? listing.urgent_until : null,
   };
 
+  // Promotions are switched off (Admin → Payments) and nothing is running or waiting: show nothing
+  if (options.length === 0 && open.length === 0 && !liveUntil.featured && !liveUntil.urgent) return null;
+
   return (
-    <div className="space-y-3">
+    <div className="bg-white rounded-xl border border-stone-200 p-5 space-y-3">
       <p className="flex items-center gap-2 font-semibold text-stone-900 text-sm">
         <Rocket className="w-4 h-4 text-brand-600" />
         Sell faster: promote this car

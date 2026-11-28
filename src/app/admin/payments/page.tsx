@@ -68,6 +68,19 @@ export default function AdminPaymentsPage() {
     load();
   };
 
+  const anyOn = options.some((o) => o.active);
+
+  const setActive = async (kinds: string[], active: boolean) => {
+    const { error } = await createClient().from("boost_options").update({ active }).in("kind", kinds);
+    setMessage(error ? `Failed: ${errorMessage(error)}` : active ? "Promotions switched on for sellers." : "Promotions switched off.");
+    load();
+  };
+
+  const setAll = (active: boolean) => {
+    if (active && !confirm("Switch paid promotions on? Sellers with live cars will see the prices and your bank details.")) return;
+    setActive(options.map((o) => o.kind), active);
+  };
+
   return (
     <div>
       <div className="mb-6">
@@ -167,12 +180,35 @@ export default function AdminPaymentsPage() {
       )}
 
       <div className="mt-10 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm max-w-xl">
-        <h2 className="font-semibold text-stone-900 mb-1">Promotion prices</h2>
-        <p className="text-xs text-stone-500 mb-4">New requests use the new price. Existing requests keep the price the seller saw.</p>
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 className="font-semibold text-stone-900 mb-1">Paid promotions</h2>
+            <p className="text-xs text-stone-500">
+              {anyOn
+                ? "Sellers can buy the options that are on. New requests use the new price."
+                : "Switched off: sellers don't see any promotions. Turn them on once you have enough buyers."}
+            </p>
+          </div>
+          <button
+            onClick={() => setAll(!anyOn)}
+            className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold ${
+              anyOn ? "border border-stone-300 text-stone-700 hover:bg-stone-50" : "bg-brand-600 hover:bg-brand-700 text-white"
+            }`}
+          >
+            {anyOn ? "Switch all off" : "Switch on"}
+          </button>
+        </div>
         <div className="space-y-3">
           {options.map((o) => (
             <div key={o.kind} className="flex items-center gap-3">
-              <span className="flex-1 text-sm text-stone-800">
+              <input
+                type="checkbox"
+                checked={o.active}
+                onChange={(e) => setActive([o.kind], e.target.checked)}
+                className="w-4 h-4 accent-brand-600"
+                aria-label={`Offer ${o.label} to sellers`}
+              />
+              <span className={`flex-1 text-sm ${o.active ? "text-stone-800" : "text-stone-400"}`}>
                 {o.label}
                 {o.days > 0 && <span className="text-stone-400"> ({o.days} days)</span>}
               </span>
