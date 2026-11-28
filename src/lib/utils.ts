@@ -195,7 +195,11 @@ export function slugify(text: string): string {
 export const makeSlugs = carMakes.filter((m) => m !== "Other").map((m) => ({ name: m, slug: slugify(m) }));
 export const townSlugs = namibianTowns.filter((t) => t !== "Other").map((t) => ({ name: t, slug: slugify(t) }));
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+// Public address for link previews and the sitemap. Falls back to the production domain Vercel provides.
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+).replace(/\/$/, "");
 
 // ---------- Private document uploads ----------
 
