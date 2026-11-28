@@ -71,7 +71,10 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
               <p>Bank: {bankDetails.bank}</p>
               <p>Account name: {bankDetails.accountName}</p>
               <p>Account number: {bankDetails.accountNumber}</p>
-              <p>Branch code: {bankDetails.branchCode}</p>
+              <p>Account type: {bankDetails.accountType}</p>
+              <p>
+                Branch: {bankDetails.branch} · code {bankDetails.branchCode}
+              </p>
               <p>
                 Reference: <span className="font-mono font-bold text-sm">{b.reference}</span>
               </p>
