@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, Listing, ListingStatus, ReportReason, WriteoffStatus } from "@/types";
+import { BidStatus, DamageType, Listing, ListingStatus, NatisStatus, ReportReason, WriteoffStatus } from "@/types";
 
 export const namibianTowns = [
   "Windhoek",
@@ -107,8 +107,9 @@ export const damageTypeLabels: Record<DamageType, string> = {
 };
 
 export const vehicleStatusLabels: Record<Listing["vehicle_status"], string> = {
-  used: "Used",
-  rebuilt: "Rebuilt",
+  // vehicle_status is the car's physical condition. "used" is stored for "runs fine".
+  used: "Runs fine",
+  rebuilt: "Rebuilt", // old value, now a NaTIS status
   accident_damaged: "Accident damaged",
   mechanical: "Mechanical issues",
   end_of_life: "End of life / scrap",
@@ -116,13 +117,24 @@ export const vehicleStatusLabels: Record<Listing["vehicle_status"], string> = {
 
 /** Condition filters used on the browse page, home search and saved searches. `value` is the URL ?type= value. */
 export const conditionFilters: { value: string; status: Listing["vehicle_status"]; label: string }[] = [
-  { value: "damaged", status: "accident_damaged", label: "Accident-damaged" },
+  { value: "running", status: "used", label: "Runs fine" },
   { value: "mechanical", status: "mechanical", label: "Mechanical issues / breakdown" },
-  { value: "rebuilt", status: "rebuilt", label: "Rebuilt" },
-  { value: "running", status: "used", label: "Running / used" },
+  { value: "damaged", status: "accident_damaged", label: "Accident-damaged" },
 ];
 
-/** Whether the insurer wrote the car off. Asked for accident-damaged and rebuilt cars. */
+/** Registration status on the NaTIS system (separate from the car's condition). */
+export const natisLabels: Record<NatisStatus, { label: string; hint: string }> = {
+  new: { label: "New", hint: "Still registered to the first owner, who bought it new" },
+  used: { label: "Used", hint: "Normal used registration (most used cars, local or imported)" },
+  rebuilt: { label: "Rebuilt", hint: "Repaired after an accident and re-registered as rebuilt" },
+  deregistered: {
+    label: "Deregistered",
+    hint: "Removed from the NaTIS system, e.g. scrapped off or deregistered by a previous owner",
+  },
+  unknown: { label: "Not sure", hint: "Seller doesn't know the NaTIS status" },
+};
+
+/** Whether the insurer wrote the car off. Asked for accident-damaged cars. */
 export const writeoffLabels: Record<WriteoffStatus, { label: string; hint: string }> = {
   not_written_off: { label: "Not written off", hint: "Still has its normal registration papers" },
   repairable: { label: "Write-off, repairable", hint: "Insurance write-off that can be rebuilt and re-registered" },
@@ -131,7 +143,7 @@ export const writeoffLabels: Record<WriteoffStatus, { label: string; hint: strin
 };
 
 export function needsWriteoffStatus(status: Listing["vehicle_status"] | ""): boolean {
-  return status === "accident_damaged" || status === "rebuilt";
+  return status === "accident_damaged";
 }
 
 export function isWriteoff(l: Pick<Listing, "writeoff_status">): boolean {

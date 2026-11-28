@@ -6,10 +6,13 @@ import { Bell, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { authHref, useHasAccount } from "@/lib/accountMemory";
-import { conditionFilters, errorMessage, formatCurrency } from "@/lib/utils";
+import { conditionFilters, errorMessage, formatCurrency, natisLabels } from "@/lib/utils";
 import { SavedSearch } from "@/types";
 
-export type SearchFilters = Pick<SavedSearch, "make" | "model" | "max_price" | "location" | "vehicle_status" | "sale_type">;
+export type SearchFilters = Pick<
+  SavedSearch,
+  "make" | "model" | "max_price" | "location" | "vehicle_status" | "sale_type" | "natis_status"
+>;
 
 const MAX_SAVED = 10;
 
@@ -18,6 +21,7 @@ export function describeSearch(s: SearchFilters): string {
     s.make,
     s.model ? `"${s.model}"` : null,
     conditionFilters.find((c) => c.status === s.vehicle_status)?.label.toLowerCase() || null,
+    s.natis_status ? `NaTIS ${natisLabels[s.natis_status].label.toLowerCase()}` : null,
     s.sale_type === "auction" ? "auctions" : s.sale_type === "offers" ? "offers" : null,
     s.max_price ? `under ${formatCurrency(s.max_price)}` : null,
     s.location ? `in ${s.location}` : null,

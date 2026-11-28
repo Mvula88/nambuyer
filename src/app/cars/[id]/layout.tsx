@@ -5,7 +5,7 @@ import { Listing, ListingPhoto } from "@/types";
 
 type Row = Pick<
   Listing,
-  "year" | "make" | "model" | "asking_price" | "market_value" | "location" | "mileage" | "vehicle_status" | "status" | "writeoff_status"
+  "year" | "make" | "model" | "asking_price" | "market_value" | "location" | "mileage" | "vehicle_status" | "status" | "writeoff_status" | "natis_status"
 > & { listing_photos: Pick<ListingPhoto, "photo_url" | "position">[] };
 
 // Link previews for WhatsApp, Facebook and Google: title, price and the cover photo
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const { data } = await createPublicClient()
     .from("listings")
-    .select("year, make, model, asking_price, market_value, location, mileage, vehicle_status, status, writeoff_status, listing_photos(photo_url, position)")
+    .select("year, make, model, asking_price, market_value, location, mileage, vehicle_status, status, writeoff_status, natis_status, listing_photos(photo_url, position)")
     .eq("id", id)
     .maybeSingle();
 
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     discount ? `${discount}% below market.` : null,
     `${vehicleStatusLabels[l.vehicle_status]}, ${l.mileage.toLocaleString()} km, in ${l.location}.`,
     isWriteoff(l) && l.writeoff_status ? `${writeoffLabels[l.writeoff_status].label}.` : null,
+    l.natis_status === "deregistered" || l.natis_status === "rebuilt" ? `NaTIS: ${l.natis_status}.` : null,
     "Make an offer on NamBuyer.",
   ]
     .filter(Boolean)

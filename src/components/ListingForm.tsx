@@ -9,8 +9,8 @@ import DocPicker from "./DocPicker";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { compressImage } from "@/lib/imageCompress";
 import Link from "next/link";
-import { needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
-import { Listing, WriteoffStatus } from "@/types";
+import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
+import { Listing, NatisStatus, WriteoffStatus } from "@/types";
 
 interface FormData {
   make: string;
@@ -24,6 +24,7 @@ interface FormData {
   vehicle_status: string;
   damage_type: string;
   writeoff_status: string;
+  natis_status: string;
   has_papers: string;
   is_drivable: string;
   damage_description: string;
@@ -111,6 +112,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
     vehicle_status: "",
     damage_type: "",
     writeoff_status: "",
+    natis_status: "",
     has_papers: "",
     is_drivable: "",
     damage_description: "",
@@ -150,7 +152,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       case 2:
         return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
       case 3:
-        if (!formData.vehicle_status) return false;
+        if (!formData.vehicle_status || !formData.natis_status) return false;
         if (askWriteoff && !formData.writeoff_status) return false;
         if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
         if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
@@ -192,6 +194,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           vehicle_status: formData.vehicle_status,
           damage_type: damaged ? formData.damage_type : null,
           writeoff_status: askWriteoff ? formData.writeoff_status : null,
+          natis_status: formData.natis_status,
           is_drivable: problem ? formData.is_drivable === "yes" : null,
           damage_description: problem ? formData.damage_description.trim() : null,
           known_issues: formData.known_issues || null,
@@ -395,7 +398,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       {step === 3 && (
         <div className="space-y-5">
           <div>
-            <label className={labelClass}>Vehicle Status</label>
+            <label className={labelClass}>Condition of the car</label>
             <SelectWrapper>
               <select
                 value={formData.vehicle_status}
@@ -403,9 +406,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                 className={selectClass}
               >
                 <option value="">Select</option>
-                <option value="used">Used (runs fine)</option>
+                <option value="used">Runs fine (no major problems)</option>
                 <option value="mechanical">Mechanical Issues / Breakdown</option>
-                <option value="rebuilt">Rebuilt</option>
                 <option value="accident_damaged">Accident Damaged</option>
                 <option value="end_of_life">End of Life / For Scrap</option>
               </select>
@@ -414,6 +416,39 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               <p className="mt-2 text-sm text-stone-600 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2">
                 Scrap cars are not shown to the public. Our team looks at your car and contacts you with an offer, or
                 connects you with a scrap yard.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className={labelClass}>NaTIS registration status</label>
+            <p className="text-xs text-stone-500 mb-2">As shown on the registration papers.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {(Object.keys(natisLabels) as NatisStatus[]).map((n) => (
+                <label
+                  key={n}
+                  className={`flex flex-col px-3 py-2.5 rounded-lg border cursor-pointer text-sm transition-colors ${
+                    formData.natis_status === n
+                      ? "border-brand-600 bg-brand-50 text-brand-800"
+                      : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="natis_status"
+                    value={n}
+                    checked={formData.natis_status === n}
+                    onChange={(e) => updateField("natis_status", e.target.value)}
+                    className="hidden"
+                  />
+                  <span className="font-medium">{natisLabels[n].label}</span>
+                  <span className="text-xs text-stone-500 mt-0.5">{natisLabels[n].hint}</span>
+                </label>
+              ))}
+            </div>
+            {formData.natis_status === "deregistered" && !scrap && (
+              <p className="mt-2 text-xs text-amber-700">
+                Buyers will be told the car must be registered again before it can be driven on public roads.
               </p>
             )}
           </div>

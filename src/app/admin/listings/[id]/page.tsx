@@ -13,6 +13,7 @@ import {
   hasProblemReport,
   isWriteoff,
   listingTitle,
+  natisLabels,
   writeoffLabels,
   vehicleStatusLabels,
 } from "@/lib/utils";
@@ -225,7 +226,14 @@ fetchData();
               <Field label="Transmission" value={listing.transmission} />
               <Field label="Fuel" value={listing.fuel_type} />
               <Field label="Condition" value={listing.condition} />
-              <Field label="Vehicle status" value={vehicleStatusLabels[listing.vehicle_status]} danger={hasProblemReport(listing.vehicle_status)} />
+              <Field label="Condition" value={vehicleStatusLabels[listing.vehicle_status]} danger={hasProblemReport(listing.vehicle_status)} />
+              {listing.natis_status && (
+                <Field
+                  label="NaTIS status (seller's claim, check papers)"
+                  value={natisLabels[listing.natis_status].label}
+                  danger={listing.natis_status === "deregistered"}
+                />
+              )}
               {listing.writeoff_status && (
                 <Field
                   label="Write-off (seller's claim, check papers)"

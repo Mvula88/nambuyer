@@ -27,6 +27,7 @@ import {
   hasProblemReport,
   isFeatured,
   isWriteoff,
+  natisLabels,
   writeoffLabels,
   isUrgent,
   listingTitle,
@@ -295,7 +296,14 @@ fetchBids();
                   <Spec label="Transmission" value={listing.transmission} />
                   <Spec label="Fuel" value={listing.fuel_type} />
                   <Spec label="Condition" value={listing.condition} />
-                  <Spec label="Status" value={vehicleStatusLabels[listing.vehicle_status]} danger={problem} />
+                  <Spec label="Condition" value={vehicleStatusLabels[listing.vehicle_status]} danger={problem} />
+                  {listing.natis_status && (
+                    <Spec
+                      label="NaTIS status"
+                      value={<span title={natisLabels[listing.natis_status].hint}>{natisLabels[listing.natis_status].label}</span>}
+                      danger={listing.natis_status === "deregistered"}
+                    />
+                  )}
                   {listing.writeoff_status && (
                     <Spec
                       label="Insurance write-off"
@@ -307,6 +315,17 @@ fetchBids();
                   )}
                   <Spec label="Location" value={listing.location} />
                 </div>
+
+                {listing.natis_status === "deregistered" && (
+                  <div className="mt-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
+                    <p className="font-semibold">This car is deregistered on NaTIS</p>
+                    <p className="mt-1">
+                      It must be registered again before it can be driven on public roads. Ask the seller why it was
+                      deregistered, and check with NaTIS what is needed (for example police clearance and a roadworthy
+                      test) before you pay.
+                    </p>
+                  </div>
+                )}
 
                 {problem && (
                   <div className="mt-5 pt-5 border-t border-stone-100">

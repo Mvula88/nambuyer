@@ -14,7 +14,9 @@ export type DamageType =
 
 export type VerificationStatus = "none" | "pending" | "verified" | "rejected";
 
-export type WriteoffStatus = "not_written_off" | "repairable" | "parts_only" | "unknown";
+export type NatisStatus = "new" | "used" | "rebuilt" | "deregistered" | "unknown";
+
+export type WriteoffStatus ="not_written_off" | "repairable" | "parts_only" | "unknown";
 
 export type PapersStatus ="none" | "submitted" | "verified" | "rejected";
 
@@ -52,6 +54,7 @@ export interface Listing {
   condition: "excellent" | "good" | "fair" | "poor";
   vehicle_status: "used" | "rebuilt" | "accident_damaged" | "mechanical" | "end_of_life";
   writeoff_status: WriteoffStatus | null;
+  natis_status: NatisStatus | null;
   has_papers: boolean | null;
   damage_type: DamageType | null;
   is_drivable: boolean | null;
@@ -142,6 +145,7 @@ export interface SavedSearch {
   location: string | null;
   vehicle_status: Listing["vehicle_status"] | null;
   sale_type: Listing["sale_type"] | null;
+  natis_status: NatisStatus | null;
   created_at: string;
 }
 

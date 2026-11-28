@@ -6,9 +6,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
 import { createClient } from "@/lib/supabase-client";
-import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns } from "@/lib/utils";
+import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns, natisLabels } from "@/lib/utils";
 import SaveSearchButton from "@/components/SaveSearchButton";
-import { ListingWithPhotos } from "@/types";
+import { ListingWithPhotos, NatisStatus } from "@/types";
 
 const filterClass =
   "bg-white border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40";
@@ -27,6 +27,7 @@ function BrowseCars() {
   const [sort, setSort] = useState("newest");
   const [showSold, setShowSold] = useState(false);
   const [hideWriteoffs, setHideWriteoffs] = useState(false);
+  const [natis, setNatis] = useState(searchParams.get("natis") || "");
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -41,6 +42,7 @@ function BrowseCars() {
       const conditionStatus = conditionFilters.find((c) => c.value === condition)?.status;
       if (conditionStatus) query = query.eq("vehicle_status", conditionStatus);
       if (dealsOnly) query = query.not("market_value", "is", null);
+      if (natis) query = query.eq("natis_status", natis);
       if (hideWriteoffs) query = query.or("writeoff_status.is.null,writeoff_status.not.in.(repairable,parts_only)");
       if (saleType) query = query.eq("sale_type", saleType);
       if (location) query = query.eq("location", location);
@@ -57,7 +59,7 @@ function BrowseCars() {
       setLoading(false);
     };
     fetchListings();
-  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs]);
+  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs, natis]);
 
   const term = search.trim().toLowerCase();
   const filtered = listings.filter(
@@ -74,7 +76,7 @@ function BrowseCars() {
           <p className="mt-1 text-stone-500 text-sm">Below-market deals from sellers across Namibia. Make an offer or bid.</p>
         </div>
 
-        <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
           <input
             type="text"
             value={search}
@@ -97,6 +99,16 @@ function BrowseCars() {
                 {c.label}
               </option>
             ))}
+          </select>
+          <select value={natis} onChange={(e) => setNatis(e.target.value)} className={filterClass} aria-label="NaTIS status">
+            <option value="">Any NaTIS status</option>
+            {(Object.keys(natisLabels) as NatisStatus[])
+              .filter((n) => n !== "unknown")
+              .map((n) => (
+                <option key={n} value={n}>
+                  NaTIS: {natisLabels[n].label}
+                </option>
+              ))}
           </select>
           <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
             <option value="">Offers & auctions</option>
@@ -132,6 +144,7 @@ function BrowseCars() {
                 max_price: maxPrice ? Number(maxPrice) : null,
                 location: location || null,
                 vehicle_status: conditionFilters.find((c) => c.value === condition)?.status || null,
+                natis_status: (natis as NatisStatus) || null,
                 sale_type: (saleType as "offers" | "auction") || null,
               }}
             />

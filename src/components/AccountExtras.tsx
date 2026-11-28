@@ -19,6 +19,7 @@ function searchHref(s: SavedSearch) {
   if (s.sale_type) p.set("sale", s.sale_type);
   const condition = conditionFilters.find((c) => c.status === s.vehicle_status);
   if (condition) p.set("type", condition.value);
+  if (s.natis_status) p.set("natis", s.natis_status);
   return `/cars${p.toString() ? `?${p}` : ""}`;
 }
 
