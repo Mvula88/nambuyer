@@ -42,13 +42,12 @@ export default function AboutPage() {
         {/* Intro */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
           <div>
-            <p className="text-sm font-semibold text-brand-600">About NamBuyer</p>
-            <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
-              Every car has a story. We help you sell it honestly.
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+              About NamBuyer
             </h1>
             <p className="mt-6 text-lg text-stone-600 leading-relaxed max-w-xl">
-              NamBuyer is Namibia&apos;s online marketplace for bargain, urgent-sale, damaged and end-of-life cars. We put
-              people who need to sell quickly in touch with buyers looking for a real deal, anywhere in the country.
+              NamBuyer is Namibia&apos;s online marketplace for bargain, urgent-sale, damaged and end-of-life cars. We
+              connect people who need to sell a car quickly with buyers looking for a good deal, anywhere in the country.
             </p>
           </div>
           <figure>
@@ -68,23 +67,20 @@ export default function AboutPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
             <div>
               <h2 className="text-3xl font-bold text-ink tracking-tight">Why we started</h2>
-              <p className="mt-6 text-xl md:text-2xl font-semibold text-brand-700 leading-snug">
-                &ldquo;A car with a problem isn&apos;t a bad car. It just needs the right buyer.&rdquo;
-              </p>
             </div>
             <div className="space-y-5 text-stone-700 text-[17px] leading-relaxed">
               <p>
-                Selling a car with a problem is hard. Maybe it was in an accident, the gearbox is giving trouble, or you
-                simply need the money this month. On general classified sites these cars get lost between the shiny ones,
-                buyers don&apos;t trust them, and sellers get flooded with time-wasters.
+                Selling a car with a problem is hard. Maybe it was in an accident, the gearbox is giving trouble, or you need
+                the money this month. On general classified sites these cars get lost between perfect cars, buyers don&apos;t
+                trust them, and sellers get flooded with time-wasters.
               </p>
               <p>
-                Buyers have the opposite problem. The bargains are out there, but it&apos;s hard to know what you&apos;re
-                really looking at, and far too easy to get scammed.
+                For buyers it&apos;s the opposite problem: there are real bargains out there, but it&apos;s hard to know what
+                you&apos;re looking at, and too easy to get scammed.
               </p>
               <p>
-                So we built a place just for these cars. Sellers say exactly what&apos;s wrong. Buyers see the full picture
-                before they make an offer. And our team checks every listing in between.
+                NamBuyer is built for exactly these cars. Sellers describe the car honestly, buyers see the full picture
+                before they make an offer, and our team checks every listing in between.
               </p>
             </div>
           </div>
@@ -140,8 +136,9 @@ export default function AboutPage() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 text-[17px] leading-relaxed text-stone-700">
             <h2 className="text-3xl font-bold text-ink tracking-tight mb-5">Who we are</h2>
             <p>
-              NamBuyer is a Namibian business, run by <strong className="text-ink">Digital Wave Technologies cc t/a NamBuyer</strong>.
-              We work fully online, so you can buy or sell from Katima to Lüderitz without leaving home.
+              NamBuyer is a Namibian business, operated by{" "}
+              <strong className="text-ink">Digital Wave Technologies cc t/a NamBuyer</strong>. We work fully online, so you
+              can buy or sell from anywhere in Namibia.
             </p>
             <p className="mt-4">
               Questions? WhatsApp us on{" "}
