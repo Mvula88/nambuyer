@@ -161,6 +161,7 @@ fetchData();
   const photos = [...listing.listing_photos].sort((a, b) => a.position - b.position);
   const discount = discountPercent(listing);
   const damaged = listing.vehicle_status === "accident_damaged";
+  const scrap = listing.vehicle_status === "end_of_life";
 
   return (
     <div>
@@ -173,10 +174,18 @@ fetchData();
           <p className="text-stone-400 text-sm">Submitted {formatDateTime(listing.created_at)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <StatusBadge status={listing.status} />
-          <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium">
-            View public page
-          </Link>
+          {scrap ? (
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-900 text-white">
+              Scrap · {listing.status === "sold" ? "deal done" : listing.status === "rejected" ? "not interested" : "open"}
+            </span>
+          ) : (
+            <>
+              <StatusBadge status={listing.status} />
+              <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium">
+                View public page
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -268,8 +277,42 @@ fetchData();
 
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
-            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Review</h2>
-            {listing.status !== "active" && listing.status !== "sold" && (
+            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">
+              {scrap ? "Scrap car (private lead)" : "Review"}
+            </h2>
+            {scrap && (
+              <div className="text-sm text-stone-700 bg-stone-50 rounded-xl p-3 space-y-1">
+                <p>Not shown to the public. Call the owner, then buy it or pass it to a scrap yard.</p>
+                <p>
+                  Papers:{" "}
+                  <span className={`font-semibold ${listing.has_papers ? "text-brand-700" : "text-red-600"}`}>
+                    {listing.has_papers ? "Owner has them" : "Owner has NO papers"}
+                  </span>
+                </p>
+                {sellerPhone && (
+                  <a
+                    href={`https://wa.me/${sellerPhone.replace(/\D/g, "").replace(/^0/, "264")}?text=${encodeURIComponent(
+                      `Hi, this is NamBuyer about your ${listingTitle(listing)} for scrap.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block font-medium text-brand-600"
+                  >
+                    WhatsApp the owner
+                  </a>
+                )}
+              </div>
+            )}
+            {scrap && listing.status === "pending" && (
+              <button
+                onClick={() => setStatus("sold")}
+                disabled={saving}
+                className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
+              >
+                Deal done (bought / passed to scrap yard)
+              </button>
+            )}
+            {!scrap && listing.status !== "active" && listing.status !== "sold" && (
               <button
                 onClick={() => setStatus("active")}
                 disabled={saving}
@@ -279,7 +322,9 @@ fetchData();
               </button>
             )}
             <div>
-              <label className="block text-xs text-stone-500 mb-1">Reason (shown to the seller if rejected)</label>
+              <label className="block text-xs text-stone-500 mb-1">
+                {scrap ? "Reason (shown to the owner if you're not interested)" : "Reason (shown to the seller if rejected)"}
+              </label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -294,7 +339,7 @@ fetchData();
                 disabled={saving}
                 className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold disabled:opacity-50"
               >
-                Reject
+                {scrap ? "Not interested" : "Reject"}
               </button>
             )}
             {listing.status === "active" && (

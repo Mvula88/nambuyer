@@ -111,6 +111,7 @@ export const vehicleStatusLabels: Record<Listing["vehicle_status"], string> = {
   rebuilt: "Rebuilt",
   accident_damaged: "Accident damaged",
   mechanical: "Mechanical issues",
+  end_of_life: "End of life / scrap",
 };
 
 /** Condition filters used on the browse page, home search and saved searches. `value` is the URL ?type= value. */
@@ -139,7 +140,7 @@ export function isWriteoff(l: Pick<Listing, "writeoff_status">): boolean {
 
 /** Statuses where the seller must say if the car drives and describe the problem. */
 export function hasProblemReport(status: Listing["vehicle_status"] | ""): boolean {
-  return status === "accident_damaged" || status === "mechanical";
+  return status === "accident_damaged" || status === "mechanical" || status === "end_of_life";
 }
 
 export const statusLabels: Record<ListingStatus, string> = {

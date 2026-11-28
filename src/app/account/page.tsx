@@ -10,7 +10,7 @@ import RequireLogin from "@/components/RequireLogin";
 import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
 import { EmailToggle, SavedSearches, VerifySeller } from "@/components/AccountExtras";
 import { createClient } from "@/lib/supabase-client";
-import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns } from "@/lib/utils";
+import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns, statusLabels } from "@/lib/utils";
 import { Bid, Listing, ListingPhoto, ListingWithPhotos, Profile } from "@/types";
 
 type BidWithListing = Bid & {
@@ -80,7 +80,13 @@ function MyListings({ user }: { user: User }) {
             {l.status === "rejected" && l.rejection_reason && (
               <p className="text-xs text-red-600 mt-1">Reason: {l.rejection_reason}</p>
             )}
-            {["pending", "active", "rejected"].includes(l.status) && (l.papers_status === "none" || l.papers_status === "rejected") && (
+            {l.vehicle_status === "end_of_life" && (
+              <p className="text-xs text-stone-600 mt-1">
+                Scrap car · not public ·{" "}
+                {l.status === "pending" ? "our team will contact you" : l.status === "sold" ? "deal done" : statusLabels[l.status].toLowerCase()}
+              </p>
+            )}
+            {l.vehicle_status !== "end_of_life" && ["pending", "active", "rejected"].includes(l.status) && (l.papers_status === "none" || l.papers_status === "rejected") && (
               <p className="text-xs text-amber-700 mt-1">Registration papers needed. Open the listing to upload them.</p>
             )}
             {l.papers_status === "verified" && <p className="text-xs text-brand-700 mt-1">Papers checked</p>}
@@ -237,6 +243,7 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
   const initialTab = tabs.find((t) => t.key === searchParams.get("tab"))?.key;
   const [tab, setTab] = useState<TabKey>(initialTab || "listings");
   const justListed = searchParams.get("listed") === "1";
+  const justScrapped = searchParams.get("listed") === "scrap";
 
   return (
     <>
@@ -256,6 +263,13 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
           </Link>
         </div>
       </div>
+
+      {justScrapped && (
+        <div className="mb-6 bg-brand-50 border border-brand-200 text-brand-800 px-4 py-3 rounded-lg text-sm">
+          Thank you! Your scrap car was sent to the NamBuyer team. We will contact you on your phone number, usually within
+          1–2 working days.
+        </div>
+      )}
 
       {justListed && (
         <div className="mb-6 bg-brand-50 border border-brand-200 text-brand-800 px-4 py-3 rounded-lg text-sm">

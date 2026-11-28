@@ -24,6 +24,7 @@ interface FormData {
   vehicle_status: string;
   damage_type: string;
   writeoff_status: string;
+  has_papers: string;
   is_drivable: string;
   damage_description: string;
   known_issues: string;
@@ -110,6 +111,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
     vehicle_status: "",
     damage_type: "",
     writeoff_status: "",
+    has_papers: "",
     is_drivable: "",
     damage_description: "",
     known_issues: "",
@@ -132,8 +134,10 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
 
   const damaged = formData.vehicle_status === "accident_damaged";
   const mechanical = formData.vehicle_status === "mechanical";
-  // Accident damage and mechanical problems both need "drivable?" and a description
-  const problem = damaged || mechanical;
+  // End of life / scrap: a private lead for the NamBuyer team, never published to buyers
+  const scrap = formData.vehicle_status === "end_of_life";
+  // These all need "drivable?" and a description
+  const problem = damaged || mechanical || scrap;
   // Accident-damaged and rebuilt cars must say whether the insurer wrote them off
   const askWriteoff = needsWriteoffStatus(formData.vehicle_status as Listing["vehicle_status"] | "");
   const price = Number(formData.asking_price);
@@ -150,10 +154,13 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         if (askWriteoff && !formData.writeoff_status) return false;
         if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
         if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
+        if (scrap) return !!(formData.is_drivable && formData.has_papers && formData.damage_description.trim());
         return true;
       case 4:
-        return photos.length >= 3;
+        return photos.length >= (scrap ? 1 : 3);
       case 5:
+        // Scrap cars without papers can still be submitted; our team decides
+        if (scrap && formData.has_papers === "no") return ownerConfirmed;
         return papers.length > 0 && ownerConfirmed;
       case 6:
         return price > 0 && !!formData.location && (!formData.market_value || market > 0);
@@ -191,9 +198,10 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           description: formData.description || null,
           location: formData.location,
           asking_price: price,
-          market_value: formData.market_value ? market : null,
-          sale_type: formData.sale_type,
-          auction_days: formData.sale_type === "auction" ? Number(formData.auction_days) : null,
+          market_value: !scrap && formData.market_value ? market : null,
+          sale_type: scrap ? "offers" : formData.sale_type,
+          auction_days: !scrap && formData.sale_type === "auction" ? Number(formData.auction_days) : null,
+          has_papers: scrap ? formData.has_papers === "yes" : null,
           ownership_declared_at: new Date().toISOString(),
         })
         .select()
@@ -236,7 +244,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         }
       }
 
-      router.push(papersFailed ? `/cars/${listing.id}?papers=failed` : "/account?listed=1");
+      router.push(papersFailed ? `/cars/${listing.id}?papers=failed` : scrap ? "/account?listed=scrap" : "/account?listed=1");
     } catch (err) {
       console.error("Listing error:", err);
       setError(errorMessage(err, "Could not create your listing. Please try again."));
@@ -399,8 +407,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                 <option value="mechanical">Mechanical Issues / Breakdown</option>
                 <option value="rebuilt">Rebuilt</option>
                 <option value="accident_damaged">Accident Damaged</option>
+                <option value="end_of_life">End of Life / For Scrap</option>
               </select>
             </SelectWrapper>
+            {scrap && (
+              <p className="mt-2 text-sm text-stone-600 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2">
+                Scrap cars are not shown to the public. Our team looks at your car and contacts you with an offer, or
+                connects you with a scrap yard.
+              </p>
+            )}
           </div>
 
           {askWriteoff && (
@@ -437,7 +452,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
 
           {problem && (
             <div className="border border-stone-200 rounded p-4 space-y-4">
-              <p className="text-sm font-medium text-stone-900">{damaged ? "Damage Details" : "Mechanical Problem"}</p>
+              <p className="text-sm font-medium text-stone-900">
+                {damaged ? "Damage Details" : scrap ? "Car Condition" : "Mechanical Problem"}
+              </p>
 
               {damaged && (
               <div>
@@ -476,7 +493,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               </div>
 
               <div>
-                <label className={labelClass}>{damaged ? "Describe the damage" : "Describe the problem"}</label>
+                <label className={labelClass}>
+                  {damaged ? "Describe the damage" : scrap ? "Describe the car's condition" : "Describe the problem"}
+                </label>
                 <textarea
                   value={formData.damage_description}
                   onChange={(e) => updateField("damage_description", e.target.value)}
@@ -484,11 +503,34 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                   placeholder={
                     damaged
                       ? "What parts are affected? Is the engine/gearbox okay? Airbags deployed?"
-                      : "e.g. Gearbox slips, engine knocks, overheats, won't start. Has a mechanic looked at it? Any quote for the repair?"
+                      : scrap
+                        ? "e.g. Engine seized, stood for 5 years, rust, missing parts. Are the wheels, engine and gearbox still on the car?"
+                        : "e.g. Gearbox slips, engine knocks, overheats, won't start. Has a mechanic looked at it? Any quote for the repair?"
                   }
                   className={`${inputClass} resize-none`}
                 />
               </div>
+
+              {scrap && (
+                <div>
+                  <label className={labelClass}>Do you have the registration papers?</label>
+                  <ChoiceGroup
+                    name="has_papers"
+                    value={formData.has_papers}
+                    onChange={(v) => updateField("has_papers", v)}
+                    options={[
+                      { value: "yes", label: "Yes" },
+                      { value: "no", label: "No" },
+                    ]}
+                  />
+                  {formData.has_papers === "no" && (
+                    <p className="mt-1.5 text-xs text-amber-700">
+                      Without papers we may not be able to buy the car, because scrap yards must be able to show it was not
+                      stolen.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -514,7 +556,10 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         <div className="space-y-6">
           <div>
             <p className="text-sm text-stone-500 mb-4">
-              Upload at least 3 clear photos. The first photo is the cover.{damaged && " Include close-ups of the damage."}
+              {scrap
+                ? "Upload at least 1 photo of the car, more if you can (all sides and the engine)."
+                : "Upload at least 3 clear photos. The first photo is the cover."}
+              {damaged && " Include close-ups of the damage."}
               {mechanical && " Include the engine bay and the dashboard (warning lights, km)."}
             </p>
             <PhotoUploader photos={photos} onPhotosChange={setPhotos} />
@@ -542,13 +587,23 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               Upload a clear photo of the car&apos;s <strong>registration certificate</strong> (NaTIS papers) showing your
               name. This shows our team that you own the car.
             </p>
-            <p className="text-sm text-stone-500 mt-2">
-              Buyers never see this document. Once we have checked it, your listing shows a{" "}
-              <span className="font-medium text-brand-700">Papers checked</span> badge, which helps you sell faster.
-            </p>
+            {scrap ? (
+              <p className="text-sm text-stone-500 mt-2">
+                {formData.has_papers === "no"
+                  ? "You said you don't have the papers, so you can skip the upload. Our team will discuss it with you."
+                  : "Only our team sees this document."}
+              </p>
+            ) : (
+              <p className="text-sm text-stone-500 mt-2">
+                Buyers never see this document. Once we have checked it, your listing shows a{" "}
+                <span className="font-medium text-brand-700">Papers checked</span> badge, which helps you sell faster.
+              </p>
+            )}
           </div>
 
-          <DocPicker files={papers} onChange={setPapers} label="Add registration papers (photo or PDF)" />
+          {!(scrap && formData.has_papers === "no") && (
+            <DocPicker files={papers} onChange={setPapers} label="Add registration papers (photo or PDF)" />
+          )}
 
           <label className="flex items-start gap-2.5 text-sm text-stone-700 cursor-pointer bg-stone-50 border border-stone-200 rounded-lg p-3">
             <input
@@ -574,7 +629,11 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className={labelClass}>
-                {formData.sale_type === "auction" ? "Starting / reserve price (NAD)" : "Your bargain price (NAD)"}
+                {scrap
+                  ? "What do you want for it? (NAD)"
+                  : formData.sale_type === "auction"
+                    ? "Starting / reserve price (NAD)"
+                    : "Your bargain price (NAD)"}
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -584,11 +643,12 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                   type="number"
                   value={formData.asking_price}
                   onChange={(e) => updateField("asking_price", e.target.value)}
-                  placeholder="e.g. 95000"
+                  placeholder={scrap ? "e.g. 5000" : "e.g. 95000"}
                   className={`${inputClass} pl-10`}
                 />
               </div>
             </div>
+            {!scrap && (
             <div>
               <label className={labelClass}>
                 Normal market value <span className="text-stone-400 font-normal">(optional)</span>
@@ -606,14 +666,16 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                 />
               </div>
             </div>
+            )}
           </div>
-          {price > 0 && market > price && (
+          {!scrap && price > 0 && market > price && (
             <p className="text-sm text-brand-700 bg-brand-50 border border-brand-200 rounded px-3 py-2">
               Buyers will see this as {Math.round(((market - price) / market) * 100)}% below market — saving them{" "}
               {formatCurrency(market - price)}.
             </p>
           )}
 
+          {!scrap && (
           <div>
             <label className={labelClass}>How do you want to sell?</label>
             <ChoiceGroup
@@ -626,8 +688,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               ]}
             />
           </div>
+          )}
 
-          {formData.sale_type === "auction" && (
+          {!scrap && formData.sale_type === "auction" && (
             <div>
               <label className={labelClass}>Auction length</label>
               <SelectWrapper>
@@ -665,8 +728,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           </div>
 
           <p className="text-xs text-stone-400">
-            Your listing will be checked by our team before it goes live. Buyers contact you through NamBuyer
-            messages — your phone number is never shown publicly.
+            {scrap
+              ? "Our team will look at your car and contact you on the phone number on your profile. Your car is not shown to the public."
+              : "Your listing will be checked by our team before it goes live. Buyers contact you through NamBuyer messages — your phone number is never shown publicly."}
           </p>
         </div>
       )}
@@ -697,7 +761,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
             disabled={!canContinue() || submitting}
             className="px-5 py-2.5 rounded bg-brand-600 hover:bg-brand-700 text-white font-medium disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed transition-colors text-sm"
           >
-            {submitting ? "Submitting..." : "Submit for approval"}
+            {submitting ? "Submitting..." : scrap ? "Send to NamBuyer" : "Submit for approval"}
           </button>
         )}
       </div>

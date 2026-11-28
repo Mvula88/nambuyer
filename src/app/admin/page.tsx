@@ -13,11 +13,12 @@ interface Stats {
   pending: number;
   active: number;
   soldThisMonth: number;
+  scrapOpen: number;
   users: number;
 }
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<Stats>({ pending: 0, active: 0, soldThisMonth: 0, users: 0 });
+  const [stats, setStats] = useState<Stats>({ pending: 0, active: 0, soldThisMonth: 0, scrapOpen: 0, users: 0 });
   const [queue, setQueue] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,12 +34,13 @@ export default function AdminDashboard() {
       if (all) {
         const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
         setStats({
-          pending: all.filter((l) => l.status === "pending").length,
+          pending: all.filter((l) => l.status === "pending" && l.vehicle_status !== "end_of_life").length,
+          scrapOpen: all.filter((l) => l.status === "pending" && l.vehicle_status === "end_of_life").length,
           active: all.filter((l) => l.status === "active").length,
           soldThisMonth: all.filter((l) => l.status === "sold" && new Date(l.updated_at) >= monthStart).length,
           users: users || 0,
         });
-        setQueue((all as Listing[]).filter((l) => l.status === "pending").slice(0, 10));
+        setQueue((all as Listing[]).filter((l) => l.status === "pending" && l.vehicle_status !== "end_of_life").slice(0, 10));
       }
       setLoading(false);
     };
@@ -59,6 +61,14 @@ export default function AdminDashboard() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-stone-900">Dashboard</h1>
         <p className="text-stone-500 text-sm mt-1">Marketplace overview</p>
+        {stats.scrapOpen > 0 && (
+          <Link
+            href="/admin/scrap"
+            className="inline-block mt-3 px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800"
+          >
+            {stats.scrapOpen} scrap car{stats.scrapOpen === 1 ? "" : "s"} to follow up
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
