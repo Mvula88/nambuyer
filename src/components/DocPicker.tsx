@@ -41,11 +41,11 @@ export default function DocPicker({
         {files.map((f, i) => (
           <div key={`${f.name}-${i}`} className="flex items-center gap-3 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-sm">
             <FileText className="w-4 h-4 text-stone-500 shrink-0" />
-            <span className="flex-1 truncate text-stone-800">{f.name}</span>
+            <span className="flex-1 min-w-0 truncate text-stone-800">{f.name}</span>
             <button
               type="button"
               onClick={() => onChange(files.filter((_, j) => j !== i))}
-              className="text-stone-400 hover:text-red-600"
+              className="-m-2 p-2 shrink-0 text-stone-400 hover:text-red-600"
               aria-label="Remove file"
             >
               <X className="w-4 h-4" />
@@ -64,8 +64,8 @@ export default function DocPicker({
       )}
       <input ref={inputRef} type="file" accept={DOC_ACCEPT} multiple className="hidden" onChange={(e) => add(e.target.files)} />
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-500">
-        <Lock className="w-3.5 h-3.5" />
+      <p className="mt-2 flex items-start sm:items-center gap-1.5 text-xs text-stone-500">
+        <Lock className="w-3.5 h-3.5 shrink-0 mt-px sm:mt-0" />
         Private: only NamBuyer staff can see this. Buyers never see your documents.
       </p>
     </div>

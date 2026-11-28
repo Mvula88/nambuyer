@@ -29,7 +29,7 @@ export default function AdminLayout({
 
   if (!profile?.is_admin) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-stone-50 gap-2">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-stone-50 gap-2 px-4 text-center">
         <p className="text-stone-700 font-medium">You don&apos;t have admin access.</p>
         <Link href="/" className="text-brand-600 text-sm">
           Back to NamBuyer
@@ -39,9 +39,9 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-stone-50">
+    <div className="flex flex-col lg:flex-row min-h-screen bg-stone-50">
       <AdminSidebar />
-      <main className="flex-1 p-6 md:p-8 overflow-auto">{children}</main>
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 overflow-auto">{children}</main>
     </div>
   );
 }

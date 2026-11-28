@@ -55,7 +55,7 @@ export default function AdminScrapPage() {
               setLeads(null);
               setTab(t.key);
             }}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px ${
+            className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 -mb-px ${
               tab === t.key ? "border-brand-600 text-brand-600" : "border-transparent text-stone-500 hover:text-stone-900"
             }`}
           >
@@ -73,11 +73,11 @@ export default function AdminScrapPage() {
           {leads.map((l) => {
             const cover = [...l.listing_photos].sort((a, b) => a.position - b.position)[0];
             return (
-              <div key={l.id} className="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex gap-4">
-                <div className="w-28 h-24 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+              <div key={l.id} className="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex gap-3 sm:gap-4">
+                <div className="w-20 h-20 sm:w-28 sm:h-24 shrink-0 rounded-lg overflow-hidden bg-stone-100">
                   {cover && <img src={cover.photo_url} alt="" className="w-full h-full object-cover" />}
                 </div>
-                <div className="flex-1 min-w-0 text-sm">
+                <div className="flex-1 min-w-0 text-sm break-words">
                   <Link href={`/admin/listings/${l.id}`} className="font-semibold text-brand-600 hover:text-brand-700">
                     {listingTitle(l)}
                   </Link>
@@ -93,7 +93,7 @@ export default function AdminScrapPage() {
                     {l.seller?.full_name || "Owner"} · {formatDate(l.created_at)}
                   </p>
                   {l.phone && (
-                    <a href={`tel:${l.phone}`} className="text-xs font-medium text-brand-600">
+                    <a href={`tel:${l.phone}`} className="inline-block py-2 sm:py-0 text-xs font-medium text-brand-600">
                       Call {l.phone}
                     </a>
                   )}

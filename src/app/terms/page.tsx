@@ -1,10 +1,13 @@
 import Link from "next/link";
 import LegalPage, { Bullets, Section } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Terms of Use - NamBuyer",
+  shareTitle: "NamBuyer Terms of Use",
   description: "The rules for buying and selling cars on NamBuyer.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

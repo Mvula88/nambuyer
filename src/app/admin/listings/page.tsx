@@ -48,7 +48,7 @@ function ListingsTable() {
         <p className="text-stone-500 text-sm mt-1">Approve, reject and manage cars on the marketplace</p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 mb-6 flex flex-col sm:flex-row gap-3 shadow-sm">
+      <div className="bg-white rounded-2xl border border-stone-200 p-3 sm:p-4 mb-4 sm:mb-6 flex flex-col sm:flex-row gap-3 shadow-sm">
         <input
           type="text"
           value={search}
@@ -76,7 +76,39 @@ function ListingsTable() {
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center text-stone-400">No listings found.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: stacked cards instead of a 9-column table */}
+          <ul className="md:hidden divide-y divide-stone-100">
+            {filtered.map((l) => (
+              <li key={l.id}>
+                <Link href={`/admin/listings/${l.id}`} className="block p-4 hover:bg-stone-50">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-brand-600 font-medium text-sm break-words">
+                      {listingTitle(l)}
+                      {l.vehicle_status === "accident_damaged" && <span className="ml-2 text-[11px] text-red-600">damaged</span>}
+                      {l.vehicle_status === "mechanical" && <span className="ml-2 text-[11px] text-red-600">mechanical</span>}
+                    </p>
+                    <span className="shrink-0">
+                      <StatusBadge status={l.status} />
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-stone-900 font-semibold">
+                    {formatCurrency(l.asking_price)}
+                    <span className="ml-2 text-xs font-normal text-stone-500 capitalize">{l.sale_type}</span>
+                    <span className="text-xs font-normal text-stone-500">
+                      {" · "}
+                      {l.bid_count} offer{l.bid_count === 1 ? "" : "s"}
+                      {l.highest_bid ? ` (${formatCurrency(l.highest_bid)})` : ""}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-stone-400 break-words">
+                    {l.seller?.full_name || "—"} · {l.location} · {formatDate(l.created_at)}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="text-left text-[11px] text-stone-400 uppercase tracking-wider border-b border-stone-100">
@@ -134,9 +166,10 @@ function ListingsTable() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
-        <div className="px-5 py-3 border-t border-stone-100 text-xs text-stone-400">
+        <div className="px-4 sm:px-5 py-3 border-t border-stone-100 text-xs text-stone-400">
           Showing {filtered.length} of {listings.length} listings
         </div>
       </div>

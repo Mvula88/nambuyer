@@ -67,21 +67,21 @@ export default function SaveSearchButton({ filters }: { filters: SearchFilters }
   if (state === "saved") {
     return (
       <span className="inline-flex items-center gap-1.5 text-brand-700 font-medium">
-        <Check className="w-4 h-4" />
+        <Check className="w-4 h-4 shrink-0" />
         Saved. We&apos;ll tell you when a match is listed.
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex flex-wrap items-center gap-2">
       <button
         onClick={save}
         disabled={state === "saving" || !hasFilter}
         title={hasFilter ? `Alert me about: ${describeSearch(filters)}` : "Choose a filter first"}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand-600 text-brand-700 font-medium hover:bg-brand-50 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="inline-flex items-center gap-1.5 px-3 py-2 lg:py-1.5 rounded-lg border border-brand-600 text-brand-700 font-medium hover:bg-brand-50 disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="w-4 h-4 shrink-0" />
         {state === "saving" ? "Saving..." : "Alert me about new matches"}
       </button>
       {error && <span className="text-red-600 text-xs">{error}</span>}

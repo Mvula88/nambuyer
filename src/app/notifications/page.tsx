@@ -32,7 +32,7 @@ function NotificationList({ user }: { user: User }) {
 
   if (items.length === 0) {
     return (
-      <div className="text-center py-16 border border-dashed border-stone-200 rounded-xl bg-white">
+      <div className="text-center py-12 sm:py-16 px-4 border border-dashed border-stone-200 rounded-xl bg-white">
         <p className="text-stone-500">No notifications yet.</p>
         <p className="text-sm text-stone-400 mt-1">You&apos;ll see offers, messages and saved-search matches here.</p>
       </div>
@@ -40,14 +40,14 @@ function NotificationList({ user }: { user: User }) {
   }
 
   return (
-    <div className="bg-white border border-stone-200 rounded-xl divide-y divide-stone-100">
+    <div className="bg-white border border-stone-200 rounded-xl divide-y divide-stone-100 overflow-hidden">
       {items.map((n) => {
         const inner = (
-          <div className="flex gap-3 p-4">
+          <div className="flex gap-3 p-3.5 sm:p-4">
             <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.read_at ? "bg-transparent" : "bg-brand-600"}`} />
             <div className="min-w-0">
-              <p className={`text-sm ${n.read_at ? "text-stone-700" : "text-stone-900 font-semibold"}`}>{n.title}</p>
-              {n.body && <p className="text-sm text-stone-500 mt-0.5">{n.body}</p>}
+              <p className={`text-sm break-words ${n.read_at ? "text-stone-700" : "text-stone-900 font-semibold"}`}>{n.title}</p>
+              {n.body && <p className="text-sm text-stone-500 mt-0.5 break-words">{n.body}</p>}
               <p className="text-xs text-stone-400 mt-1">{formatDateTime(n.created_at)}</p>
             </div>
           </div>
@@ -68,9 +68,9 @@ export default function NotificationsPage() {
   return (
     <div className="min-h-screen bg-stone-50">
       <Navbar />
-      <main className="pt-28 pb-20">
+      <main className="pt-24 sm:pt-28 pb-12 sm:pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-stone-900 tracking-tight mb-6">Notifications</h1>
+          <h1 className="text-2xl font-bold text-stone-900 tracking-tight mb-4 sm:mb-6">Notifications</h1>
           <RequireLogin>{(user) => <NotificationList user={user} />}</RequireLogin>
         </div>
       </main>

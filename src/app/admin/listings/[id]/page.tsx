@@ -39,9 +39,9 @@ const inputClass =
 
 function Field({ label, value, danger }: { label: string; value: React.ReactNode; danger?: boolean }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-stone-400 text-xs">{label}</p>
-      <p className={`font-medium capitalize ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
+      <p className={`font-medium capitalize break-words ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
     </div>
   );
 }
@@ -167,14 +167,14 @@ fetchData();
   return (
     <div>
       <div className="mb-6 flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <Link href="/admin/listings" className="text-sm text-brand-600 hover:text-brand-700 mb-1 inline-block">
+        <div className="min-w-0">
+          <Link href="/admin/listings" className="text-sm text-brand-600 hover:text-brand-700 mb-1 inline-block py-1 lg:py-0">
             &larr; Back to Listings
           </Link>
-          <h1 className="text-2xl font-bold text-stone-900">{listingTitle(listing)}</h1>
+          <h1 className="text-2xl font-bold text-stone-900 break-words">{listingTitle(listing)}</h1>
           <p className="text-stone-400 text-sm">Submitted {formatDateTime(listing.created_at)}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           {scrap ? (
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-900 text-white">
               Scrap · {listing.status === "sold" ? "deal done" : listing.status === "rejected" ? "not interested" : "open"}
@@ -182,7 +182,7 @@ fetchData();
           ) : (
             <>
               <StatusBadge status={listing.status} />
-              <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium">
+              <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium py-2 lg:py-0">
                 View public page
               </Link>
             </>
@@ -192,7 +192,7 @@ fetchData();
 
       {message && (
         <div
-          className={`p-3 rounded-xl mb-6 text-sm ${
+          className={`p-3 rounded-xl mb-6 text-sm break-words ${
             message.startsWith("Failed")
               ? "bg-red-50 border border-red-200 text-red-600"
               : "bg-brand-50 border border-brand-200 text-brand-600"
@@ -202,9 +202,9 @@ fetchData();
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2 space-y-4 sm:space-y-6 min-w-0">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
             <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Photos ({photos.length})</h2>
             <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
               {photos.map((p) => (
@@ -215,7 +215,7 @@ fetchData();
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
             <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Car details</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <Field label="Make" value={listing.make} />
@@ -258,7 +258,7 @@ fetchData();
                 {listing.damage_description && (
                   <div className="col-span-2">
                     <p className="text-stone-400 text-xs">{damaged ? "Damage description" : "Problem description"}</p>
-                    <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.damage_description}</p>
+                    <p className="text-stone-700 text-sm mt-1 whitespace-pre-line break-words">{listing.damage_description}</p>
                   </div>
                 )}
               </div>
@@ -266,25 +266,25 @@ fetchData();
             {listing.known_issues && (
               <div className="mt-4 pt-4 border-t border-stone-100">
                 <p className="text-stone-400 text-xs">Known issues</p>
-                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.known_issues}</p>
+                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line break-words">{listing.known_issues}</p>
               </div>
             )}
             {listing.description && (
               <div className="mt-4 pt-4 border-t border-stone-100">
                 <p className="text-stone-400 text-xs">Description</p>
-                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.description}</p>
+                <p className="text-stone-700 text-sm mt-1 whitespace-pre-line break-words">{listing.description}</p>
               </div>
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
             <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Offers / bids ({bids.length})</h2>
             <OffersList bids={bids} canRespond={false} onChanged={fetchData} />
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+        <div className="space-y-4 sm:space-y-6 min-w-0">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
             <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">
               {scrap ? "Scrap car (private lead)" : "Review"}
             </h2>
@@ -304,7 +304,7 @@ fetchData();
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block font-medium text-brand-600"
+                    className="inline-block py-1 lg:py-0 font-medium text-brand-600"
                   >
                     WhatsApp the owner
                   </a>
@@ -359,12 +359,12 @@ fetchData();
                 Take down
               </button>
             )}
-            <button onClick={deleteListing} className="w-full py-2 text-xs text-stone-400 hover:text-red-600">
+            <button onClick={deleteListing} className="w-full py-2.5 lg:py-2 text-xs text-stone-400 hover:text-red-600">
               Delete permanently
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
             <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Registration papers</h2>
             <p className="text-xs text-stone-500">
               Private: only admins and the seller can open these. Check that the name matches the seller, and the make,
@@ -380,7 +380,7 @@ fetchData();
                   <button
                     onClick={() => setPapersStatus("verified")}
                     disabled={saving}
-                    className="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50"
+                    className="flex-1 py-2.5 lg:py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm lg:text-xs font-semibold disabled:opacity-50"
                   >
                     Papers OK
                   </button>
@@ -389,7 +389,7 @@ fetchData();
                   <button
                     onClick={() => setPapersStatus("rejected")}
                     disabled={saving}
-                    className="flex-1 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold disabled:opacity-50"
+                    className="flex-1 py-2.5 lg:py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm lg:text-xs font-semibold disabled:opacity-50"
                   >
                     Not valid
                   </button>
@@ -398,7 +398,7 @@ fetchData();
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm text-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm text-sm space-y-3">
             <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Seller</h2>
             <Field
               label="Verification"
@@ -429,7 +429,17 @@ fetchData();
       </div>
 
       {lightbox && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setLightbox(null)}>
+        <div
+          className="fixed inset-0 z-50 h-[100dvh] bg-black/90 flex items-center justify-center p-4 overscroll-contain"
+          onClick={() => setLightbox(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close photo"
+            className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white text-2xl leading-none hover:bg-white/20"
+          >
+            &times;
+          </button>
           <img src={lightbox} alt="" className="max-w-full max-h-full object-contain" />
         </div>
       )}

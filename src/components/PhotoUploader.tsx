@@ -50,7 +50,7 @@ export default function PhotoUploader({
           setIsDragging(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`relative border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all ${
+        className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all ${
           isDragging
             ? "border-brand-400 bg-brand-50/80 scale-[1.01]"
             : "border-stone-200 hover:border-brand-300 hover:bg-stone-50/50"
@@ -74,7 +74,10 @@ export default function PhotoUploader({
           </svg>
         </div>
         <p className="text-stone-700 font-medium text-sm">
-          <span className="text-brand-600 font-semibold">Click to upload</span> or drag and drop
+          <span className="sm:hidden text-brand-600 font-semibold">Tap to add photos</span>
+          <span className="hidden sm:inline">
+            <span className="text-brand-600 font-semibold">Click to upload</span> or drag and drop
+          </span>
         </p>
         <p className="text-xs text-stone-400 mt-1.5">
           JPG, PNG up to 10MB each
@@ -90,19 +93,20 @@ export default function PhotoUploader({
       </div>
 
       {photos.length > 0 && (
-        <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+        <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-3">
           {photos.map((photo, index) => (
             <div key={index} className="relative group rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
               <img
                 src={URL.createObjectURL(photo)}
                 alt={`Car photo ${index + 1}`}
-                className="w-full h-24 object-cover"
+                className="w-full aspect-square sm:aspect-auto sm:h-24 object-cover"
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all" />
               <button
                 type="button"
                 onClick={() => removePhoto(index)}
-                className="absolute top-1.5 right-1.5 w-6 h-6 bg-white/90 backdrop-blur-sm text-stone-600 rounded-lg text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-sm"
+                aria-label={`Remove photo ${index + 1}`}
+                className="absolute top-1 right-1 w-8 h-8 sm:top-1.5 sm:right-1.5 sm:w-6 sm:h-6 bg-white/90 backdrop-blur-sm text-stone-600 rounded-lg text-xs flex items-center justify-center pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-sm"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

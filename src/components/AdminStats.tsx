@@ -39,7 +39,7 @@ function WeeklyBars({ data, field, label }: { data: Stats["weekly"]; field: (typ
   const thisWeek = data[data.length - 1]?.[field] ?? 0;
   const lastWeek = data[data.length - 2]?.[field] ?? 0;
   return (
-    <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+    <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
       <p className="text-xs text-stone-500 uppercase tracking-wider">{label}</p>
       <p className="text-2xl font-bold text-stone-900 mt-1">
         {thisWeek}
@@ -97,7 +97,7 @@ export default function AdminStats() {
             <Link
               key={x.href}
               href={x.href}
-              className="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold hover:bg-amber-100"
+              className="px-4 py-2.5 sm:py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold hover:bg-amber-100"
             >
               {x.n} {x.label}
             </Link>
@@ -105,41 +105,41 @@ export default function AdminStats() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-          <p className="text-xs text-stone-500 uppercase tracking-wider">Promotion income this month</p>
-          <p className="text-2xl font-bold text-stone-900 mt-1">{formatCurrency(t.revenue_month)}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm min-w-0">
+          <p className="text-xs text-stone-500 uppercase tracking-wider break-words">Promotion income this month</p>
+          <p className="text-xl sm:text-2xl font-bold text-stone-900 mt-1 break-words">{formatCurrency(t.revenue_month)}</p>
           <p className="text-xs text-stone-400 mt-1">{formatCurrency(t.revenue_total)} all time</p>
         </div>
-        <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-          <p className="text-xs text-stone-500 uppercase tracking-wider">Members</p>
+        <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm min-w-0">
+          <p className="text-xs text-stone-500 uppercase tracking-wider break-words">Members</p>
           <p className="text-2xl font-bold text-stone-900 mt-1">{t.users}</p>
           <p className="text-xs text-stone-400 mt-1">{t.sellers} sellers</p>
         </div>
-        <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-          <p className="text-xs text-stone-500 uppercase tracking-wider">Live / sold</p>
+        <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm min-w-0">
+          <p className="text-xs text-stone-500 uppercase tracking-wider break-words">Live / sold</p>
           <p className="text-2xl font-bold text-stone-900 mt-1">
             {t.live} <span className="text-stone-300">/</span> {t.sold}
           </p>
           <p className="text-xs text-stone-400 mt-1">cars</p>
         </div>
-        <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
-          <p className="text-xs text-stone-500 uppercase tracking-wider">Offers & bids</p>
+        <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm min-w-0">
+          <p className="text-xs text-stone-500 uppercase tracking-wider break-words">Offers & bids</p>
           <p className="text-2xl font-bold text-stone-900 mt-1">{t.offers}</p>
           <p className="text-xs text-stone-400 mt-1">all time</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {series.map((s) => (
           <WeeklyBars key={s.key} data={stats.weekly} field={s.key} label={s.label} />
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+      <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
         <h2 className="font-semibold text-stone-900">Where sign-ups came from</h2>
         <p className="text-xs text-stone-500 mt-1 mb-4">
-          Based on the first link someone used to reach NamBuyer. Add <code className="bg-stone-100 px-1 rounded">?utm_source=facebook&amp;utm_campaign=your-ad-name</code>{" "}
+          Based on the first link someone used to reach NamBuyer. Add <code className="bg-stone-100 px-1 rounded break-all">?utm_source=facebook&amp;utm_campaign=your-ad-name</code>{" "}
           to your ad links to see each campaign.
         </p>
         {stats.sources.length === 0 ? (
@@ -147,13 +147,13 @@ export default function AdminStats() {
         ) : (
           <div className="space-y-2.5">
             {stats.sources.map((s) => (
-              <div key={s.source} className="grid grid-cols-[8rem_1fr_6rem] items-center gap-3 text-sm">
+              <div key={s.source} className="grid grid-cols-[5.5rem_1fr_auto] sm:grid-cols-[8rem_1fr_6rem] items-center gap-2 sm:gap-3 text-sm">
                 <span className="truncate text-stone-700 capitalize">{s.source}</span>
                 <div className="h-3 bg-stone-100 rounded-full overflow-hidden">
                   <div className="h-full bg-brand-500 rounded-full" style={{ width: `${(s.signups / maxSource) * 100}%` }} />
                 </div>
                 <span className="text-right text-stone-900 font-semibold">
-                  {s.signups} <span className="text-xs font-normal text-stone-400">({s.last30} in 30d)</span>
+                  {s.signups} <span className="block sm:inline text-xs font-normal text-stone-400">({s.last30} in 30d)</span>
                 </span>
               </div>
             ))}

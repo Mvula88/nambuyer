@@ -1,9 +1,12 @@
 import LegalPage, { Bullets, Section } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Privacy Policy - NamBuyer",
+  shareTitle: "NamBuyer Privacy Policy",
   description: "What personal information NamBuyer collects and how we protect it.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

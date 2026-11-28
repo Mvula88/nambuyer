@@ -64,7 +64,7 @@ export default function AdminVerificationsPage() {
 
       {message && (
         <div
-          className={`p-3 rounded-xl mb-4 text-sm ${
+          className={`p-3 rounded-xl mb-4 text-sm break-words ${
             message.startsWith("Failed") ? "bg-red-50 border border-red-200 text-red-600" : "bg-brand-50 border border-brand-200 text-brand-700"
           }`}
         >
@@ -79,14 +79,14 @@ export default function AdminVerificationsPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {rows.map((p) => (
-            <div key={p.id} className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
-              <div>
+            <div key={p.id} className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
+              <div className="min-w-0 break-words">
                 <p className="font-semibold text-stone-900">{p.full_name || "No name"}</p>
                 <p className="text-sm text-stone-500">
                   {p.location || "No town"} · member since {formatDateTime(p.created_at)}
                 </p>
                 {p.phone ? (
-                  <a href={`tel:${p.phone}`} className="text-sm font-medium text-brand-600">
+                  <a href={`tel:${p.phone}`} className="inline-block py-2 sm:py-0 text-sm font-medium text-brand-600">
                     Call {p.phone}
                   </a>
                 ) : (
@@ -97,13 +97,13 @@ export default function AdminVerificationsPage() {
               <div className="flex gap-2">
                 <button
                   onClick={() => decide(p, "verified")}
-                  className="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"
+                  className="flex-1 py-2.5 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"
                 >
                   Verify seller
                 </button>
                 <button
                   onClick={() => decide(p, "rejected")}
-                  className="flex-1 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold"
+                  className="flex-1 py-2.5 sm:py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold"
                 >
                   Reject
                 </button>

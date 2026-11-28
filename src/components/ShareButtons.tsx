@@ -54,12 +54,13 @@ export default function ShareButtons({ title, price }: { title: string; price: s
     }
   };
 
-  const btn = "flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border text-xs font-semibold transition-colors";
+  const btn = "sm:flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 rounded-lg border text-xs font-semibold transition-colors";
 
   return (
     <div>
       <p className="text-xs text-stone-400 mb-2">Share this car</p>
-      <div className="flex gap-2">
+      {/* Phones: two per row so the labels never get squeezed or overflow */}
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <button onClick={whatsapp} className={`${btn} border-[#25D366] text-[#128C7E] hover:bg-[#25D366]/10`}>
           <WhatsAppIcon />
           WhatsApp
@@ -68,13 +69,14 @@ export default function ShareButtons({ title, price }: { title: string; price: s
           <FacebookIcon />
           Facebook
         </button>
-        <button onClick={copy} className={`${btn} border-stone-300 text-stone-700 hover:bg-stone-50`} aria-label="Copy link">
+        <button onClick={copy} className={`${btn} border-stone-300 text-stone-700 hover:bg-stone-50 ${canShare ? "" : "col-span-2"}`} aria-label="Copy link">
           {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
           {copied ? "Copied" : "Copy"}
         </button>
         {canShare && (
           <button onClick={nativeShare} className={`${btn} border-stone-300 text-stone-700 hover:bg-stone-50 sm:hidden`} aria-label="More">
             <Share2 className="w-4 h-4" />
+            More
           </button>
         )}
       </div>

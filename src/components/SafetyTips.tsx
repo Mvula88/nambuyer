@@ -14,7 +14,7 @@ export const safetyTips = [
 export default function SafetyTips({ compact = false }: { compact?: boolean }) {
   const tips = compact ? safetyTips.slice(0, 4) : safetyTips;
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
+    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5">
       <p className="flex items-center gap-2 font-semibold text-amber-900 text-sm">
         <ShieldAlert className="w-4 h-4" />
         Stay safe when buying

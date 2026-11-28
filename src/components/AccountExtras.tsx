@@ -65,7 +65,7 @@ export function SavedSearches({ user }: { user: User }) {
             <p className="font-medium text-stone-900 truncate">{describeSearch(s)}</p>
             <p className="text-xs text-stone-400 mt-0.5">Saved {formatDate(s.created_at)}</p>
           </Link>
-          <button onClick={() => remove(s.id)} className="p-2 text-stone-400 hover:text-red-600" aria-label="Delete saved search">
+          <button onClick={() => remove(s.id)} className="p-2.5 -mr-1.5 shrink-0 text-stone-400 hover:text-red-600" aria-label="Delete saved search">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -89,7 +89,7 @@ export function EmailToggle({ user, profile }: { user: User; profile: Profile | 
 
   return (
     <label className="flex items-start gap-3 bg-white border border-stone-200 rounded-xl p-5 max-w-lg cursor-pointer">
-      <input type="checkbox" checked={on} onChange={toggle} disabled={saving} className="mt-1 w-4 h-4 accent-brand-600" />
+      <input type="checkbox" checked={on} onChange={toggle} disabled={saving} className="mt-1 w-4 h-4 shrink-0 accent-brand-600" />
       <span>
         <span className="block text-sm font-medium text-stone-900">Email me about offers, messages and saved-search matches</span>
         <span className="block text-xs text-stone-500 mt-0.5">You will still see everything under Notifications.</span>
@@ -128,8 +128,8 @@ export function VerifySeller({ user, profile }: { user: User; profile: Profile |
       {status === "verified" ? (
         <p className="text-sm text-brand-700">You are verified. Your listings show the Verified seller badge.</p>
       ) : status === "pending" ? (
-        <p className="text-sm text-stone-600 flex items-center gap-2">
-          <Clock className="w-4 h-4" />
+        <p className="text-sm text-stone-600 flex items-start sm:items-center gap-2">
+          <Clock className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
           We received your ID. Our team will check it and may call the phone number on your profile.
         </p>
       ) : (

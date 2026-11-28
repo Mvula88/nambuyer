@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import FirstTouchTracker from "@/components/FirstTouchTracker";
 import { siteUrl } from "@/lib/utils";
+import { shareImage } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,6 +21,15 @@ export const metadata: Metadata = {
   title: "NamBuyer - Bargain & Damaged Cars in Namibia",
   description:
     "Buy and sell cars below market price in Namibia. Urgent sales, accident-damaged cars and write-offs. Make offers, bid and chat with sellers on NamBuyer.",
+  // Default share preview (WhatsApp, Facebook) for pages that don't set their own.
+  openGraph: {
+    title: "NamBuyer - Bargain & Damaged Cars in Namibia",
+    description: "Buy and sell cars below market price in Namibia. Make an offer, agree a price, done.",
+    siteName: "NamBuyer",
+    type: "website",
+    images: [shareImage],
+  },
+  twitter: { card: "summary_large_image", images: [shareImage.url] },
 };
 
 export default function RootLayout({

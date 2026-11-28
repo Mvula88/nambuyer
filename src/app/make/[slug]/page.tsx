@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SeoLandingPage from "@/components/SeoLandingPage";
 import { makeSlugs } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -13,11 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const make = makeSlugs.find((m) => m.slug === slug);
   if (!make) return {};
-  return {
+  return pageMetadata({
     title: `${make.name} Bargains & Damaged ${make.name} Cars for Sale in Namibia | NamBuyer`,
     description: `Buy ${make.name} cars below market price in Namibia: urgent sales, rebuilt and accident-damaged ${make.name} vehicles. Make an offer on NamBuyer.`,
-    alternates: { canonical: `/make/${slug}` },
-  };
+    path: `/make/${slug}`,
+  });
 }
 
 export default async function MakePage({ params }: { params: Promise<{ slug: string }> }) {

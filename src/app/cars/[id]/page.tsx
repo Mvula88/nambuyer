@@ -47,7 +47,7 @@ function Spec({ label, value, danger }: { label: string; value: React.ReactNode;
   return (
     <div>
       <p className="text-stone-400 text-xs">{label}</p>
-      <p className={`font-medium capitalize ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
+      <p className={`font-medium capitalize break-words ${danger ? "text-red-600" : "text-stone-900"}`}>{value}</p>
     </div>
   );
 }
@@ -219,9 +219,9 @@ fetchBids();
     <div className="min-h-screen bg-stone-50">
       <Navbar />
 
-      <main className="pt-24 md:pt-28 pb-20">
+      <main className="pt-24 md:pt-28 pb-14 sm:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/cars" className="text-sm text-brand-600 hover:text-brand-700 mb-4 inline-block">
+          <Link href="/cars" className="text-sm text-brand-600 hover:text-brand-700 mb-3 sm:mb-4 inline-block py-1">
             &larr; All cars
           </Link>
 
@@ -247,10 +247,11 @@ fetchBids();
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left: photos + details */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            {/* Left: photos + details. Below lg this wrapper dissolves so the price and actions
+                can sit right under the photos instead of after all the details. */}
+            <div className="contents lg:block lg:col-span-2 lg:space-y-6">
+              <div className="order-1 bg-white rounded-xl border border-stone-200 overflow-hidden">
                 <div className="relative aspect-[16/10] bg-stone-100">
                   {photos[activePhoto] ? (
                     <img src={photos[activePhoto].photo_url} alt={listingTitle(listing)} className="w-full h-full object-contain bg-stone-100" />
@@ -258,9 +259,9 @@ fetchBids();
                     <div className="w-full h-full flex items-center justify-center text-stone-300">No photos</div>
                   )}
                   {listing.status === "sold" ? (
-                    <div className="absolute top-4 left-4 bg-stone-900 text-white font-bold px-3 py-1 rounded">SOLD</div>
+                    <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-stone-900 text-white font-bold px-3 py-1 rounded">SOLD</div>
                   ) : (
-                    <div className="absolute top-4 left-4 flex gap-2">
+                    <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap gap-2">
                       {isFeatured(listing) && (
                         <span className="bg-brand-600 text-white text-xs font-semibold px-2.5 py-1 rounded">Featured</span>
                       )}
@@ -271,7 +272,7 @@ fetchBids();
                   )}
                 </div>
                 {photos.length > 1 && (
-                  <div className="flex gap-2 p-3 overflow-x-auto">
+                  <div className="flex gap-2 p-2 sm:p-3 overflow-x-auto">
                     {photos.map((p, i) => (
                       <button
                         key={p.id}
@@ -285,7 +286,7 @@ fetchBids();
                 )}
               </div>
 
-              <div className="bg-white rounded-xl border border-stone-200 p-5">
+              <div className="order-3 bg-white rounded-xl border border-stone-200 p-4 sm:p-5">
                 <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Vehicle details</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <Spec label="Make" value={listing.make} />
@@ -339,7 +340,7 @@ fetchBids();
                       <Spec label="Drivable" value={listing.is_drivable ? "Yes" : "No"} danger={!listing.is_drivable} />
                     </div>
                     {listing.damage_description && (
-                      <p className="text-sm text-stone-700 mt-3 whitespace-pre-line">{listing.damage_description}</p>
+                      <p className="text-sm text-stone-700 mt-3 whitespace-pre-line break-words">{listing.damage_description}</p>
                     )}
                   </div>
                 )}
@@ -347,21 +348,23 @@ fetchBids();
                 {listing.known_issues && (
                   <div className="mt-5 pt-5 border-t border-stone-100">
                     <p className="text-stone-400 text-xs">Known issues</p>
-                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line">{listing.known_issues}</p>
+                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line break-words">{listing.known_issues}</p>
                   </div>
                 )}
 
                 {listing.description && (
                   <div className="mt-5 pt-5 border-t border-stone-100">
                     <p className="text-stone-400 text-xs">From the seller</p>
-                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line">{listing.description}</p>
+                    <p className="text-sm text-stone-700 mt-1 whitespace-pre-line break-words">{listing.description}</p>
                   </div>
                 )}
               </div>
 
-              <SafetyTips compact />
+              <div className="order-4">
+                <SafetyTips compact />
+              </div>
 
-              <div className="flex gap-3 text-xs text-stone-500 bg-white border border-stone-200 rounded-xl p-4">
+              <div className="order-5 flex gap-3 text-xs text-stone-500 bg-white border border-stone-200 rounded-xl p-4">
                 <Info className="w-4 h-4 shrink-0 mt-0.5 text-stone-400" />
                 <p>
                   NamBuyer connects buyers and sellers. We do not own, inspect or guarantee this car. The details and photos
@@ -375,9 +378,9 @@ fetchBids();
             </div>
 
             {/* Right: price + actions */}
-            <div className="space-y-4">
-              <div className="bg-white rounded-xl border border-stone-200 p-5 lg:sticky lg:top-28">
-                <h1 className="text-xl font-bold text-stone-900">{listingTitle(listing)}</h1>
+            <div className="order-2 lg:order-none space-y-4">
+              <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 lg:sticky lg:top-28">
+                <h1 className="text-xl font-bold text-stone-900 break-words">{listingTitle(listing)}</h1>
                 <p className="text-xs text-stone-500 mt-0.5">Listed {formatDate(listing.created_at)}</p>
                 {listing.papers_status === "verified" && (
                   <p
@@ -391,7 +394,7 @@ fetchBids();
 
                 <div className="mt-4">
                   <p className="text-xs text-stone-400">{isAuction ? "Starting price" : "Asking price"}</p>
-                  <p className="text-3xl font-bold text-stone-900">{formatCurrency(listing.asking_price)}</p>
+                  <p className="text-3xl font-bold text-stone-900 break-words">{formatCurrency(listing.asking_price)}</p>
                   {discount && listing.market_value && (
                     <p className="text-sm mt-1">
                       <span className="text-stone-400 line-through mr-2">{formatCurrency(listing.market_value)}</span>
@@ -487,12 +490,12 @@ fetchBids();
                     <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Your offers</p>
                     <div className="space-y-2">
                       {myBids.map((b) => (
-                        <div key={b.id} className="flex items-center justify-between text-sm">
+                        <div key={b.id} className="flex items-center justify-between gap-2 text-sm">
                           <span className="font-semibold text-stone-900">{formatCurrency(b.amount)}</span>
                           <div className="flex items-center gap-2">
                             <BidStatusBadge status={b.status} />
                             {b.status === "pending" && (
-                              <button onClick={() => withdraw(b.id)} className="text-xs text-stone-500 hover:text-red-600">
+                              <button onClick={() => withdraw(b.id)} className="text-xs text-stone-500 hover:text-red-600 px-1 py-1.5 -mx-1 -my-1.5">
                                 Withdraw
                               </button>
                             )}
@@ -531,7 +534,7 @@ fetchBids();
                 {listing.seller && (
                   <div className="mt-5 pt-4 border-t border-stone-100 text-sm">
                     <p className="text-xs text-stone-400">Seller</p>
-                    <p className="font-medium text-stone-900 flex flex-wrap items-center gap-1.5">
+                    <p className="font-medium text-stone-900 flex flex-wrap items-center gap-1.5 break-words">
                       {listing.seller.full_name || "NamBuyer member"}
                       {listing.seller.verification_status === "verified" && (
                         <span
@@ -551,7 +554,7 @@ fetchBids();
               </div>
 
               {(listing.status === "active" || listing.status === "sold") && (
-                <div className="bg-white rounded-xl border border-stone-200 p-5 space-y-4">
+                <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-4">
                   <ShareButtons title={listingTitle(listing)} price={formatCurrency(listing.asking_price)} />
                   {!isOwner && (
                     <div className="pt-3 border-t border-stone-100">
@@ -564,7 +567,7 @@ fetchBids();
               {isOwner && listing.status === "active" && <PromotePanel listing={listing} />}
 
               {(isOwner || profile?.is_admin) && (
-                <div className="bg-white rounded-xl border border-stone-200 p-5">
+                <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5">
                   <h2 className="font-semibold text-stone-900 mb-3 text-sm uppercase tracking-wider">
                     {isAuction ? "Bids" : "Offers"} received
                   </h2>

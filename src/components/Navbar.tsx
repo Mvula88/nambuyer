@@ -56,6 +56,21 @@ export default function Navbar() {
     };
   }, [user, pathname]);
 
+  // Keep the page behind the open mobile menu from scrolling
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    // Close it if the window grows to desktop width, where the menu is hidden
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onChange = () => desktop.matches && setMobileMenuOpen(false);
+    desktop.addEventListener("change", onChange);
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener("change", onChange);
+    };
+  }, [mobileMenuOpen]);
+
   const handleLogout = async () => {
     setMobileMenuOpen(false);
     await signOutToHome();
@@ -63,7 +78,7 @@ export default function Navbar() {
 
   const centerLink = "px-4 py-2 text-[15px] font-medium text-ink hover:text-brand-600 transition-colors";
   const mobileLinkClass =
-    "block text-stone-700 hover:text-ink py-2.5 px-3 rounded-lg text-sm font-medium hover:bg-stone-100 transition-colors";
+    "block text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
 
   const unreadBadge =
     unread > 0 ? (
@@ -147,8 +162,9 @@ export default function Navbar() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100"
+            className="md:hidden -mr-1.5 w-11 h-11 flex items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100"
             aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -156,8 +172,18 @@ export default function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-stone-200">
-          <div className="px-4 py-4 space-y-1" onClick={() => setMobileMenuOpen(false)}>
+        <div
+          aria-hidden
+          className="md:hidden fixed inset-x-0 top-[72px] bottom-0 bg-ink/40"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      {mobileMenuOpen && (
+        <div className="md:hidden relative bg-white border-t border-stone-200 shadow-lg max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain">
+          <div
+            className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-0.5"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             <Link href="/cars" className={mobileLinkClass}>
               Browse Cars
             </Link>
@@ -202,7 +228,7 @@ export default function Navbar() {
             )}
             <Link
               href="/sell"
-              className="block bg-brand-600 text-white px-5 py-3 rounded-xl text-sm font-semibold text-center mt-2"
+              className="block bg-brand-600 text-white px-5 py-3.5 rounded-xl text-[15px] font-semibold text-center mt-3"
             >
               Sell Your Car
             </Link>

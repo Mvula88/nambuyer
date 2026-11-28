@@ -1,26 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const description =
-  "NamBuyer is Namibia's online marketplace for bargain, urgent-sale, damaged and end-of-life cars. Checked listings, honest condition reports and safe on-site chat.";
-
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About Us - NamBuyer",
-  description,
-  alternates: { canonical: "/about" },
-  // How the page looks when the link is shared on WhatsApp, Facebook, etc.
-  openGraph: {
-    title: "About NamBuyer",
-    description,
-    url: "/about",
-    siteName: "NamBuyer",
-    type: "website",
-    images: [{ url: "/hero/golf-r-damaged-v2.jpg", width: 1944, height: 860 }],
-  },
-  twitter: { card: "summary_large_image", title: "About NamBuyer", description, images: ["/hero/golf-r-damaged-v2.jpg"] },
-};
+  shareTitle: "About NamBuyer",
+  description:
+    "NamBuyer is Namibia's online marketplace for bargain, urgent-sale, damaged and end-of-life cars. Checked listings, honest condition reports and safe on-site chat.",
+  path: "/about",
+});
 
 const h2 = "text-2xl sm:text-3xl font-bold text-ink tracking-tight";
 

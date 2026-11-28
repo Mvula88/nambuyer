@@ -50,7 +50,7 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
   if (options.length === 0 && open.length === 0 && !liveUntil.featured && !liveUntil.urgent) return null;
 
   return (
-    <div className="bg-white rounded-xl border border-stone-200 p-5 space-y-3">
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-3">
       <p className="flex items-center gap-2 font-semibold text-stone-900 text-sm">
         <Rocket className="w-4 h-4 text-brand-600" />
         Sell faster: promote this car
@@ -70,7 +70,7 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
             <p className="font-semibold text-amber-900">
               {opt?.label || b.kind}: pay {formatCurrency(b.price)}
             </p>
-            <div className="text-xs text-amber-900 space-y-0.5">
+            <div className="text-xs text-amber-900 space-y-0.5 break-words">
               <p>Bank: {bankDetails.bank}</p>
               <p>Account name: {bankDetails.accountName}</p>
               <p>Account number: {bankDetails.accountNumber}</p>
@@ -79,7 +79,7 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
                 Branch: {bankDetails.branch} · code {bankDetails.branchCode}
               </p>
               <p>
-                Reference: <span className="font-mono font-bold text-sm">{b.reference}</span>
+                Reference: <span className="font-mono font-bold text-sm break-all">{b.reference}</span>
               </p>
             </div>
             <p className="text-xs text-amber-800">
@@ -101,14 +101,14 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
                 <button
                   onClick={() => call("mark_boost_paid", { p_boost_id: b.id })}
                   disabled={busy}
-                  className="flex-1 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:bg-stone-300"
+                  className="flex-1 py-2.5 sm:py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:bg-stone-300"
                 >
                   I have paid
                 </button>
                 <button
                   onClick={() => call("cancel_boost", { p_boost_id: b.id })}
                   disabled={busy}
-                  className="px-3 py-2 rounded-lg border border-stone-300 text-xs text-stone-600 hover:bg-white"
+                  className="px-4 sm:px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-xs text-stone-600 hover:bg-white"
                 >
                   Cancel
                 </button>
@@ -129,8 +129,8 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
               className="w-full text-left border border-stone-200 hover:border-brand-500 rounded-lg p-3 transition-colors disabled:opacity-50"
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-sm text-stone-900">{o.label}</span>
-                <span className="font-bold text-sm text-brand-700">{formatCurrency(o.price)}</span>
+                <span className="font-semibold text-sm text-stone-900 min-w-0">{o.label}</span>
+                <span className="font-bold text-sm text-brand-700 shrink-0 whitespace-nowrap">{formatCurrency(o.price)}</span>
               </span>
               <span className="block text-xs text-stone-500 mt-0.5">{o.description}</span>
             </button>

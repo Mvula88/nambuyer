@@ -85,7 +85,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
         </p>
 
         <div className="mt-3 flex items-end justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <p className="text-lg font-bold text-stone-900">{formatCurrency(listing.asking_price)}</p>
             {listing.market_value && discount && (
               <p className="text-xs text-stone-400 line-through">{formatCurrency(listing.market_value)}</p>

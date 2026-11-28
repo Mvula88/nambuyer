@@ -46,7 +46,8 @@ const popular: FooterLink[] = [
   { label: "Rundu", href: "/town/rundu" },
 ];
 
-const linkClass = "text-sm text-stone-600 hover:text-ink transition-colors";
+// Extra vertical padding on phones gives each link a comfortable tap area; md and up stay as before
+const linkClass = "inline-block py-1.5 md:py-0 text-sm text-stone-600 hover:text-ink transition-colors break-words";
 
 function FooterAnchor({ link }: { link: FooterLink }) {
   return link.external ? (
@@ -63,8 +64,8 @@ function FooterAnchor({ link }: { link: FooterLink }) {
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-stone-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-8 gap-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 sm:gap-x-8 gap-y-8 md:gap-y-10">
           <div className="col-span-2 md:col-span-4">
             <Link href="/" aria-label="NamBuyer home">
               <img src="/logo.png" alt="NamBuyer" className="h-10 w-auto" />
@@ -75,9 +76,9 @@ export default function Footer() {
           </div>
 
           {columns.map((col) => (
-            <div key={col.title} className="md:col-span-2">
+            <div key={col.title} className="min-w-0 md:col-span-2">
               <h3 className="text-sm font-semibold text-ink">{col.title}</h3>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-2 md:mt-4 space-y-0.5 md:space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     <FooterAnchor link={l} />
@@ -89,7 +90,7 @@ export default function Footer() {
 
           <div className="col-span-2 md:col-span-2">
             <h3 className="text-sm font-semibold text-ink">Popular</h3>
-            <ul className="mt-4 grid grid-cols-2 md:grid-cols-1 gap-y-2.5">
+            <ul className="mt-2 md:mt-4 grid grid-cols-2 md:grid-cols-1 gap-x-6 gap-y-0.5 md:gap-y-2.5">
               {popular.map((l) => (
                 <li key={l.label}>
                   <FooterAnchor link={l} />
@@ -99,16 +100,16 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
+        <div className="mt-10 md:mt-12 pt-6 border-t border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
           <p>&copy; {new Date().getFullYear()} NamBuyer</p>
           <p className="md:text-center md:flex-1 md:px-8">
             NamBuyer connects buyers and sellers and does not own or guarantee the cars listed.
           </p>
           <div className="flex gap-5">
-            <Link href="/terms" className="hover:text-ink">
+            <Link href="/terms" className="py-1.5 md:py-0 hover:text-ink">
               Terms
             </Link>
-            <Link href="/privacy" className="hover:text-ink">
+            <Link href="/privacy" className="py-1.5 md:py-0 hover:text-ink">
               Privacy
             </Link>
           </div>

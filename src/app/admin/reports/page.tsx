@@ -67,14 +67,14 @@ export default function AdminReportsPage() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as "open" | "all")}
-          className="bg-white border border-stone-200 rounded-xl px-4 py-2 text-sm"
+          className="bg-white border border-stone-200 rounded-xl px-4 py-2.5 sm:py-2 text-sm"
         >
           <option value="open">Open reports</option>
           <option value="all">All reports</option>
         </select>
       </div>
 
-      {message && <div className="p-3 rounded-xl mb-4 text-sm bg-red-50 border border-red-200 text-red-600">{message}</div>}
+      {message && <div className="p-3 rounded-xl mb-4 text-sm break-words bg-red-50 border border-red-200 text-red-600">{message}</div>}
 
       {reports === null ? (
         <p className="text-stone-400">Loading...</p>
@@ -83,9 +83,9 @@ export default function AdminReportsPage() {
       ) : (
         <div className="space-y-3">
           {reports.map((r) => (
-            <div key={r.id} className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+            <div key={r.id} className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div>
+                <div className="min-w-0 break-words">
                   <p className="font-semibold text-stone-900">{reportReasonLabels[r.reason]}</p>
                   {r.listing ? (
                     <Link href={`/admin/listings/${r.listing.id}`} className="text-sm text-brand-600 font-medium">
@@ -106,24 +106,24 @@ export default function AdminReportsPage() {
                   <span className="text-xs text-stone-500 capitalize">{r.status}</span>
                 </div>
               </div>
-              {r.details && <p className="mt-3 text-sm text-stone-700 whitespace-pre-line bg-stone-50 rounded-lg p-3">{r.details}</p>}
+              {r.details && <p className="mt-3 text-sm text-stone-700 whitespace-pre-line break-words bg-stone-50 rounded-lg p-3">{r.details}</p>}
               {r.status === "open" && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {r.listing?.status === "active" && (
                     <button
                       onClick={() => act(r, "resolved", true)}
-                      className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold"
+                      className="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold"
                     >
                       Take listing down
                     </button>
                   )}
                   <button
                     onClick={() => act(r, "resolved")}
-                    className="px-4 py-2 rounded-xl border border-stone-300 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                    className="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 rounded-xl border border-stone-300 text-sm font-semibold text-stone-700 hover:bg-stone-50"
                   >
                     Mark handled
                   </button>
-                  <button onClick={() => act(r, "dismissed")} className="px-4 py-2 rounded-xl text-sm text-stone-500 hover:text-stone-900">
+                  <button onClick={() => act(r, "dismissed")} className="px-4 py-2.5 sm:py-2 rounded-xl text-sm text-stone-500 hover:text-stone-900">
                     Dismiss
                   </button>
                 </div>

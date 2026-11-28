@@ -37,16 +37,44 @@ export default function AdminSidebar() {
     await signOutToHome();
   };
 
+  const backIcon = (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+    </svg>
+  );
+  const signOutIcon = (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+    </svg>
+  );
+
   return (
-    <aside className="w-64 bg-white text-stone-900 min-h-screen flex flex-col border-r border-stone-200">
-      <div className="p-5 border-b border-stone-200">
-        <div className="flex items-center gap-2.5">
+    // Phones/tablets: compact top bar with a sideways-scrolling tab strip. Desktop (lg): fixed-width sidebar.
+    <aside className="w-full lg:w-64 shrink-0 bg-white text-stone-900 lg:min-h-screen flex flex-col border-b lg:border-b-0 lg:border-r border-stone-200">
+      <div className="px-4 py-3 lg:p-5 lg:border-b border-stone-200 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <img src="/logo.png" alt="NamBuyer" className="h-8 w-auto" />
           <p className="text-[11px] text-stone-400">Admin Panel</p>
         </div>
+        <div className="flex items-center gap-1 lg:hidden">
+          <Link
+            href="/"
+            aria-label="Back to site"
+            className="w-10 h-10 flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+          >
+            {backIcon}
+          </Link>
+          <button
+            onClick={handleLogout}
+            aria-label="Sign out"
+            className="w-10 h-10 flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+          >
+            {signOutIcon}
+          </button>
+        </div>
       </div>
 
-      <nav className="flex-1 p-3 space-y-1">
+      <nav className="flex lg:flex-col lg:flex-1 gap-1 overflow-x-auto lg:overflow-visible px-3 pb-3 lg:p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -55,7 +83,8 @@ export default function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              aria-current={isActive ? "page" : undefined}
+              className={`shrink-0 whitespace-nowrap flex items-center gap-2 lg:gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 isActive
                   ? "bg-brand-600 text-white "
                   : "text-stone-500 hover:bg-stone-100 hover:text-stone-900"
@@ -68,23 +97,19 @@ export default function AdminSidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-stone-200 space-y-1">
+      <div className="hidden lg:block p-3 border-t border-stone-200 space-y-1">
         <Link
           href="/"
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 w-full transition-colors"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
+          {backIcon}
           Back to site
         </Link>
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-900 w-full transition-colors"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
+          {signOutIcon}
           Sign Out
         </button>
       </div>

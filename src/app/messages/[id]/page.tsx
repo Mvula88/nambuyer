@@ -80,7 +80,7 @@ load();
   }, [id, user.id]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages.length]);
 
   const send = async (e: React.FormEvent) => {
@@ -120,15 +120,19 @@ load();
   const photo = [...(conv.listing?.listing_photos || [])].sort((a, b) => a.position - b.position)[0];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)] md:h-[calc(100vh-8rem)]">
+    <div className="flex flex-col h-[calc(100dvh-5.25rem-env(safe-area-inset-bottom))] md:h-[calc(100dvh-8rem)]">
       {/* Header */}
-      <div className="bg-white border border-stone-200 rounded-t-xl p-3 flex items-center gap-3">
-        <Link href="/messages" className="text-stone-400 hover:text-stone-900 px-1" aria-label="Back">
+      <div className="shrink-0 bg-white border border-stone-200 rounded-t-xl p-2 sm:p-3 flex items-center gap-2 sm:gap-3">
+        <Link
+          href="/messages"
+          className="shrink-0 w-10 h-10 -my-1 flex items-center justify-center rounded-lg text-stone-400 hover:text-stone-900 hover:bg-stone-100"
+          aria-label="Back"
+        >
           &larr;
         </Link>
         {conv.listing && (
           <Link href={`/cars/${conv.listing.id}`} className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="w-14 h-10 shrink-0 rounded overflow-hidden bg-stone-100">
+            <div className="w-12 h-9 sm:w-14 sm:h-10 shrink-0 rounded overflow-hidden bg-stone-100">
               {photo && <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />}
             </div>
             <div className="min-w-0">
@@ -144,7 +148,7 @@ load();
 
       {/* Offers from this buyer, so the deal and the chat sit together */}
       {bids.length > 0 && (
-        <div className="bg-stone-50 border-x border-stone-200 p-3 max-h-48 overflow-y-auto">
+        <div className="shrink-0 bg-stone-50 border-x border-stone-200 p-3 max-h-32 sm:max-h-48 overflow-y-auto overscroll-contain">
           <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
             {iAmSeller ? "Offers from this buyer" : "Your offers on this car"}
           </p>
@@ -157,7 +161,7 @@ load();
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-white border-x border-stone-200 p-4 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white border-x border-stone-200 p-3 sm:p-4 space-y-3">
         {messages.length === 0 && (
           <p className="text-center text-sm text-stone-400 py-10">
             Say hello! Ask about the car, arrange a viewing or agree on a price.
@@ -168,11 +172,11 @@ load();
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
+                className={`max-w-[85%] sm:max-w-[80%] min-w-0 rounded-2xl px-3.5 sm:px-4 py-2 text-sm ${
                   mine ? "bg-brand-600 text-white rounded-br-sm" : "bg-stone-100 text-stone-900 rounded-bl-sm"
                 }`}
               >
-                <p className="whitespace-pre-line break-words">{m.body}</p>
+                <p className="whitespace-pre-line break-words wrap-anywhere">{m.body}</p>
                 <p className={`text-[10px] mt-1 ${mine ? "text-brand-100" : "text-stone-400"}`}>
                   {formatDateTime(m.created_at)}
                   {mine && m.read_at ? " · Seen" : ""}
@@ -185,23 +189,24 @@ load();
       </div>
 
       {/* Composer */}
-      <form onSubmit={send} className="bg-white border border-stone-200 rounded-b-xl p-3 flex gap-2">
+      <form onSubmit={send} className="shrink-0 bg-white border border-stone-200 rounded-b-xl p-2 sm:p-3 flex gap-2">
         <input
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Type a message..."
-          className="flex-1 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+          enterKeyHint="send"
+          className="flex-1 min-w-0 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
         />
         <button
           type="submit"
           disabled={sending || !body.trim()}
-          className="px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:bg-stone-300"
+          className="shrink-0 px-4 sm:px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:bg-stone-300"
         >
           Send
         </button>
       </form>
-      {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-      <p className="text-[11px] text-stone-400 mt-2 text-center">
+      {error && <p className="shrink-0 text-sm text-red-600 mt-2">{error}</p>}
+      <p className="shrink-0 text-[11px] leading-snug text-stone-400 mt-1.5 sm:mt-2 text-center">
         Keep chats on NamBuyer. Never pay before seeing the car and its papers.
       </p>
     </div>
@@ -212,10 +217,10 @@ export default function ConversationPage() {
   const params = useParams();
   const id = params.id as string;
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-dvh bg-stone-50">
       <Navbar />
-      <main className="pt-20 md:pt-24 pb-4">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="pt-[76px] md:pt-24 pb-2 md:pb-4">
+        <div className="max-w-3xl mx-auto px-2 sm:px-6 lg:px-8">
           <RequireLogin>{(user) => <Chat user={user} id={id} />}</RequireLogin>
         </div>
       </main>

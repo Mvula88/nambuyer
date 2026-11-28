@@ -16,15 +16,15 @@ export default function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-stone-50 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-stone-50 py-8 sm:py-12">
       <div className="w-full max-w-md mx-4">
-        <div className="bg-white rounded-2xl border border-stone-200 p-8">
-          <div className="text-center mb-8">
+        <div className="bg-white rounded-2xl border border-stone-200 p-5 sm:p-8">
+          <div className="text-center mb-6 sm:mb-8">
             <Link href="/" className="flex justify-center mb-4">
               <img src="/logo.png" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
             <h1 className="text-2xl font-bold text-stone-900">{title}</h1>
-            <p className="text-sm text-stone-500 mt-1">{subtitle}</p>
+            <p className="text-sm text-stone-500 mt-1 break-words">{subtitle}</p>
           </div>
           {children}
         </div>

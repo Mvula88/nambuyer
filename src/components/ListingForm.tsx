@@ -71,11 +71,11 @@ function ChoiceGroup({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex gap-3 mt-1">
+    <div className="flex gap-2 sm:gap-3 mt-1">
       {options.map((o) => (
         <label
           key={o.value}
-          className={`flex-1 flex flex-col items-center justify-center px-4 py-3 rounded-lg border cursor-pointer transition-colors text-sm font-medium text-center ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center px-3 sm:px-4 py-3 rounded-lg border cursor-pointer transition-colors text-sm font-medium text-center ${
             value === o.value
               ? "border-brand-600 bg-brand-50 text-brand-700"
               : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
@@ -258,15 +258,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="bg-white border border-stone-200 rounded-lg p-5 md:p-7">
-      <div className="flex items-center justify-between mb-6">
-        <div>
+    <div className="bg-white border border-stone-200 rounded-lg p-4 sm:p-5 md:p-7">
+      <div className="flex items-center justify-between gap-3 mb-5 sm:mb-6">
+        <div className="min-w-0">
           <p className="text-xs text-stone-400">
             Step {step} of {TOTAL_STEPS}
           </p>
           <p className="text-sm font-semibold text-stone-900 mt-0.5">{stepTitles[step - 1]}</p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1 shrink-0">
           {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s) => (
             <div key={s} className={`w-2 h-2 rounded-full ${step >= s ? "bg-brand-600" : "bg-stone-200"}`} />
           ))}
@@ -297,6 +297,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
             <label className={labelClass}>Model</label>
             <input
               type="text"
+              autoComplete="off"
               value={formData.model}
               onChange={(e) => updateField("model", e.target.value)}
               placeholder="e.g. Hilux, Polo, X5"
@@ -326,9 +327,12 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
             <div>
               <label className={labelClass}>Mileage (km)</label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
                 value={formData.mileage}
-                onChange={(e) => updateField("mileage", e.target.value)}
+                onChange={(e) => updateField("mileage", e.target.value.replace(/\D/g, ""))}
                 placeholder="e.g. 85000"
                 className={inputClass}
               />
@@ -337,6 +341,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               <label className={labelClass}>Color</label>
               <input
                 type="text"
+                autoComplete="off"
                 value={formData.color}
                 onChange={(e) => updateField("color", e.target.value)}
                 placeholder="e.g. White, Silver"
@@ -486,7 +491,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           )}
 
           {problem && (
-            <div className="border border-stone-200 rounded p-4 space-y-4">
+            <div className="border border-stone-200 rounded p-3 sm:p-4 space-y-4">
               <p className="text-sm font-medium text-stone-900">
                 {damaged ? "Damage Details" : scrap ? "Car Condition" : "Mechanical Problem"}
               </p>
@@ -645,7 +650,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               type="checkbox"
               checked={ownerConfirmed}
               onChange={(e) => setOwnerConfirmed(e.target.checked)}
-              className="mt-0.5 w-4 h-4 accent-brand-600"
+              className="mt-0.5 w-4 h-4 shrink-0 accent-brand-600"
             />
             <span>
               I confirm that I own this car or am legally allowed to sell it, that it is not stolen, and that the details
@@ -675,9 +680,12 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                   <span className="text-stone-500 font-medium text-sm">N$</span>
                 </div>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
                   value={formData.asking_price}
-                  onChange={(e) => updateField("asking_price", e.target.value)}
+                  onChange={(e) => updateField("asking_price", e.target.value.replace(/\D/g, ""))}
                   placeholder={scrap ? "e.g. 5000" : "e.g. 95000"}
                   className={`${inputClass} pl-10`}
                 />
@@ -693,9 +701,12 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                   <span className="text-stone-500 font-medium text-sm">N$</span>
                 </div>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
                   value={formData.market_value}
-                  onChange={(e) => updateField("market_value", e.target.value)}
+                  onChange={(e) => updateField("market_value", e.target.value.replace(/\D/g, ""))}
                   placeholder="e.g. 140000"
                   className={`${inputClass} pl-10`}
                 />
@@ -770,11 +781,11 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         </div>
       )}
 
-      <div className="flex items-center justify-between mt-6 pt-5 border-t border-stone-100">
+      <div className="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-stone-100">
         {step > 1 ? (
           <button
             onClick={() => setStep((s) => s - 1)}
-            className="text-sm text-stone-500 hover:text-stone-900 font-medium transition-colors"
+            className="-ml-2 px-2 py-2.5 text-sm text-stone-500 hover:text-stone-900 font-medium transition-colors"
           >
             Back
           </button>

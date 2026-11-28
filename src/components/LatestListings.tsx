@@ -35,7 +35,7 @@ export default function LatestListings({ limit = 6 }: { limit?: number }) {
 
   if (listings === null) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="aspect-[4/5] rounded-xl bg-stone-100 animate-pulse" />
         ))}
@@ -52,7 +52,7 @@ export default function LatestListings({ limit = 6 }: { limit?: number }) {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
       {listings.map((l) => (
         <ListingCard key={l.id} listing={l} />
       ))}

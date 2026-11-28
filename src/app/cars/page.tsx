@@ -28,6 +28,9 @@ function BrowseCars() {
   const [showSold, setShowSold] = useState(false);
   const [hideWriteoffs, setHideWriteoffs] = useState(false);
   const [natis, setNatis] = useState(searchParams.get("natis") || "");
+  // Phones: filters start collapsed so the results are visible straight away
+  const [showFilters, setShowFilters] = useState(false);
+  const activeFilters = [make, condition, natis, saleType, location, maxPrice, dealsOnly, hideWriteoffs, showSold].filter(Boolean).length;
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -69,71 +72,83 @@ function BrowseCars() {
   );
 
   return (
-    <main className="pt-28 pb-20">
+    <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-6">
           <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">Bargain & damaged cars</h1>
           <p className="mt-1 text-stone-500 text-sm">Below-market deals from sellers across Namibia. Make an offer or bid.</p>
         </div>
 
-        <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search model, year..."
-            className={`${filterClass} col-span-2`}
-          />
-          <select value={make} onChange={(e) => setMake(e.target.value)} className={filterClass}>
-            <option value="">All makes</option>
-            {carMakes.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select value={condition} onChange={(e) => setCondition(e.target.value)} className={filterClass}>
-            <option value="">Any condition</option>
-            {conditionFilters.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <select value={natis} onChange={(e) => setNatis(e.target.value)} className={filterClass} aria-label="NaTIS status">
-            <option value="">Any NaTIS status</option>
-            {(Object.keys(natisLabels) as NatisStatus[])
-              .filter((n) => n !== "unknown")
-              .map((n) => (
-                <option key={n} value={n}>
-                  NaTIS: {natisLabels[n].label}
+        <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div className="col-span-2 flex gap-2 md:contents">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search model, year..."
+              className={`${filterClass} col-span-2 min-w-0 flex-1`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              className="md:hidden shrink-0 px-4 rounded-lg border border-stone-300 bg-white text-sm font-semibold text-stone-900"
+            >
+              {showFilters ? "Hide filters" : `Filters${activeFilters ? ` (${activeFilters})` : ""}`}
+            </button>
+          </div>
+          <div className={showFilters ? "contents" : "hidden md:contents"}>
+            <select value={make} onChange={(e) => setMake(e.target.value)} className={filterClass}>
+              <option value="">All makes</option>
+              {carMakes.map((m) => (
+                <option key={m} value={m}>
+                  {m}
                 </option>
               ))}
-          </select>
-          <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
-            <option value="">Offers & auctions</option>
-            <option value="offers">Offers only</option>
-            <option value="auction">Auctions only</option>
-          </select>
-          <select value={location} onChange={(e) => setLocation(e.target.value)} className={filterClass}>
-            <option value="">All of Namibia</option>
-            {namibianTowns.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
-            placeholder="Max price N$"
-            className={filterClass}
-          />
+            </select>
+            <select value={condition} onChange={(e) => setCondition(e.target.value)} className={filterClass}>
+              <option value="">Any condition</option>
+              {conditionFilters.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <select value={natis} onChange={(e) => setNatis(e.target.value)} className={filterClass} aria-label="NaTIS status">
+              <option value="">Any NaTIS status</option>
+              {(Object.keys(natisLabels) as NatisStatus[])
+                .filter((n) => n !== "unknown")
+                .map((n) => (
+                  <option key={n} value={n}>
+                    NaTIS: {natisLabels[n].label}
+                  </option>
+                ))}
+            </select>
+            <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
+              <option value="">Offers & auctions</option>
+              <option value="offers">Offers only</option>
+              <option value="auction">Auctions only</option>
+            </select>
+            <select value={location} onChange={(e) => setLocation(e.target.value)} className={filterClass}>
+              <option value="">All of Namibia</option>
+              {namibianTowns.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              placeholder="Max price N$"
+              className={filterClass}
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <p className="text-stone-500">
               {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
             </p>
@@ -149,19 +164,21 @@ function BrowseCars() {
               }}
             />
           </div>
-          <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-              <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
-              Below market only
-            </label>
-            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-              <input type="checkbox" checked={hideWriteoffs} onChange={(e) => setHideWriteoffs(e.target.checked)} />
-              Hide write-offs
-            </label>
-            <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-              <input type="checkbox" checked={showSold} onChange={(e) => setShowSold(e.target.checked)} />
-              Show sold
-            </label>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className={`${showFilters ? "flex" : "hidden md:flex"} flex-wrap items-center gap-x-4 gap-y-2`}>
+              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+                <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
+                Below market only
+              </label>
+              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+                <input type="checkbox" checked={hideWriteoffs} onChange={(e) => setHideWriteoffs(e.target.checked)} />
+                Hide write-offs
+              </label>
+              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+                <input type="checkbox" checked={showSold} onChange={(e) => setShowSold(e.target.checked)} />
+                Show sold
+              </label>
+            </div>
             <select value={sort} onChange={(e) => setSort(e.target.value)} className={filterClass}>
               <option value="newest">Newest first</option>
               <option value="price_asc">Price: low to high</option>
@@ -171,11 +188,11 @@ function BrowseCars() {
         </div>
 
         {!loading && filtered.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-stone-200 rounded-xl">
+          <div className="text-center py-14 sm:py-20 border border-dashed border-stone-200 rounded-xl">
             <p className="text-stone-500">No cars match your filters yet.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             {filtered.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}

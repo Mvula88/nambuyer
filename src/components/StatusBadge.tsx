@@ -4,7 +4,7 @@ import { bidStatusColors, bidStatusLabels, statusColors, statusLabels } from "@/
 export default function StatusBadge({ status }: { status: ListingStatus }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[status]}`}
+      className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[status]}`}
     >
       {statusLabels[status]}
     </span>
@@ -14,7 +14,7 @@ export default function StatusBadge({ status }: { status: ListingStatus }) {
 export function BidStatusBadge({ status }: { status: BidStatus }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bidStatusColors[status]}`}
+      className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium ${bidStatusColors[status]}`}
     >
       {bidStatusLabels[status]}
     </span>

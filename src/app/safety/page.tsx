@@ -1,12 +1,14 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Safety Tips - NamBuyer",
+  shareTitle: "Safety tips for buying and selling cars",
   description: "How to buy and sell bargain, damaged and end-of-life cars safely in Namibia.",
-  alternates: { canonical: "/safety" },
-};
+  path: "/safety",
+});
 
 const buyerSteps: [string, string][] = [
   ["See the car before you pay anything", "Never pay for a car you have only seen in photos, and never pay a deposit to “hold” it."],
@@ -55,7 +57,7 @@ function NumberedList({ items }: { items: [string, string][] }) {
   return (
     <ol className="divide-y divide-stone-300 border-y border-stone-300">
       {items.map(([title, text], i) => (
-        <li key={title} className="py-5 grid grid-cols-[3rem_1fr] gap-2">
+        <li key={title} className="py-4 sm:py-5 grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] gap-2">
           <span className="text-sm font-bold text-brand-600 tabular-nums pt-0.5">{String(i + 1).padStart(2, "0")}</span>
           <div>
             <p className="font-bold text-ink">{title}</p>
@@ -73,12 +75,12 @@ export default function SafetyPage() {
       <Navbar />
 
       <main className="pt-[72px]">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12 md:pt-20 pb-10 sm:pb-14">
           <div className="max-w-3xl">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+            <h1 className="text-[2.5rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
               Buying and selling safely
             </h1>
-            <p className="mt-6 text-lg text-stone-600 leading-relaxed">
+            <p className="mt-5 sm:mt-6 text-[17px] sm:text-lg text-stone-600 leading-relaxed">
               Most people on NamBuyer are honest. These steps protect you from the few who are not. NamBuyer connects you
               with the other person, but the sale itself is between the two of you.
             </p>
@@ -86,12 +88,12 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
-            <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
             <p className="mt-4 text-stone-600 leading-relaxed max-w-2xl">
               Bargains are real, but so is the risk. Go through these before any money changes hands.
             </p>
-            <ol className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+            <ol className="mt-6 sm:mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7 sm:gap-y-10">
               {buyerSteps.map(([title, text], i) => (
                 <li key={title} className="border-t-2 border-ink pt-5">
                   <span className="text-sm font-bold text-brand-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
@@ -103,12 +105,12 @@ export default function SafetyPage() {
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
           <div>
-            <h2 className="text-3xl font-bold text-ink tracking-tight">Warning signs of a scam</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Warning signs of a scam</h2>
             <p className="mt-4 text-stone-600 leading-relaxed">If you notice any of these, stop and report the listing.</p>
           </div>
-          <ul className="border-l-4 border-red-500 pl-6 space-y-4">
+          <ul className="border-l-4 border-red-500 pl-5 sm:pl-6 space-y-3 sm:space-y-4">
             {warningSigns.map((s) => (
               <li key={s} className="text-ink leading-relaxed">
                 {s}
@@ -118,9 +120,9 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
             <div>
-              <h2 className="text-3xl font-bold text-ink tracking-tight">If you&apos;re selling</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">If you&apos;re selling</h2>
               <p className="mt-4 text-stone-600 leading-relaxed">
                 Protect yourself during the sale, and after it.
               </p>
@@ -129,9 +131,9 @@ export default function SafetyPage() {
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-8 md:gap-16">
-          <h2 className="text-3xl font-bold text-ink tracking-tight">Something wrong?</h2>
-          <div className="space-y-4 text-[17px] text-stone-700 leading-relaxed">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
+          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Something wrong?</h2>
+          <div className="space-y-4 text-[17px] text-stone-700 leading-relaxed break-words">
             <p>
               Use the <strong className="text-ink">Report this listing</strong> button on the car&apos;s page. Our team looks
               at every report and removes listings that break the rules. We don&apos;t tell the seller who reported it.
@@ -163,8 +165,8 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-brand-900 text-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Ready to find your next car?</h2>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <h2 className="text-[1.75rem]/tight sm:text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Ready to find your next car?</h2>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link href="/cars" className="px-7 py-3.5 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold text-center">
                 Browse cars

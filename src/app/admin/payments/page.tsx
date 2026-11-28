@@ -92,7 +92,7 @@ export default function AdminPaymentsPage() {
 
       {message && (
         <div
-          className={`p-3 rounded-xl mb-4 text-sm ${
+          className={`p-3 rounded-xl mb-4 text-sm break-words ${
             message.startsWith("Failed") ? "bg-red-50 border border-red-200 text-red-600" : "bg-brand-50 border border-brand-200 text-brand-700"
           }`}
         >
@@ -119,7 +119,55 @@ export default function AdminPaymentsPage() {
       ) : rows.length === 0 ? (
         <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-400">Nothing here.</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+        <>
+        {/* Phones: one card per payment, buttons full width */}
+        <div className="md:hidden space-y-3">
+          {rows.map((b) => (
+            <div key={b.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 font-mono font-bold break-all">{b.reference}</p>
+                <p className="shrink-0 font-semibold">{formatCurrency(b.price)}</p>
+              </div>
+              <p className="mt-1">
+                {options.find((o) => o.kind === b.kind)?.label || b.kind}
+                {b.days > 0 && <span className="text-stone-400"> · {b.days} days</span>}
+                {b.ends_at && <span className="text-xs text-stone-400"> · until {formatDate(b.ends_at)}</span>}
+              </p>
+              <div className="mt-1 min-w-0">
+                {b.listing ? (
+                  <Link href={`/admin/listings/${b.listing.id}`} className="text-brand-600 font-medium break-words">
+                    {listingTitle(b.listing)}
+                  </Link>
+                ) : (
+                  "—"
+                )}
+                <p className="text-xs text-stone-400 break-words">
+                  {b.seller?.full_name || "—"} · {formatDateTime(b.created_at)}
+                </p>
+              </div>
+              <p className={`mt-2 ${b.status === "payment_sent" ? "text-amber-700 font-semibold" : "text-stone-600"}`}>{statusText[b.status]}</p>
+              {(b.status === "awaiting_payment" || b.status === "payment_sent") && (
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => call("confirm_boost", b)}
+                    disabled={busy}
+                    className="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
+                  >
+                    Payment received
+                  </button>
+                  <button
+                    onClick={() => call("cancel_boost", b)}
+                    disabled={busy}
+                    className="px-4 py-2.5 rounded-xl border border-stone-300 text-sm text-stone-500 hover:text-red-600 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="hidden md:block bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[11px] text-stone-400 uppercase tracking-wider border-b border-stone-100">
@@ -177,10 +225,11 @@ export default function AdminPaymentsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
-      <div className="mt-10 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm max-w-xl">
-        <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="mt-8 sm:mt-10 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm max-w-xl">
+        <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4 mb-4">
           <div>
             <h2 className="font-semibold text-stone-900 mb-1">Paid promotions</h2>
             <p className="text-xs text-stone-500">
@@ -191,7 +240,7 @@ export default function AdminPaymentsPage() {
           </div>
           <button
             onClick={() => setAll(!anyOn)}
-            className={`shrink-0 px-4 py-2 rounded-xl text-sm font-semibold ${
+            className={`shrink-0 px-4 py-2.5 sm:py-2 rounded-xl text-sm font-semibold ${
               anyOn ? "border border-stone-300 text-stone-700 hover:bg-stone-50" : "bg-brand-600 hover:bg-brand-700 text-white"
             }`}
           >
@@ -205,20 +254,20 @@ export default function AdminPaymentsPage() {
                 type="checkbox"
                 checked={o.active}
                 onChange={(e) => setActive([o.kind], e.target.checked)}
-                className="w-4 h-4 accent-brand-600"
+                className="w-5 h-5 sm:w-4 sm:h-4 shrink-0 accent-brand-600"
                 aria-label={`Offer ${o.label} to sellers`}
               />
-              <span className={`flex-1 text-sm ${o.active ? "text-stone-800" : "text-stone-400"}`}>
+              <span className={`flex-1 min-w-0 text-sm break-words ${o.active ? "text-stone-800" : "text-stone-400"}`}>
                 {o.label}
                 {o.days > 0 && <span className="text-stone-400"> ({o.days} days)</span>}
               </span>
-              <span className="text-sm text-stone-500">N$</span>
+              <span className="shrink-0 text-sm text-stone-500">N$</span>
               <input
                 type="number"
                 min={0}
                 defaultValue={o.price}
                 onBlur={(e) => updatePrice(o, e.target.value)}
-                className="w-28 bg-stone-50 border border-stone-200 rounded-lg px-3 py-1.5 text-sm"
+                className="w-24 sm:w-28 shrink-0 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 sm:py-1.5 text-sm"
               />
             </div>
           ))}

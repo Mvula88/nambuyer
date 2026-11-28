@@ -58,30 +58,30 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         <h1 className="text-2xl font-bold text-stone-900">Dashboard</h1>
         <p className="text-stone-500 text-sm mt-1">Marketplace overview</p>
         {stats.scrapOpen > 0 && (
           <Link
             href="/admin/scrap"
-            className="inline-block mt-3 px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800"
+            className="inline-block mt-3 px-4 py-2.5 sm:py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800"
           >
             {stats.scrapOpen} scrap car{stats.scrapOpen === 1 ? "" : "s"} to follow up
           </Link>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         <StatsCard title="Awaiting Approval" value={stats.pending} color="yellow" />
         <StatsCard title="Live Listings" value={stats.active} color="blue" />
         <StatsCard title="Sold This Month" value={stats.soldThisMonth} color="green" />
         <StatsCard title="Registered Users" value={stats.users} color="purple" />
       </div>
 
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm mb-8">
-        <div className="p-5 border-b border-stone-200 flex items-center justify-between">
+      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm mb-6 sm:mb-8">
+        <div className="p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between gap-3">
           <h2 className="font-semibold text-stone-900">Approval queue (oldest first)</h2>
-          <Link href="/admin/listings?status=pending" className="text-sm text-brand-600 hover:text-brand-700 font-medium">
+          <Link href="/admin/listings?status=pending" className="shrink-0 py-2 -my-2 text-sm text-brand-600 hover:text-brand-700 font-medium">
             View All
           </Link>
         </div>
@@ -89,7 +89,25 @@ export default function AdminDashboard() {
         {queue.length === 0 ? (
           <div className="p-10 text-center text-stone-400">Nothing waiting for approval.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one tappable card per car */}
+          <ul className="md:hidden divide-y divide-stone-100">
+            {queue.map((l) => (
+              <li key={l.id}>
+                <Link href={`/admin/listings/${l.id}`} className="flex items-center gap-3 p-4 hover:bg-stone-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-brand-600 font-medium text-sm break-words">{listingTitle(l)}</p>
+                    <p className="text-sm text-stone-900 font-semibold">{formatCurrency(l.asking_price)}</p>
+                    <p className="text-xs text-stone-400 mt-0.5 break-words">
+                      {l.location} · {formatDate(l.created_at)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-4 py-2.5 rounded-lg text-sm font-semibold bg-brand-600 text-white">Review</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="text-left text-[11px] text-stone-400 uppercase tracking-wider border-b border-stone-100">
@@ -128,6 +146,7 @@ export default function AdminDashboard() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

@@ -50,6 +50,8 @@ function BecomeSeller({ user, profile, onDone }: { user: User; profile: Profile 
           <label className={authLabelClass}>Phone</label>
           <input
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="081 234 5678"
@@ -59,7 +61,13 @@ function BecomeSeller({ user, profile, onDone }: { user: User; profile: Profile 
         </div>
         <div>
           <label className={authLabelClass}>Town</label>
-          <select value={location} onChange={(e) => setLocation(e.target.value)} required className={authInputClass}>
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            required
+            autoComplete="off"
+            className={authInputClass}
+          >
             <option value="">Select</option>
             {namibianTowns.map((t) => (
               <option key={t} value={t}>
@@ -92,9 +100,9 @@ export default function SellPage() {
     <div className="min-h-screen bg-stone-50">
       <Navbar />
 
-      <main className="pt-28 pb-20">
+      <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">List your car</h1>
             <p className="mt-2 text-stone-500 text-sm">
               Damaged, urgent sale or just priced to go — list it free and let buyers send you offers.

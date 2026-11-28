@@ -41,13 +41,28 @@ function LoginForm() {
 
       <form onSubmit={handleLogin} className="space-y-5">
         <div>
-          <label className={authLabelClass}>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className={authInputClass} />
+          <label htmlFor="login-email" className={authLabelClass}>Email</label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className={authInputClass}
+          />
         </div>
         <div>
-          <label className={authLabelClass}>Password</label>
+          <label htmlFor="login-password" className={authLabelClass}>Password</label>
           <input
+            id="login-password"
+            name="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

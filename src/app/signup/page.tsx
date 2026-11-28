@@ -97,9 +97,13 @@ function SignupForm() {
 
       <form onSubmit={handleSignup} className="space-y-4">
         <div>
-          <label className={authLabelClass}>Full name</label>
+          <label htmlFor="signup-name" className={authLabelClass}>Full name</label>
           <input
+            id="signup-name"
+            name="name"
             type="text"
+            autoComplete="name"
+            autoCapitalize="words"
             value={form.full_name}
             onChange={(e) => update("full_name", e.target.value)}
             required
@@ -110,9 +114,13 @@ function SignupForm() {
         {asSeller && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={authLabelClass}>Phone</label>
+              <label htmlFor="signup-phone" className={authLabelClass}>Phone</label>
               <input
+                id="signup-phone"
+                name="tel"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
                 placeholder="081 234 5678"
@@ -121,8 +129,10 @@ function SignupForm() {
               />
             </div>
             <div>
-              <label className={authLabelClass}>Town</label>
+              <label htmlFor="signup-town" className={authLabelClass}>Town</label>
               <select
+                id="signup-town"
+                autoComplete="off"
                 value={form.location}
                 onChange={(e) => update("location", e.target.value)}
                 required
@@ -140,9 +150,15 @@ function SignupForm() {
         )}
 
         <div>
-          <label className={authLabelClass}>Email</label>
+          <label htmlFor="signup-email" className={authLabelClass}>Email</label>
           <input
+            id="signup-email"
+            name="email"
             type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
             required
@@ -150,9 +166,12 @@ function SignupForm() {
           />
         </div>
         <div>
-          <label className={authLabelClass}>Password</label>
+          <label htmlFor="signup-password" className={authLabelClass}>Password</label>
           <input
+            id="signup-password"
+            name="new-password"
             type="password"
+            autoComplete="new-password"
             value={form.password}
             onChange={(e) => update("password", e.target.value)}
             required
@@ -166,7 +185,7 @@ function SignupForm() {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5 w-4 h-4 accent-brand-600"
+            className="mt-0.5 w-4 h-4 shrink-0 accent-brand-600"
             required
           />
           <span>

@@ -55,7 +55,7 @@ function Inbox({ user }: { user: User }) {
 
   if (conversations.length === 0) {
     return (
-      <div className="text-center py-16 border border-dashed border-stone-200 rounded-xl bg-white">
+      <div className="text-center py-12 sm:py-16 px-4 border border-dashed border-stone-200 rounded-xl bg-white">
         <p className="text-stone-500 mb-1">No conversations yet.</p>
         <p className="text-stone-400 text-sm mb-4">Open a car and tap &ldquo;Message seller&rdquo; to start a deal.</p>
         <Link href="/cars" className="inline-block bg-brand-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold">
@@ -74,8 +74,8 @@ function Inbox({ user }: { user: User }) {
         const photo = [...(c.listing?.listing_photos || [])].sort((a, b) => a.position - b.position)[0];
         const count = unread[c.id] || 0;
         return (
-          <Link key={c.id} href={`/messages/${c.id}`} className="flex gap-3 p-4 hover:bg-stone-50 transition-colors">
-            <div className="w-16 h-12 shrink-0 rounded overflow-hidden bg-stone-100">
+          <Link key={c.id} href={`/messages/${c.id}`} className="flex gap-3 p-3 sm:p-4 hover:bg-stone-50 transition-colors">
+            <div className="w-14 h-11 sm:w-16 sm:h-12 shrink-0 rounded overflow-hidden bg-stone-100">
               {photo && <img src={photo.photo_url} alt="" className="w-full h-full object-cover" />}
             </div>
             <div className="flex-1 min-w-0">
@@ -84,7 +84,7 @@ function Inbox({ user }: { user: User }) {
                   {other || "NamBuyer member"}
                   <span className="text-stone-400 font-normal"> · {iAmSeller ? "buyer" : "seller"}</span>
                 </p>
-                <span className="text-xs text-stone-400 shrink-0">{formatDateTime(c.last_message_at)}</span>
+                <span className="text-[11px] sm:text-xs text-stone-400 shrink-0">{formatDateTime(c.last_message_at)}</span>
               </div>
               <p className="text-xs text-stone-500 truncate">{c.listing ? listingTitle(c.listing) : "Listing removed"}</p>
               <div className="flex items-center justify-between gap-2 mt-0.5">
@@ -109,9 +109,9 @@ export default function MessagesPage() {
   return (
     <div className="min-h-screen bg-stone-50">
       <Navbar />
-      <main className="pt-28 pb-20">
+      <main className="pt-24 sm:pt-28 pb-12 sm:pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mb-6">Messages</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mb-4 sm:mb-6">Messages</h1>
           <RequireLogin>{(user) => <Inbox user={user} />}</RequireLogin>
         </div>
       </main>

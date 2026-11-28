@@ -61,14 +61,14 @@ function MyListings({ user }: { user: User }) {
         <Link
           key={l.id}
           href={`/cars/${l.id}`}
-          className="flex gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
+          className="flex gap-3 sm:gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
         >
-          <div className="w-28 h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+          <div className="w-24 h-[72px] sm:w-28 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
             {coverPhoto(l.listing_photos) && <img src={coverPhoto(l.listing_photos)} alt="" className="w-full h-full object-cover" />}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-bold text-stone-900 truncate">{listingTitle(l)}</p>
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-2">
+              <p className="font-bold text-stone-900 truncate max-w-full sm:min-w-0">{listingTitle(l)}</p>
               <StatusBadge status={l.status} />
             </div>
             <p className="text-sm text-stone-900 font-semibold mt-0.5">{formatCurrency(l.asking_price)}</p>
@@ -133,16 +133,16 @@ function MyOffers({ user }: { user: User }) {
           <Link
             key={b.id}
             href={`/cars/${b.listing.id}`}
-            className="flex gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
+            className="flex gap-3 sm:gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
           >
-            <div className="w-28 h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+            <div className="w-24 h-[72px] sm:w-28 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
               {coverPhoto(b.listing.listing_photos) && (
                 <img src={coverPhoto(b.listing.listing_photos)} alt="" className="w-full h-full object-cover" />
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-bold text-stone-900 truncate">{listingTitle(b.listing)}</p>
+              <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-2">
+                <p className="font-bold text-stone-900 truncate max-w-full sm:min-w-0">{listingTitle(b.listing)}</p>
                 <BidStatusBadge status={b.status} />
               </div>
               <p className="text-sm mt-0.5">
@@ -194,7 +194,7 @@ function ProfileForm({ user, profile }: { user: User; profile: Profile | null })
     <form onSubmit={save} className="bg-white border border-stone-200 rounded-xl p-5 space-y-4 max-w-lg">
       <div>
         <label className="block text-sm font-medium text-stone-700 mb-1">Full name</label>
-        <input value={fullName} onChange={(e) => setFullName(e.target.value)} required className={inputClass} />
+        <input autoComplete="name" autoCapitalize="words" value={fullName} onChange={(e) => setFullName(e.target.value)} required className={inputClass} />
       </div>
       <div>
         <label className="block text-sm font-medium text-stone-700 mb-1">Town</label>
@@ -209,7 +209,14 @@ function ProfileForm({ user, profile }: { user: User; profile: Profile | null })
       </div>
       <div>
         <label className="block text-sm font-medium text-stone-700 mb-1">Phone (private)</label>
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+        <input
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          className={inputClass}
+        />
       </div>
       <div>
         <label className="block text-sm font-medium text-stone-700 mb-1">Email</label>
@@ -247,18 +254,18 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
 
   return (
     <>
-      <div className="flex items-end justify-between flex-wrap gap-3 mb-6">
+      <div className="flex items-end justify-between flex-wrap gap-3 mb-5 sm:mb-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">
             Hi{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}
           </h1>
           <p className="text-stone-500 text-sm mt-1">Manage your cars, offers and details.</p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/messages" className="px-4 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-medium hover:bg-stone-50">
+        <div className="flex gap-2 w-full sm:w-auto">
+          <Link href="/messages" className="flex-1 sm:flex-none text-center px-4 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-medium hover:bg-stone-50">
             Messages
           </Link>
-          <Link href="/sell" className="px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
+          <Link href="/sell" className="flex-1 sm:flex-none text-center px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
             List a car
           </Link>
         </div>
@@ -277,12 +284,12 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
         </div>
       )}
 
-      <div className="flex gap-1 border-b border-stone-200 mb-6 overflow-x-auto whitespace-nowrap">
+      <div className="flex gap-1 border-b border-stone-200 mb-5 sm:mb-6 overflow-x-auto whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+            className={`shrink-0 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
               tab === t.key ? "border-brand-600 text-brand-600" : "border-transparent text-stone-500 hover:text-stone-900"
             }`}
           >
@@ -309,7 +316,7 @@ export default function AccountPage() {
   return (
     <div className="min-h-screen bg-stone-50">
       <Navbar />
-      <main className="pt-28 pb-20">
+      <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <RequireLogin>
             {(user, profile) => (

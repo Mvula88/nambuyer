@@ -7,12 +7,12 @@ export default function LegalPage({ title, intro, children }: { title: string; i
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
-      <main className="pt-28 pb-20">
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-ink tracking-tight">{title}</h1>
+      <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
+        <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 break-words">
+          <h1 className="text-[1.75rem]/tight sm:text-3xl font-bold text-ink tracking-tight">{title}</h1>
           <p className="text-xs text-stone-400 mt-2">Last updated {LAST_UPDATED}</p>
-          {intro && <p className="mt-5 text-stone-600 leading-relaxed">{intro}</p>}
-          <div className="mt-8 space-y-8 text-[15px] leading-relaxed text-stone-700">{children}</div>
+          {intro && <p className="mt-4 sm:mt-5 text-stone-600 leading-relaxed">{intro}</p>}
+          <div className="mt-6 sm:mt-8 space-y-7 sm:space-y-8 text-base sm:text-[15px] leading-relaxed text-stone-700">{children}</div>
         </article>
       </main>
       <Footer />
