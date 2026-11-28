@@ -127,6 +127,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   };
 
   const damaged = formData.vehicle_status === "accident_damaged";
+  const mechanical = formData.vehicle_status === "mechanical";
+  // Accident damage and mechanical problems both need "drivable?" and a description
+  const problem = damaged || mechanical;
   const price = Number(formData.asking_price);
   const market = Number(formData.market_value);
 
@@ -138,7 +141,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
       case 3:
         if (!formData.vehicle_status) return false;
-        return damaged ? !!(formData.damage_type && formData.is_drivable && formData.damage_description) : true;
+        if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
+        if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
+        return true;
       case 4:
         return photos.length >= 3;
       case 5:
@@ -172,8 +177,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           condition: formData.condition,
           vehicle_status: formData.vehicle_status,
           damage_type: damaged ? formData.damage_type : null,
-          is_drivable: damaged ? formData.is_drivable === "yes" : null,
-          damage_description: damaged ? formData.damage_description : null,
+          is_drivable: problem ? formData.is_drivable === "yes" : null,
+          damage_description: problem ? formData.damage_description.trim() : null,
           known_issues: formData.known_issues || null,
           description: formData.description || null,
           location: formData.location,
@@ -383,16 +388,18 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               >
                 <option value="">Select</option>
                 <option value="used">Used (runs fine)</option>
+                <option value="mechanical">Mechanical Issues / Breakdown</option>
                 <option value="rebuilt">Rebuilt</option>
                 <option value="accident_damaged">Accident Damaged / Write-Off</option>
               </select>
             </SelectWrapper>
           </div>
 
-          {damaged && (
+          {problem && (
             <div className="border border-stone-200 rounded p-4 space-y-4">
-              <p className="text-sm font-medium text-stone-900">Damage Details</p>
+              <p className="text-sm font-medium text-stone-900">{damaged ? "Damage Details" : "Mechanical Problem"}</p>
 
+              {damaged && (
               <div>
                 <label className={labelClass}>Type of Damage</label>
                 <SelectWrapper>
@@ -413,6 +420,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
                   </select>
                 </SelectWrapper>
               </div>
+              )}
 
               <div>
                 <label className={labelClass}>Is the car drivable?</label>
@@ -428,12 +436,16 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               </div>
 
               <div>
-                <label className={labelClass}>Describe the damage</label>
+                <label className={labelClass}>{damaged ? "Describe the damage" : "Describe the problem"}</label>
                 <textarea
                   value={formData.damage_description}
                   onChange={(e) => updateField("damage_description", e.target.value)}
                   rows={3}
-                  placeholder="What parts are affected? Is the engine/gearbox okay? Airbags deployed?"
+                  placeholder={
+                    damaged
+                      ? "What parts are affected? Is the engine/gearbox okay? Airbags deployed?"
+                      : "e.g. Gearbox slips, engine knocks, overheats, won't start. Has a mechanic looked at it? Any quote for the repair?"
+                  }
                   className={`${inputClass} resize-none`}
                 />
               </div>
@@ -463,6 +475,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           <div>
             <p className="text-sm text-stone-500 mb-4">
               Upload at least 3 clear photos. The first photo is the cover.{damaged && " Include close-ups of the damage."}
+              {mechanical && " Include the engine bay and the dashboard (warning lights, km)."}
             </p>
             <PhotoUploader photos={photos} onPhotosChange={setPhotos} />
           </div>

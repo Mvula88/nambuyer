@@ -6,7 +6,7 @@ import { Bell, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { authHref, useHasAccount } from "@/lib/accountMemory";
-import { errorMessage, formatCurrency } from "@/lib/utils";
+import { conditionFilters, errorMessage, formatCurrency } from "@/lib/utils";
 import { SavedSearch } from "@/types";
 
 export type SearchFilters = Pick<SavedSearch, "make" | "model" | "max_price" | "location" | "vehicle_status" | "sale_type">;
@@ -17,7 +17,7 @@ export function describeSearch(s: SearchFilters): string {
   const parts = [
     s.make,
     s.model ? `"${s.model}"` : null,
-    s.vehicle_status === "accident_damaged" ? "damaged" : s.vehicle_status === "rebuilt" ? "rebuilt" : s.vehicle_status === "used" ? "running" : null,
+    conditionFilters.find((c) => c.status === s.vehicle_status)?.label.toLowerCase() || null,
     s.sale_type === "auction" ? "auctions" : s.sale_type === "offers" ? "offers" : null,
     s.max_price ? `under ${formatCurrency(s.max_price)}` : null,
     s.location ? `in ${s.location}` : null,

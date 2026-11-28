@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CarFront, ChevronDown, MapPin, Search } from "lucide-react";
-import { namibianTowns } from "@/lib/utils";
+import { conditionFilters, namibianTowns } from "@/lib/utils";
 
 /** The search bar under the home page hero. Sends people to /cars with filters. */
 export default function HeroSearch() {
@@ -43,9 +43,11 @@ export default function HeroSearch() {
           <CarFront className="absolute left-4 w-5 h-5 text-ink pointer-events-none" />
           <select value={type} onChange={(e) => setType(e.target.value)} className={`${selectClass} pl-12`}>
             <option value="">Condition (Any)</option>
-            <option value="damaged">Accident-damaged</option>
-            <option value="rebuilt">Rebuilt</option>
-            <option value="running">Running / used</option>
+            {conditionFilters.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
           </select>
           <ChevronDown className="absolute right-4 w-4 h-4 text-ink pointer-events-none" />
         </label>

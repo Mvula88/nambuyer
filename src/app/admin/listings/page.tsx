@@ -103,6 +103,7 @@ function ListingsTable() {
                         {listingTitle(l)}
                       </Link>
                       {l.vehicle_status === "accident_damaged" && <span className="ml-2 text-[11px] text-red-600">damaged</span>}
+                      {l.vehicle_status === "mechanical" && <span className="ml-2 text-[11px] text-red-600">mechanical</span>}
                     </td>
                     <td className="px-5 py-3 text-sm text-stone-900 font-semibold">{formatCurrency(l.asking_price)}</td>
                     <td className="px-5 py-3 text-sm text-stone-600 capitalize">{l.sale_type}</td>

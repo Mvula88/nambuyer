@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { BadgeCheck, Clock, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
-import { errorMessage, formatDate } from "@/lib/utils";
+import { conditionFilters, errorMessage, formatDate } from "@/lib/utils";
 import { Profile, SavedSearch } from "@/types";
 import DocPicker from "./DocPicker";
 import { describeSearch } from "./SaveSearchButton";
@@ -17,7 +17,8 @@ function searchHref(s: SavedSearch) {
   if (s.model) p.set("q", s.model);
   if (s.location) p.set("location", s.location);
   if (s.sale_type) p.set("sale", s.sale_type);
-  if (s.vehicle_status) p.set("type", s.vehicle_status === "accident_damaged" ? "damaged" : s.vehicle_status === "used" ? "running" : "rebuilt");
+  const condition = conditionFilters.find((c) => c.status === s.vehicle_status);
+  if (condition) p.set("type", condition.value);
   return `/cars${p.toString() ? `?${p}` : ""}`;
 }
 

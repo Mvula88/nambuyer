@@ -24,6 +24,7 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  hasProblemReport,
   isFeatured,
   isUrgent,
   listingTitle,
@@ -205,6 +206,7 @@ fetchBids();
   const photos = [...listing.listing_photos].sort((a, b) => a.position - b.position);
   const discount = discountPercent(listing);
   const damaged = listing.vehicle_status === "accident_damaged";
+  const problem = hasProblemReport(listing.vehicle_status);
   const isAuction = listing.sale_type === "auction";
   const ended = auctionEnded(listing);
   const open = listing.status === "active" && !ended;
@@ -291,15 +293,19 @@ fetchBids();
                   <Spec label="Transmission" value={listing.transmission} />
                   <Spec label="Fuel" value={listing.fuel_type} />
                   <Spec label="Condition" value={listing.condition} />
-                  <Spec label="Status" value={vehicleStatusLabels[listing.vehicle_status]} danger={damaged} />
+                  <Spec label="Status" value={vehicleStatusLabels[listing.vehicle_status]} danger={problem} />
                   <Spec label="Location" value={listing.location} />
                 </div>
 
-                {damaged && (
+                {problem && (
                   <div className="mt-5 pt-5 border-t border-stone-100">
-                    <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-3">Damage report</p>
+                    <p className="text-xs font-semibold text-red-600 uppercase tracking-wider mb-3">
+                      {damaged ? "Damage report" : "Mechanical problem"}
+                    </p>
                     <div className="grid grid-cols-2 gap-4 text-sm">
-                      <Spec label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                      {damaged && (
+                        <Spec label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                      )}
                       <Spec label="Drivable" value={listing.is_drivable ? "Yes" : "No"} danger={!listing.is_drivable} />
                     </div>
                     {listing.damage_description && (

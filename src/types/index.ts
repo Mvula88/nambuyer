@@ -48,7 +48,7 @@ export interface Listing {
   transmission: "manual" | "automatic";
   fuel_type: "petrol" | "diesel";
   condition: "excellent" | "good" | "fair" | "poor";
-  vehicle_status: "used" | "rebuilt" | "accident_damaged";
+  vehicle_status: "used" | "rebuilt" | "accident_damaged" | "mechanical";
   damage_type: DamageType | null;
   is_drivable: boolean | null;
   damage_description: string | null;

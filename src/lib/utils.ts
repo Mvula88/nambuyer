@@ -110,7 +110,21 @@ export const vehicleStatusLabels: Record<Listing["vehicle_status"], string> = {
   used: "Used",
   rebuilt: "Rebuilt",
   accident_damaged: "Accident damaged",
+  mechanical: "Mechanical issues",
 };
+
+/** Condition filters used on the browse page, home search and saved searches. `value` is the URL ?type= value. */
+export const conditionFilters: { value: string; status: Listing["vehicle_status"]; label: string }[] = [
+  { value: "damaged", status: "accident_damaged", label: "Accident-damaged" },
+  { value: "mechanical", status: "mechanical", label: "Mechanical issues / breakdown" },
+  { value: "rebuilt", status: "rebuilt", label: "Rebuilt" },
+  { value: "running", status: "used", label: "Running / used" },
+];
+
+/** Statuses where the seller must say if the car drives and describe the problem. */
+export function hasProblemReport(status: Listing["vehicle_status"] | ""): boolean {
+  return status === "accident_damaged" || status === "mechanical";
+}
 
 export const statusLabels: Record<ListingStatus, string> = {
   pending: "Awaiting approval",

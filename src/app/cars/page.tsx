@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
 import { createClient } from "@/lib/supabase-client";
-import { carMakes, discountPercent, featuredFirst, namibianTowns } from "@/lib/utils";
+import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns } from "@/lib/utils";
 import SaveSearchButton from "@/components/SaveSearchButton";
 import { ListingWithPhotos } from "@/types";
 
@@ -37,9 +37,8 @@ function BrowseCars() {
         .in("status", showSold ? ["active", "sold"] : ["active"]);
 
       if (make) query = query.eq("make", make);
-      if (condition === "damaged") query = query.eq("vehicle_status", "accident_damaged");
-      if (condition === "rebuilt") query = query.eq("vehicle_status", "rebuilt");
-      if (condition === "running") query = query.eq("vehicle_status", "used");
+      const conditionStatus = conditionFilters.find((c) => c.value === condition)?.status;
+      if (conditionStatus) query = query.eq("vehicle_status", conditionStatus);
       if (dealsOnly) query = query.not("market_value", "is", null);
       if (saleType) query = query.eq("sale_type", saleType);
       if (location) query = query.eq("location", location);
@@ -91,9 +90,11 @@ function BrowseCars() {
           </select>
           <select value={condition} onChange={(e) => setCondition(e.target.value)} className={filterClass}>
             <option value="">Any condition</option>
-            <option value="damaged">Accident-damaged</option>
-            <option value="rebuilt">Rebuilt</option>
-            <option value="running">Running / used</option>
+            {conditionFilters.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
           </select>
           <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
             <option value="">Offers & auctions</option>
@@ -128,8 +129,7 @@ function BrowseCars() {
                 model: search.trim() || null,
                 max_price: maxPrice ? Number(maxPrice) : null,
                 location: location || null,
-                vehicle_status:
-                  condition === "damaged" ? "accident_damaged" : condition === "rebuilt" ? "rebuilt" : condition === "running" ? "used" : null,
+                vehicle_status: conditionFilters.find((c) => c.value === condition)?.status || null,
                 sale_type: (saleType as "offers" | "auction") || null,
               }}
             />

@@ -10,6 +10,7 @@ import {
   errorMessage,
   formatCurrency,
   formatDateTime,
+  hasProblemReport,
   listingTitle,
   vehicleStatusLabels,
 } from "@/lib/utils";
@@ -213,7 +214,7 @@ fetchData();
               <Field label="Transmission" value={listing.transmission} />
               <Field label="Fuel" value={listing.fuel_type} />
               <Field label="Condition" value={listing.condition} />
-              <Field label="Vehicle status" value={vehicleStatusLabels[listing.vehicle_status]} danger={damaged} />
+              <Field label="Vehicle status" value={vehicleStatusLabels[listing.vehicle_status]} danger={hasProblemReport(listing.vehicle_status)} />
               <Field label="Location" value={listing.location} />
               <Field label="Sale type" value={listing.sale_type === "auction" ? `Auction (${listing.auction_days || 7} days)` : "Offers"} />
               {listing.auction_ends_at && <Field label="Auction ends" value={formatDateTime(listing.auction_ends_at)} />}
@@ -222,13 +223,15 @@ fetchData();
               {discount && <Field label="Discount" value={`${discount}% below market`} />}
             </div>
 
-            {damaged && (
+            {hasProblemReport(listing.vehicle_status) && (
               <div className="mt-4 pt-4 border-t border-stone-100 grid grid-cols-2 gap-4 text-sm">
-                <Field label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                {damaged && (
+                  <Field label="Damage type" value={listing.damage_type ? damageTypeLabels[listing.damage_type] : "—"} danger />
+                )}
                 <Field label="Drivable" value={listing.is_drivable ? "Yes" : "No"} />
                 {listing.damage_description && (
                   <div className="col-span-2">
-                    <p className="text-stone-400 text-xs">Damage description</p>
+                    <p className="text-stone-400 text-xs">{damaged ? "Damage description" : "Problem description"}</p>
                     <p className="text-stone-700 text-sm mt-1 whitespace-pre-line">{listing.damage_description}</p>
                   </div>
                 )}
