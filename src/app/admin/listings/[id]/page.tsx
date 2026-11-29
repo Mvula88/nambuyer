@@ -21,6 +21,7 @@ import { ListingStatus, ListingWithPhotos, PapersStatus, PrivateDocument } from 
 import PrivateDocViewer from "@/components/PrivateDocViewer";
 import { deletePrivateDocs } from "@/lib/privateDocs";
 import StatusBadge from "@/components/StatusBadge";
+import SortablePhotoGrid from "@/components/SortablePhotoGrid";
 import OffersList, { BidWithBidder } from "@/components/OffersList";
 
 type AdminListingDetail = ListingWithPhotos & {
@@ -60,6 +61,7 @@ export default function AdminListingDetailPage() {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
+  const [photoSaving, setPhotoSaving] = useState(false);
   const [message, setMessage] = useState("");
 
   const fetchData = useCallback(async () => {
@@ -137,6 +139,22 @@ fetchData();
     fetchData();
   };
 
+  // Save a new photo order; the first photo becomes the cover everywhere on the site
+  const reorderPhotos = async (ids: string[]) => {
+    if (!listing) return;
+    const previous = listing.listing_photos;
+    const pos = new Map(ids.map((pid, i) => [pid, i]));
+    setListing({ ...listing, listing_photos: previous.map((p) => ({ ...p, position: pos.get(p.id) ?? p.position })) });
+    setPhotoSaving(true);
+    setMessage("");
+    const { error } = await createClient().rpc("reorder_listing_photos", { p_listing: id, p_photo_ids: ids });
+    setPhotoSaving(false);
+    if (error) {
+      setListing((l) => (l ? { ...l, listing_photos: previous } : l));
+      setMessage(`Failed: ${errorMessage(error)}`);
+    }
+  };
+
   const deleteListing = async () => {
     if (!listing || !confirm("Permanently delete this listing, its photos, papers, offers and chats?")) return;
     const supabase = createClient();
@@ -205,14 +223,20 @@ fetchData();
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <div className="lg:col-span-2 space-y-4 sm:space-y-6 min-w-0">
           <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
-            <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Photos ({photos.length})</h2>
-            <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
-              {photos.map((p) => (
-                <button key={p.id} onClick={() => setLightbox(p.photo_url)} className="aspect-square rounded-lg overflow-hidden bg-stone-100">
-                  <img src={p.photo_url} alt="" className="w-full h-full object-cover hover:opacity-90" />
-                </button>
-              ))}
+            <div className="flex items-baseline justify-between gap-3 mb-1">
+              <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Photos ({photos.length})</h2>
+              {photoSaving && <span className="text-xs text-stone-400">Saving order…</span>}
             </div>
+            <p className="text-xs text-stone-500 mb-4">
+              Drag to reorder, or tap the ☆ star to make a photo the cover. Changes save straight away.
+            </p>
+            <SortablePhotoGrid
+              photos={photos.map((p) => ({ id: p.id, src: p.photo_url }))}
+              onReorder={reorderPhotos}
+              onOpen={(pid) => setLightbox(photos.find((p) => p.id === pid)?.photo_url ?? null)}
+              disabled={photoSaving}
+              className="grid grid-cols-3 md:grid-cols-4 gap-2"
+            />
           </div>
 
           <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">

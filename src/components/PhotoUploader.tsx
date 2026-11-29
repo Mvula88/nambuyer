@@ -1,6 +1,24 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import SortablePhotoGrid from "./SortablePhotoGrid";
+
+// Stable id + preview URL per file, so photos keep their identity while being reordered
+const previews = new WeakMap<File, { id: string; url: string }>();
+function previewFor(file: File) {
+  let p = previews.get(file);
+  if (!p) {
+    p = { id: crypto.randomUUID(), url: URL.createObjectURL(file) };
+    previews.set(file, p);
+  }
+  return p;
+}
+function forgetPreview(file: File, shown: Set<File>) {
+  const p = previews.get(file);
+  if (p) URL.revokeObjectURL(p.url);
+  previews.delete(file);
+  shown.delete(file);
+}
 
 interface PhotoUploaderProps {
   photos: File[];
@@ -26,9 +44,16 @@ export default function PhotoUploader({
     [photos, onPhotosChange]
   );
 
-  const removePhoto = (index: number) => {
-    onPhotosChange(photos.filter((_, i) => i !== index));
-  };
+  // Free preview URLs for photos that were removed. (Not on unmount: the form keeps the
+  // same files when the seller steps back to this page, and React's dev mode remounts.)
+  const [shown] = useState(() => new Set<File>());
+  useEffect(() => {
+    for (const file of shown) if (!photos.includes(file)) forgetPreview(file, shown);
+    for (const file of photos) shown.add(file);
+  }, [photos, shown]);
+
+  const items = photos.map((file) => ({ file, ...previewFor(file) }));
+  const byId = new Map(items.map((i) => [i.id, i.file]));
 
   return (
     <div>
@@ -93,30 +118,17 @@ export default function PhotoUploader({
       </div>
 
       {photos.length > 0 && (
-        <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-3">
-          {photos.map((photo, index) => (
-            <div key={index} className="relative group rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
-              <img
-                src={URL.createObjectURL(photo)}
-                alt={`Car photo ${index + 1}`}
-                className="w-full aspect-square sm:aspect-auto sm:h-24 object-cover"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all" />
-              <button
-                type="button"
-                onClick={() => removePhoto(index)}
-                aria-label={`Remove photo ${index + 1}`}
-                className="absolute top-1 right-1 w-8 h-8 sm:top-1.5 sm:right-1.5 sm:w-6 sm:h-6 bg-white/90 backdrop-blur-sm text-stone-600 rounded-lg text-xs flex items-center justify-center pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100 transition-all hover:bg-red-500 hover:text-white shadow-sm"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent py-1 px-2">
-                <p className="text-white text-[10px] font-medium">{index + 1}/{photos.length}</p>
-              </div>
-            </div>
-          ))}
+        <div className="mt-4">
+          <SortablePhotoGrid
+            photos={items.map((i) => ({ id: i.id, src: i.url }))}
+            onReorder={(ids) => onPhotosChange(ids.map((id) => byId.get(id)!))}
+            onRemove={(id) => onPhotosChange(photos.filter((f) => f !== byId.get(id)))}
+          />
+          {photos.length > 1 && (
+            <p className="mt-2 text-xs text-stone-500">
+              Drag photos to change the order, or tap the ☆ star to make one the cover. Buyers see the cover first.
+            </p>
+          )}
         </div>
       )}
 

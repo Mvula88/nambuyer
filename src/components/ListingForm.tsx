@@ -598,7 +598,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
             <p className="text-sm text-stone-500 mb-4">
               {scrap
                 ? "Upload at least 1 photo of the car, more if you can (all sides and the engine)."
-                : "Upload at least 3 clear photos. The first photo is the cover."}
+                : "Upload at least 3 clear photos. You can choose which one buyers see first."}
               {damaged && " Include close-ups of the damage."}
               {mechanical && " Include the engine bay and the dashboard (warning lights, km)."}
             </p>
