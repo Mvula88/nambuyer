@@ -8,6 +8,8 @@ import { namibianTowns, safeNext } from "@/lib/utils";
 import { rememberAccount } from "@/lib/accountMemory";
 import { getFirstTouch } from "@/lib/tracking";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
+import { useCaptcha } from "@/components/Captcha";
+import { MIN_PASSWORD } from "@/lib/utils";
 
 function SignupForm() {
   const router = useRouter();
@@ -20,17 +22,22 @@ function SignupForm() {
   const [error, setError] = useState("");
   const [checkEmail, setCheckEmail] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const captcha = useCaptcha();
 
   const update = (field: keyof typeof form, value: string) => setForm((f) => ({ ...f, [field]: value }));
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (form.password.length < MIN_PASSWORD) {
+      setError(`Password must be at least ${MIN_PASSWORD} characters.`);
       return;
     }
     if (!agreed) {
       setError("Please accept the Terms of Use and Privacy Policy.");
+      return;
+    }
+    if (captcha.pending) {
+      setError("Please wait for the security check to finish.");
       return;
     }
     setLoading(true);
@@ -48,11 +55,13 @@ function SignupForm() {
           terms_accepted: "true",
         },
         emailRedirectTo: `${window.location.origin}/login?next=${encodeURIComponent(next)}`,
+        captchaToken: captcha.token,
       },
     });
 
     if (authError) {
       setError(authError.message);
+      captcha.reset();
       setLoading(false);
       return;
     }
@@ -175,9 +184,10 @@ function SignupForm() {
             value={form.password}
             onChange={(e) => update("password", e.target.value)}
             required
-            minLength={6}
+            minLength={MIN_PASSWORD}
             className={authInputClass}
           />
+          <p className="mt-1 text-xs text-stone-400">At least {MIN_PASSWORD} characters.</p>
         </div>
 
         <label className="flex items-start gap-2.5 text-sm text-stone-600 cursor-pointer">
@@ -207,6 +217,7 @@ function SignupForm() {
           <p className="text-xs text-stone-400">Want to sell a car? You can list one any time after signing up.</p>
         )}
 
+        {captcha.element}
         <button type="submit" disabled={loading} className={authButtonClass}>
           {loading ? "Creating account..." : asSeller ? "Create account & list my car" : "Create account"}
         </button>

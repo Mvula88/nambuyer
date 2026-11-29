@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase-client";
 import { safeNext } from "@/lib/utils";
 import { rememberAccount } from "@/lib/accountMemory";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
+import { useCaptcha } from "@/components/Captcha";
 
 function LoginForm() {
   const router = useRouter();
@@ -17,15 +18,25 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const captcha = useCaptcha();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (captcha.pending) {
+      setError("Please wait for the security check to finish.");
+      return;
+    }
     setLoading(true);
     setError("");
 
-    const { error: authError } = await createClient().auth.signInWithPassword({ email, password });
+    const { error: authError } = await createClient().auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: captcha.token },
+    });
     if (authError) {
       setError(authError.message === "Invalid login credentials" ? "Wrong email or password." : authError.message);
+      captcha.reset();
       setLoading(false);
       return;
     }
@@ -57,7 +68,12 @@ function LoginForm() {
           />
         </div>
         <div>
-          <label htmlFor="login-password" className={authLabelClass}>Password</label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="login-password" className={authLabelClass}>Password</label>
+            <Link href="/forgot-password" className="text-sm text-brand-600 font-medium hover:text-brand-700 mb-1.5">
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="login-password"
             name="password"
@@ -69,6 +85,7 @@ function LoginForm() {
             className={authInputClass}
           />
         </div>
+        {captcha.element}
         <button type="submit" disabled={loading} className={authButtonClass}>
           {loading ? "Logging in..." : "Log in"}
         </button>

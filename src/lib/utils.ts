@@ -254,3 +254,6 @@ export function docProblem(file: File): string | null {
   if (!DOC_ACCEPT.split(",").includes(file.type)) return "Please upload a photo (JPG, PNG) or a PDF.";
   return null;
 }
+
+/** Minimum password length. Keep in line with Supabase → Authentication → Password settings. */
+export const MIN_PASSWORD = 8;
