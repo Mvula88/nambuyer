@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import FirstTouchTracker from "@/components/FirstTouchTracker";
+import RecoveryRedirect from "@/components/RecoveryRedirect";
 import { siteUrl } from "@/lib/utils";
 import { shareImage } from "@/lib/seo";
 
@@ -57,6 +58,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <FirstTouchTracker />
+        <RecoveryRedirect />
         {children}
       </body>
     </html>
