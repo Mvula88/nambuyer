@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, Listing, ListingStatus, NatisStatus, ReportReason, WriteoffStatus } from "@/types";
+import { BidStatus, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, WriteoffStatus } from "@/types";
 
 export const namibianTowns = [
   "Windhoek",
@@ -257,3 +257,62 @@ export function docProblem(file: File): string | null {
 
 /** Minimum password length. Keep in line with Supabase → Authentication → Password settings. */
 export const MIN_PASSWORD = 8;
+
+// ---------- Seller edit & removal requests ----------
+
+export const removalReasonLabels: Record<RemovalReason, string> = {
+  sold_elsewhere: "I sold the car somewhere else",
+  not_selling: "I no longer want to sell it",
+  car_unavailable: "The car is no longer available (e.g. stolen, scrapped)",
+  other: "Other reason",
+};
+
+export const editableFieldLabels: Record<EditableListingField, string> = {
+  make: "Make",
+  model: "Model",
+  year: "Year",
+  mileage: "Mileage",
+  color: "Color",
+  transmission: "Transmission",
+  fuel_type: "Fuel",
+  condition: "Overall condition",
+  vehicle_status: "Condition of the car",
+  natis_status: "NaTIS status",
+  writeoff_status: "Insurance write-off",
+  damage_type: "Damage type",
+  is_drivable: "Drivable",
+  damage_description: "Damage / problem description",
+  known_issues: "Known issues",
+  description: "Description",
+  asking_price: "Price",
+  market_value: "Market value",
+  location: "Location",
+};
+
+/** Human-readable value of an editable field, for before/after views. */
+export function formatListingField(field: EditableListingField, value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  switch (field) {
+    case "asking_price":
+    case "market_value":
+      return formatCurrency(Number(value));
+    case "mileage":
+      return `${Number(value).toLocaleString()} km`;
+    case "is_drivable":
+      return value ? "Yes" : "No";
+    case "vehicle_status":
+      return vehicleStatusLabels[value as Listing["vehicle_status"]] ?? String(value);
+    case "natis_status":
+      return natisLabels[value as NatisStatus]?.label ?? String(value);
+    case "writeoff_status":
+      return writeoffLabels[value as WriteoffStatus]?.label ?? String(value);
+    case "damage_type":
+      return damageTypeLabels[value as DamageType] ?? String(value);
+    case "transmission":
+    case "fuel_type":
+    case "condition":
+      return String(value).charAt(0).toUpperCase() + String(value).slice(1);
+    default:
+      return String(value);
+  }
+}

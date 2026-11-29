@@ -18,7 +18,10 @@ Built with Next.js + Supabase (database, auth, storage, realtime chat).
    [`supabase/migration-mechanical-status.sql`](supabase/migration-mechanical-status.sql) and
    [`supabase/migration-writeoff-status.sql`](supabase/migration-writeoff-status.sql) and
    [`supabase/migration-scrap-cars.sql`](supabase/migration-scrap-cars.sql) and
-   [`supabase/migration-natis-status.sql`](supabase/migration-natis-status.sql).
+   [`supabase/migration-natis-status.sql`](supabase/migration-natis-status.sql) and
+   [`supabase/migration-reorder-photos.sql`](supabase/migration-reorder-photos.sql) and
+   [`supabase/migration-listing-requests.sql`](supabase/migration-listing-requests.sql) (sellers' edit and removal
+   requests need admin approval).
    (The old `schema.sql` / `migration-add-damage-fields.sql` files are from the previous "we buy cars" site and are not needed.)
 3. Fill in `.env.local` (copy `.env.example` if it is missing):
 
@@ -73,6 +76,8 @@ admin dashboard.
 | `/messages` | Inbox and live chat |
 | `/admin` | Approval queue, stats (weekly listings, offers, sales, sign-ups by source, income) |
 | `/admin/listings/[id]` | Review a listing, check registration papers, approve / reject / take down |
+| `/cars/[id]/edit` | Seller edits their listing (live listings: changes wait for admin approval) |
+| `/admin/requests` | Approve or decline sellers' edit and removal requests |
 | `/admin/scrap` | End-of-life cars sent in for scrap (private leads, never public) |
 | `/admin/reports` | Listings reported by users |
 | `/admin/payments` | Confirm EFT payments for boosts, change prices |

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOutToHome } from "@/lib/signOut";
-import { BadgeCheck, Flag, Recycle, Wallet } from "lucide-react";
+import { BadgeCheck, Flag, PencilLine, Recycle, Wallet } from "lucide-react";
 
 const navItems = [
   {
@@ -24,6 +24,7 @@ const navItems = [
       </svg>
     ),
   },
+  { label: "Seller requests", href: "/admin/requests", icon: <PencilLine className="w-5 h-5" strokeWidth={1.5} /> },
   { label: "Scrap cars", href: "/admin/scrap", icon: <Recycle className="w-5 h-5" strokeWidth={1.5} /> },
   { label: "Reports", href: "/admin/reports", icon: <Flag className="w-5 h-5" strokeWidth={1.5} /> },
   { label: "Payments", href: "/admin/payments", icon: <Wallet className="w-5 h-5" strokeWidth={1.5} /> },

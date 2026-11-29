@@ -63,6 +63,7 @@ export default function AdminListingDetailPage() {
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [openRequest, setOpenRequest] = useState<"edit" | "removal" | null>(null);
 
   const fetchData = useCallback(async () => {
     const supabase = createClient();
@@ -80,7 +81,7 @@ export default function AdminListingDetailPage() {
     setListing(l);
     setReason(l.rejection_reason || "");
 
-    const [{ data: contact }, { count }, { data: bidData }, { data: docData }] = await Promise.all([
+    const [{ data: contact }, { count }, { data: bidData }, { data: docData }, { data: reqData }] = await Promise.all([
       supabase.from("profile_contacts").select("phone").eq("user_id", l.seller_id).single(),
       supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", l.seller_id),
       supabase
@@ -94,7 +95,9 @@ export default function AdminListingDetailPage() {
         .eq("listing_id", id)
         .eq("doc_type", "registration")
         .order("created_at", { ascending: false }),
+      supabase.from("listing_requests").select("kind").eq("listing_id", id).eq("status", "pending").maybeSingle(),
     ]);
+    setOpenRequest((reqData?.kind as "edit" | "removal") || null);
     setPapers((docData as PrivateDocument[]) || []);
     setSellerPhone(contact?.phone || null);
     setSellerListingCount(count || 0);
@@ -207,6 +210,15 @@ fetchData();
           )}
         </div>
       </div>
+
+      {openRequest && (
+        <div className="p-3 rounded-xl mb-6 text-sm bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center gap-2">
+          The seller has {openRequest === "edit" ? "asked to change this listing" : "asked to remove this listing"}.
+          <Link href="/admin/requests" className="font-semibold underline">
+            Review request
+          </Link>
+        </div>
+      )}
 
       {message && (
         <div

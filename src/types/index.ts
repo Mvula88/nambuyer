@@ -183,3 +183,43 @@ export interface PrivateDocument {
   file_path: string;
   created_at: string;
 }
+
+export type RemovalReason = "sold_elsewhere" | "not_selling" | "car_unavailable" | "other";
+
+/** The listing fields a seller can ask to change once a listing is live. */
+export type EditableListingField =
+  | "make"
+  | "model"
+  | "year"
+  | "mileage"
+  | "color"
+  | "transmission"
+  | "fuel_type"
+  | "condition"
+  | "vehicle_status"
+  | "natis_status"
+  | "writeoff_status"
+  | "damage_type"
+  | "is_drivable"
+  | "damage_description"
+  | "known_issues"
+  | "description"
+  | "asking_price"
+  | "market_value"
+  | "location";
+
+export interface ListingRequest {
+  id: string;
+  listing_id: string;
+  seller_id: string;
+  kind: "edit" | "removal";
+  reason: RemovalReason | null;
+  details: string | null;
+  changes: Partial<Pick<Listing, EditableListingField>> | null;
+  previous: Partial<Pick<Listing, EditableListingField>> | null;
+  status: "pending" | "approved" | "declined" | "cancelled";
+  admin_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}

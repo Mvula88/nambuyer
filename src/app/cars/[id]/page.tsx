@@ -13,6 +13,7 @@ import ReportListingButton from "@/components/ReportListingButton";
 import SafetyTips from "@/components/SafetyTips";
 import PapersPanel from "@/components/PapersPanel";
 import PromotePanel from "@/components/PromotePanel";
+import RemoveListingRequest from "@/components/RemoveListingRequest";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { authHref, useHasAccount } from "@/lib/accountMemory";
@@ -31,10 +32,11 @@ import {
   writeoffLabels,
   isUrgent,
   listingTitle,
+  removalReasonLabels,
   timeLeft,
   vehicleStatusLabels,
 } from "@/lib/utils";
-import { Bid, ListingWithPhotos } from "@/types";
+import { Bid, ListingRequest, ListingWithPhotos } from "@/types";
 
 type ListingDetail = ListingWithPhotos & {
   seller: { full_name: string; location: string | null; created_at: string; verification_status: string } | null;
@@ -42,6 +44,12 @@ type ListingDetail = ListingWithPhotos & {
 
 const inputClass =
   "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm";
+
+const doneMessages: Record<string, string> = {
+  edit_sent: "Your changes were sent to our team. Buyers keep seeing the current listing until they are approved.",
+  saved: "Your changes were saved. Our team will review your listing.",
+  resubmitted: "Your changes were saved and sent back to our team for approval.",
+};
 
 function Spec({ label, value, danger }: { label: string; value: React.ReactNode; danger?: boolean }) {
   return (
@@ -57,6 +65,7 @@ export default function ListingDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const papersFailed = searchParams.get("papers") === "failed";
+  const doneMessage = doneMessages[searchParams.get("done") || ""] || "";
   const id = params.id as string;
   const { user, profile } = useAuth();
   const hasAccount = useHasAccount();
@@ -72,6 +81,7 @@ export default function ListingDetailPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [request, setRequest] = useState<ListingRequest | null>(null);
 
   const isOwner = !!user && listing?.seller_id === user.id;
 
@@ -99,6 +109,14 @@ export default function ListingDetailPage() {
 
       const { data: convs } = await supabase.from("conversations").select("id, buyer_id").eq("listing_id", id);
       setChatLinks(Object.fromEntries((convs || []).map((c) => [c.buyer_id, c.id])));
+
+      const { data: req } = await supabase
+        .from("listing_requests")
+        .select("*")
+        .eq("listing_id", id)
+        .eq("status", "pending")
+        .maybeSingle();
+      setRequest((req as ListingRequest) || null);
     }
     if (listing.seller_id !== user.id) {
       const { data } = await supabase
@@ -174,11 +192,18 @@ fetchBids();
     router.push(`/messages/${data}`);
   };
 
-  const setStatus = async (status: "withdrawn" | "sold" | "pending") => {
-    const label = { withdrawn: "remove this listing", sold: "mark this car as sold", pending: "resubmit for approval" }[status];
+  const setStatus = async (status: "sold" | "pending") => {
+    const label = { sold: "mark this car as sold", pending: "resubmit for approval" }[status];
     if (!confirm(`Are you sure you want to ${label}?`)) return;
     const { error: updateError } = await createClient().from("listings").update({ status }).eq("id", id);
     if (updateError) setError(errorMessage(updateError));
+    refresh();
+  };
+
+  const cancelRequest = async () => {
+    if (!request || !confirm("Cancel this request?")) return;
+    const { error: rpcError } = await createClient().rpc("cancel_listing_request", { p_request_id: request.id });
+    if (rpcError) setError(errorMessage(rpcError));
     refresh();
   };
 
@@ -238,6 +263,10 @@ fetchBids();
                 </Link>
               )}
             </div>
+          )}
+
+          {isOwner && doneMessage && (
+            <div className="mb-4 bg-brand-50 border border-brand-200 text-brand-800 rounded-lg px-4 py-3 text-sm">{doneMessage}</div>
           )}
 
           {isOwner && papersFailed && listing.papers_status === "none" && (
@@ -511,6 +540,21 @@ fetchBids();
                   <div className="mt-5 pt-4 border-t border-stone-100 space-y-2">
                     <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Your listing</p>
                     <PapersPanel listingId={listing.id} userId={user!.id} status={listing.papers_status} onChanged={refresh} />
+                    {request && (
+                      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2.5 text-sm space-y-1">
+                        <p className="font-medium">
+                          {request.kind === "edit" ? "Your changes are waiting for approval" : "Your removal request is waiting for approval"}
+                        </p>
+                        <p className="text-xs">
+                          {request.kind === "edit"
+                            ? "Buyers see the current listing until our team approves the changes."
+                            : `Reason: ${request.reason ? removalReasonLabels[request.reason] : "—"}${request.details ? ` - ${request.details}` : ""}`}
+                        </p>
+                        <button onClick={cancelRequest} className="text-xs font-medium underline py-1">
+                          Cancel request
+                        </button>
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-2 pt-1">
                       {listing.status === "active" && (
                         <button onClick={() => setStatus("sold")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
@@ -522,10 +566,13 @@ fetchBids();
                           Resubmit
                         </button>
                       )}
-                      {["active", "pending", "rejected"].includes(listing.status) && (
-                        <button onClick={() => setStatus("withdrawn")} className="px-3 py-2 rounded border border-red-200 text-red-600 text-sm hover:bg-red-50">
-                          Remove listing
-                        </button>
+                      {!request && listing.vehicle_status !== "end_of_life" && ["active", "pending", "rejected"].includes(listing.status) && (
+                        <Link href={`/cars/${listing.id}/edit`} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
+                          Edit listing
+                        </Link>
+                      )}
+                      {!request && ["active", "pending", "rejected"].includes(listing.status) && (
+                        <RemoveListingRequest listingId={listing.id} live={listing.status === "active"} onSent={refresh} />
                       )}
                     </div>
                   </div>
