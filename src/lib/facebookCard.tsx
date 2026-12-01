@@ -58,6 +58,17 @@ function badges(l: Listing): string[] {
 
 /** PNG bytes of the branded card for a listing. `photoUrl` is the cover photo (optional). */
 export async function renderListingCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
+  if (!photoUrl) return drawCard(l);
+  try {
+    return await drawCard(l, photoUrl);
+  } catch (err) {
+    // The photo couldn't be loaded (bad URL, blocked address, download failed): still post a card, without it.
+    console.error("Facebook card: drawing without the photo.", err);
+    return drawCard(l);
+  }
+}
+
+async function drawCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
   const { fonts, logo } = await loadAssets();
   const specs = [
     l.location,
