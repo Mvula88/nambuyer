@@ -42,7 +42,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
 
-      <main className="pt-[72px]">
+      <main className="pt-16 md:pt-[72px]">
         {/* Intro */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12 md:pt-20 pb-10 sm:pb-14">
           <div className="max-w-3xl">

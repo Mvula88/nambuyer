@@ -78,7 +78,7 @@ export default function HowItWorksPage() {
     <div className="min-h-screen bg-page">
       <Navbar />
 
-      <main className="pt-[72px]">
+      <main className="pt-16 md:pt-[72px]">
         <section className="pt-10 sm:pt-14 pb-8 sm:pb-10 text-center px-4">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink">How It Works</h1>
           <p className="mt-3 sm:mt-4 text-[17px] sm:text-lg text-stone-600 max-w-2xl mx-auto">

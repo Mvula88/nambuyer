@@ -34,7 +34,7 @@ export default function Home() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative pt-[72px] overflow-hidden">
+      <section className="relative pt-16 md:pt-[72px] overflow-hidden">
         {/* Rotating car pictures on the right, fading into the page on their left edge */}
         <HeroCarousel className="hidden lg:block absolute top-[72px] right-0 w-[60%] max-w-[1100px] aspect-[1944/860]" />
 
