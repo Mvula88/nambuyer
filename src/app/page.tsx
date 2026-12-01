@@ -8,7 +8,6 @@ import ScrollToTop from "@/components/ScrollToTop";
 import LatestListings from "@/components/LatestListings";
 import HeroSearch from "@/components/HeroSearch";
 import HeroCarousel from "@/components/HeroCarousel";
-import { barlowClass } from "@/lib/fonts";
 
 const faqs = [
   {
@@ -31,7 +30,7 @@ const faqs = [
 
 export default function Home() {
   return (
-    <div className={`min-h-screen bg-page ${barlowClass}`}>
+    <div className="min-h-screen bg-page">
       <Navbar />
 
       {/* Hero */}

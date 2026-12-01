@@ -14,5 +14,5 @@ export const barlowSemiCondensed = Barlow_Semi_Condensed({
   weight: ["600", "700", "800"],
 });
 
-/** Put on a page's outer element to switch that page to Barlow. */
+/** Set on <body> in the root layout. */
 export const barlowClass = `${barlow.variable} ${barlowSemiCondensed.variable} font-barlow`;

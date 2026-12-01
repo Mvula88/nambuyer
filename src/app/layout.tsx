@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import FirstTouchTracker from "@/components/FirstTouchTracker";
 import RecoveryRedirect from "@/components/RecoveryRedirect";
 import { siteUrl } from "@/lib/utils";
 import { shareImage } from "@/lib/seo";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+import { barlowClass } from "@/lib/fonts";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -55,7 +51,7 @@ export default function RootLayout({
         </Script>
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${barlowClass} ${geistMono.variable} antialiased`}
       >
         <FirstTouchTracker />
         <RecoveryRedirect />

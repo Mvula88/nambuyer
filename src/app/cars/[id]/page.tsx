@@ -423,7 +423,7 @@ fetchBids();
 
                 <div className="mt-4">
                   <p className="text-xs text-stone-400">{isAuction ? "Starting price" : "Asking price"}</p>
-                  <p className="text-3xl font-bold text-stone-900 break-words">{formatCurrency(listing.asking_price)}</p>
+                  <p className="font-display text-3xl font-bold text-stone-900 break-words tabular-nums">{formatCurrency(listing.asking_price)}</p>
                   {discount && listing.market_value && (
                     <p className="text-sm mt-1">
                       <span className="text-stone-400 line-through mr-2">{formatCurrency(listing.market_value)}</span>

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  /* Headings and prices. Barlow Semi Condensed on pages that use .font-barlow, Geist elsewhere. */
-  --font-display: var(--font-barlow-condensed, var(--font-geist-sans)), system-ui, sans-serif;
+  /* Headings and prices */
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
   /* Main colour: fresh leaf green (buttons, links, highlights).
      Change these values to re-colour the whole site. */
   --color-brand-50: #f2f7ea;
@@ -39,12 +39,12 @@ html {
 body {
   background: #f5f3ef;
   color: #1c1917;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-barlow), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Barlow (road-sign typeface). Pages opt in with barlowClass from src/lib/fonts.ts. */
+/* Barlow (road-sign typeface), set on <body> in layout.tsx. Headings use the semi-condensed cut. */
 .font-barlow {
   font-family: var(--font-barlow), system-ui, sans-serif;
 }
