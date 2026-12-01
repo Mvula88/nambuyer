@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 /** Picture shown when a NamBuyer link is shared on WhatsApp, Facebook, etc. */
-export const shareImage = { url: "/hero/golf-r-damaged-v2.jpg", width: 1944, height: 860 };
+export const shareImage = { url: "/hero/golf-r-damaged-v3.jpg", width: 1944, height: 860 };
 
 /**
  * Title, description, canonical link and share preview for a public page.

@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 // Every picture uses the same scene (road, mountains, green stripe) with the car
 // in the same spot, so the slides only swap the car.
 const slides = [
-  { src: "/hero/mercedes-below-market-v2.jpg", alt: "Silver Mercedes-Benz sedan below market value" },
-  { src: "/hero/golf-r-damaged-v2.jpg", alt: "Accident-damaged blue Volkswagen Golf 7 R" },
-  { src: "/hero/mazda-mechanical-v2.jpg", alt: "Red Mazda Demio with a mechanical issue" },
-  { src: "/hero/hilux-rebuilt-v2.jpg", alt: "Rebuilt white Toyota Hilux GD-6 single cab" },
+  { src: "/hero/mercedes-below-market-v3.jpg", alt: "Silver Mercedes-Benz sedan below market value" },
+  { src: "/hero/golf-r-damaged-v3.jpg", alt: "Accident-damaged blue Volkswagen Golf 7 R" },
+  { src: "/hero/mazda-mechanical-v3.jpg", alt: "Red Mazda Demio with a mechanical issue" },
+  { src: "/hero/hilux-rebuilt-v3.jpg", alt: "Rebuilt white Toyota Hilux GD-6 single cab" },
 ];
 
 const INTERVAL_MS = 4500;
