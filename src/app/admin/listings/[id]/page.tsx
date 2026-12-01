@@ -23,6 +23,9 @@ import { deletePrivateDocs } from "@/lib/privateDocs";
 import StatusBadge from "@/components/StatusBadge";
 import SortablePhotoGrid from "@/components/SortablePhotoGrid";
 import OffersList, { BidWithBidder } from "@/components/OffersList";
+import { postListingToFacebook } from "../facebook-actions";
+
+type FacebookPost = { id: string; post_id: string; automatic: boolean; created_at: string };
 
 type AdminListingDetail = ListingWithPhotos & {
   seller: { id: string; full_name: string; location: string | null; created_at: string; verification_status: string } | null;
@@ -64,6 +67,9 @@ export default function AdminListingDetailPage() {
   const [photoSaving, setPhotoSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [openRequest, setOpenRequest] = useState<"edit" | "removal" | null>(null);
+  const [fbPosts, setFbPosts] = useState<FacebookPost[]>([]);
+  const [fbOnApprove, setFbOnApprove] = useState(true);
+  const [fbPosting, setFbPosting] = useState(false);
 
   const fetchData = useCallback(async () => {
     const supabase = createClient();
@@ -81,7 +87,7 @@ export default function AdminListingDetailPage() {
     setListing(l);
     setReason(l.rejection_reason || "");
 
-    const [{ data: contact }, { count }, { data: bidData }, { data: docData }, { data: reqData }] = await Promise.all([
+    const [{ data: contact }, { count }, { data: bidData }, { data: docData }, { data: reqData }, { data: fbData }] = await Promise.all([
       supabase.from("profile_contacts").select("phone").eq("user_id", l.seller_id).single(),
       supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", l.seller_id),
       supabase
@@ -96,7 +102,13 @@ export default function AdminListingDetailPage() {
         .eq("doc_type", "registration")
         .order("created_at", { ascending: false }),
       supabase.from("listing_requests").select("kind").eq("listing_id", id).eq("status", "pending").maybeSingle(),
+      supabase
+        .from("facebook_posts")
+        .select("id, post_id, automatic, created_at")
+        .eq("listing_id", id)
+        .order("created_at", { ascending: false }),
     ]);
+    setFbPosts((fbData as FacebookPost[]) || []);
     setOpenRequest((reqData?.kind as "edit" | "removal") || null);
     setPapers((docData as PrivateDocument[]) || []);
     setSellerPhone(contact?.phone || null);
@@ -122,8 +134,32 @@ fetchData();
       .from("listings")
       .update({ status, rejection_reason: status === "rejected" ? reason.trim() : null })
       .eq("id", id);
-    setMessage(error ? `Failed: ${errorMessage(error)}` : `Listing marked as ${status}.`);
+    if (error) {
+      setMessage(`Failed: ${errorMessage(error)}`);
+    } else if (status === "active" && fbOnApprove && listing?.vehicle_status !== "end_of_life") {
+      setMessage("Listing approved. Posting to Facebook…");
+      const fb = await postListingToFacebook(id, true);
+      setMessage(
+        !fb.ok
+          ? `Failed: Listing approved, but the Facebook post didn't go out. ${fb.error}`
+          : "skipped" in fb
+            ? "Listing approved. It was already on Facebook, so it wasn't posted again."
+            : "Listing approved and posted to Facebook."
+      );
+    } else {
+      setMessage(`Listing marked as ${status}.`);
+    }
     setSaving(false);
+    fetchData();
+  };
+
+  const postToFacebook = async () => {
+    if (fbPosts.length && !confirm("This car is already on Facebook. Post it again?")) return;
+    setFbPosting(true);
+    setMessage("");
+    const fb = await postListingToFacebook(id);
+    setMessage(fb.ok ? "Posted to Facebook." : `Failed: ${fb.error}`);
+    setFbPosting(false);
     fetchData();
   };
 
@@ -365,6 +401,18 @@ fetchData();
                 Approve &amp; publish
               </button>
             )}
+            {!scrap && listing.status !== "active" && listing.status !== "sold" && (
+              <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={fbOnApprove}
+                  onChange={(e) => setFbOnApprove(e.target.checked)}
+                  className="w-4 h-4 accent-brand-600"
+                />
+                Also post to Facebook
+                {fbPosts.length > 0 && <span className="text-xs text-stone-400">(already posted, won&apos;t repeat)</span>}
+              </label>
+            )}
             <div>
               <label className="block text-xs text-stone-500 mb-1">
                 {scrap ? "Reason (shown to the owner if you're not interested)" : "Reason (shown to the seller if rejected)"}
@@ -399,6 +447,42 @@ fetchData();
               Delete permanently
             </button>
           </div>
+
+          {!scrap && (
+            <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
+              <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Facebook</h2>
+              {fbPosts.length === 0 ? (
+                <p className="text-xs text-stone-500">Not posted to the NamBuyer Facebook Page yet.</p>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {fbPosts.map((p) => (
+                    <li key={p.id} className="flex flex-wrap items-baseline gap-x-2">
+                      <a
+                        href={`https://www.facebook.com/${p.post_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-brand-600 py-1 lg:py-0"
+                      >
+                        Posted {formatDateTime(p.created_at)}
+                      </a>
+                      <span className="text-xs text-stone-400">{p.automatic ? "on approval" : "by hand"}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {listing.status === "active" ? (
+                <button
+                  onClick={postToFacebook}
+                  disabled={fbPosting || saving}
+                  className="w-full py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-sm font-semibold disabled:opacity-50"
+                >
+                  {fbPosting ? "Posting…" : fbPosts.length ? "Post again" : "Post to Facebook"}
+                </button>
+              ) : (
+                <p className="text-xs text-stone-400">Only live listings can be posted.</p>
+              )}
+            </div>
+          )}
 
           <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
             <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Registration papers</h2>
