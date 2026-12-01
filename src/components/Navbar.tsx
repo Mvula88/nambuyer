@@ -76,7 +76,7 @@ export default function Navbar() {
     await signOutToHome();
   };
 
-  const centerLink = "px-4 py-2 text-[15px] font-medium text-ink hover:text-brand-600 transition-colors";
+  const centerLink = "px-2 py-2 text-sm font-medium text-stone-600 hover:text-ink transition-colors";
   const mobileLinkClass =
     "block text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
 
@@ -95,25 +95,6 @@ export default function Navbar() {
             <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-10 md:h-14 w-auto" />
           </Link>
 
-          <div className="hidden md:flex items-center gap-2">
-            <Link href="/cars" className={centerLink}>
-              Browse Cars
-            </Link>
-            <Link href="/about" className={centerLink}>
-              About
-            </Link>
-            {user ? (
-              <Link href="/messages" className={`${centerLink} inline-flex items-center`}>
-                Messages
-                {unreadBadge}
-              </Link>
-            ) : (
-              <Link href="/#help" className={centerLink}>
-                Help
-              </Link>
-            )}
-          </div>
-
           <div className="hidden md:flex items-center gap-3">
             {user ? (
               <>
@@ -122,6 +103,10 @@ export default function Navbar() {
                     Admin
                   </Link>
                 )}
+                <Link href="/messages" className={`${centerLink} inline-flex items-center`}>
+                  Messages
+                  {unreadBadge}
+                </Link>
                 <Link
                   href="/notifications"
                   className="relative p-2 rounded-lg text-stone-600 hover:text-ink hover:bg-stone-100"
@@ -184,12 +169,6 @@ export default function Navbar() {
             className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-0.5"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <Link href="/cars" className={mobileLinkClass}>
-              Browse Cars
-            </Link>
-            <Link href="/about" className={mobileLinkClass}>
-              About
-            </Link>
             {user ? (
               <>
                 <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>
@@ -217,14 +196,9 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <>
-                <Link href="/#help" className={mobileLinkClass}>
-                  Help
-                </Link>
-                <Link href={hasAccount ? "/login" : "/signup"} className={mobileLinkClass}>
-                  {hasAccount ? "Log in" : "Sign up"}
-                </Link>
-              </>
+              <Link href={hasAccount ? "/login" : "/signup"} className={mobileLinkClass}>
+                {hasAccount ? "Log in" : "Sign up"}
+              </Link>
             )}
             <Link
               href="/sell"
