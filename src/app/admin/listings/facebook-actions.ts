@@ -41,7 +41,10 @@ export async function postListingToFacebook(listingId: string, automatic = false
       if (count) return { ok: true, skipped: "already_posted" };
     }
 
-    const photoUrls = [...listing.listing_photos].sort((a, b) => a.position - b.position).map((p) => p.photo_url);
+    // Seeded listings store site-relative paths (/listings/...); Facebook and the card renderer need full URLs.
+    const photoUrls = [...listing.listing_photos]
+      .sort((a, b) => a.position - b.position)
+      .map((p) => new URL(p.photo_url, siteUrl).toString());
 
     // First image: the branded NamBuyer card. Then the car's own photos.
     const images: PostImage[] = [];

@@ -1,0 +1,61 @@
+/* NamBuyer Facebook ad posters, 1080 x 1350 (4:5). Render with designs/ads/render.sh */
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("../../assets/fonts/Barlow-Medium.ttf"); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url("../../assets/fonts/Barlow-SemiBold.ttf"); }
+@font-face { font-family: "Barlow Cond"; font-weight: 700; src: url("../../assets/fonts/BarlowSemiCondensed-Bold.ttf"); }
+@font-face { font-family: "Barlow Cond"; font-weight: 800; src: url("../../assets/fonts/BarlowSemiCondensed-ExtraBold.ttf"); }
+
+:root {
+  --ink: #0b1f17;
+  --deep: #112f1d;
+  --green: #35770b;
+  --leaf: #5a9523;
+  --lime: #b5e33f;
+  --mint: #cfe0b5;
+  --cream: #f5f3ef;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; }
+body { font-family: "Barlow", sans-serif; -webkit-font-smoothing: antialiased; }
+
+.ad { position: relative; width: 1080px; height: 1350px; overflow: hidden; display: flex; flex-direction: column; }
+.ad.dark { background: radial-gradient(120% 80% at 85% 10%, #1b4426 0%, var(--ink) 60%); color: #fff; }
+.ad.light { background: #ffffff; color: var(--ink); }
+
+/* Diagonal brand stripe, echoing the green swoosh in the hero pictures */
+.stripe { position: absolute; width: 1400px; height: 150px; left: -160px; top: 760px; transform: rotate(-14deg);
+  background: linear-gradient(90deg, var(--leaf), var(--lime)); opacity: .95; }
+.light .stripe { top: 800px; }
+
+.logo-tile { position: absolute; top: 56px; right: 56px; background: #fff; border-radius: 28px; padding: 18px 26px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.light .logo-tile { box-shadow: 0 6px 24px rgba(11,31,23,.12); border: 2px solid #e7ecdf; }
+.logo-tile img { display: block; height: 92px; width: auto; }
+
+.head { padding: 70px 64px 0; position: relative; z-index: 2; }
+.kicker { font-family: "Barlow Cond"; font-weight: 700; font-size: 34px; letter-spacing: 4px; text-transform: uppercase; color: var(--lime); }
+.light .kicker { color: var(--green); }
+h1 { font-family: "Barlow Cond"; font-weight: 800; font-size: 132px; line-height: .92; letter-spacing: -1px; margin-top: 14px; }
+h1 .hi { color: var(--lime); }
+.light h1 .hi { color: var(--green); }
+.sub { font-size: 38px; font-weight: 500; line-height: 1.3; margin-top: 26px; max-width: 900px; color: var(--mint); }
+.light .sub { color: #3d4a43; }
+
+.photo { position: relative; z-index: 2; margin: 44px 64px 0; height: 470px; border-radius: 36px; overflow: hidden;
+  border: 10px solid var(--lime); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+.light .photo { border-color: var(--ink); box-shadow: 0 24px 50px rgba(11,31,23,.25); }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; display: block; }
+
+.foot { margin-top: auto; padding: 0 64px 60px; position: relative; z-index: 2; }
+.points { display: flex; gap: 30px; font-family: "Barlow Cond"; font-weight: 700; font-size: 32px; color: #fff; }
+.light .points { color: var(--ink); }
+.points span { display: flex; align-items: center; gap: 12px; }
+.points span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--lime); }
+.light .points span::before { background: var(--green); }
+.cta { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; padding: 26px 26px 26px 44px;
+  border-radius: 999px; background: var(--lime); color: var(--ink); }
+.light .cta { background: var(--ink); color: #fff; }
+.cta b { font-family: "Barlow Cond"; font-weight: 800; font-size: 46px; letter-spacing: .5px; }
+.cta i { font-style: normal; font-family: "Barlow Cond"; font-weight: 700; font-size: 34px; padding: 14px 30px; border-radius: 999px;
+  background: var(--ink); color: var(--lime); }
+.light .cta i { background: var(--lime); color: var(--ink); }

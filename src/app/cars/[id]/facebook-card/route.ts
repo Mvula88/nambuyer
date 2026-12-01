@@ -1,6 +1,7 @@
 import { createPublicClient } from "@/lib/supabase-public";
 import { CARD_SIZE, renderListingCard } from "@/lib/facebookCard";
 import { ListingWithPhotos } from "@/types";
+import { siteUrl } from "@/lib/utils";
 
 /** Preview of the branded Facebook card for a live listing: /cars/{id}/facebook-card */
 export async function GET(_req: Request, ctx: RouteContext<"/cars/[id]/facebook-card">) {
@@ -14,7 +15,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/cars/[id]/facebook-
   const listing = data as ListingWithPhotos | null;
   if (!listing || listing.vehicle_status === "end_of_life") return new Response("Not found", { status: 404 });
 
-  const cover = [...listing.listing_photos].sort((a, b) => a.position - b.position)[0]?.photo_url;
+  const first = [...listing.listing_photos].sort((a, b) => a.position - b.position)[0]?.photo_url;
+  const cover = first ? new URL(first, siteUrl).toString() : undefined;
   const png = await renderListingCard(listing, cover);
   return new Response(png, {
     headers: {
