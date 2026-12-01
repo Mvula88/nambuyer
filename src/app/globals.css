@@ -3,6 +3,8 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* Headings and prices. Barlow Semi Condensed on pages that use .font-barlow, Geist elsewhere. */
+  --font-display: var(--font-barlow-condensed, var(--font-geist-sans)), system-ui, sans-serif;
   /* Main colour: fresh leaf green (buttons, links, highlights).
      Change these values to re-colour the whole site. */
   --color-brand-50: #f2f7ea;
@@ -40,6 +42,16 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Barlow (road-sign typeface). Pages opt in with barlowClass from src/lib/fonts.ts. */
+.font-barlow {
+  font-family: var(--font-barlow), system-ui, sans-serif;
+}
+.font-barlow :is(h1, h2, h3) {
+  font-family: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
+  /* The narrow letters already sit close; tight tracking would cramp them */
+  letter-spacing: -0.005em;
 }
 
 /* Phones: iPhones zoom the page in when you tap a field whose text is smaller

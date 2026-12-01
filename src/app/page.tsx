@@ -8,6 +8,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import LatestListings from "@/components/LatestListings";
 import HeroSearch from "@/components/HeroSearch";
 import HeroCarousel from "@/components/HeroCarousel";
+import { barlowClass } from "@/lib/fonts";
 
 const faqs = [
   {
@@ -30,7 +31,7 @@ const faqs = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-page">
+    <div className={`min-h-screen bg-page ${barlowClass}`}>
       <Navbar />
 
       {/* Hero */}
@@ -41,7 +42,7 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="max-w-xl pt-8 pb-7 sm:pt-12 sm:pb-10 lg:pt-10 lg:pb-12 lg:min-h-[400px] lg:flex lg:flex-col lg:justify-center">
-            <h1 className="text-[clamp(2.25rem,11vw,2.75rem)] leading-[1.05] sm:text-6xl font-extrabold tracking-tight text-ink">
+            <h1 className="text-[clamp(2.5rem,12.5vw,2.85rem)] leading-[1.04] sm:text-[4rem] font-bold text-ink">
               Good cars at
               <br />
               <span className="relative inline-block text-brand-600">
