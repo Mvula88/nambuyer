@@ -68,7 +68,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 sm:gap-x-8 gap-y-8 md:gap-y-10">
           <div className="col-span-2 md:col-span-4">
             <Link href="/" aria-label="NamBuyer home">
-              <img src="/logo.png" alt="NamBuyer" className="h-10 w-auto" />
+              <img src="/logo.svg" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
             <p className="mt-4 text-sm text-stone-600 leading-relaxed max-w-xs">
               Namibia&apos;s online marketplace for bargain, urgent-sale, damaged and end-of-life cars.

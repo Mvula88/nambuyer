@@ -54,7 +54,7 @@ export default function AdminSidebar() {
     <aside className="w-full lg:w-64 shrink-0 bg-white text-stone-900 lg:min-h-screen flex flex-col border-b lg:border-b-0 lg:border-r border-stone-200">
       <div className="px-4 py-3 lg:p-5 lg:border-b border-stone-200 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <img src="/logo.png" alt="NamBuyer" className="h-8 w-auto" />
+          <img src="/logo.svg" alt="NamBuyer" className="h-8 w-auto" />
           <p className="text-[11px] text-stone-400">Admin Panel</p>
         </div>
         <div className="flex items-center gap-1 lg:hidden">
