@@ -144,7 +144,7 @@ fetchData();
           ? `Failed: Listing approved, but the Facebook post didn't go out. ${fb.error}`
           : "skipped" in fb
             ? "Listing approved. It was already on Facebook, so it wasn't posted again."
-            : "Listing approved and posted to Facebook."
+            : `Listing approved and posted to Facebook.${fb.warning ? ` Note: ${fb.warning}` : ""}`
       );
     } else {
       setMessage(`Listing marked as ${status}.`);
@@ -158,7 +158,11 @@ fetchData();
     setFbPosting(true);
     setMessage("");
     const fb = await postListingToFacebook(id);
-    setMessage(fb.ok ? "Posted to Facebook." : `Failed: ${fb.error}`);
+    setMessage(
+      !fb.ok
+        ? `Failed: ${fb.error}`
+        : `Posted to Facebook.${"warning" in fb && fb.warning ? ` Note: ${fb.warning}` : ""}`
+    );
     setFbPosting(false);
     fetchData();
   };

@@ -1,12 +1,13 @@
 "use server";
 
 import { createClient } from "@/lib/supabase-server";
-import { facebookPostUrl, listingPostMessage, publishPagePost } from "@/lib/facebook";
+import { facebookPostUrl, listingPostMessage, PostImage, publishPagePost } from "@/lib/facebook";
+import { renderListingCard } from "@/lib/facebookCard";
 import { siteUrl } from "@/lib/utils";
 import { ListingWithPhotos } from "@/types";
 
 export type FacebookPostResult =
-  | { ok: true; url: string }
+  | { ok: true; url: string; warning?: string }
   | { ok: true; skipped: "already_posted" }
   | { ok: false; error: string };
 
@@ -41,9 +42,19 @@ export async function postListingToFacebook(listingId: string, automatic = false
     }
 
     const photoUrls = [...listing.listing_photos].sort((a, b) => a.position - b.position).map((p) => p.photo_url);
-    const postId = await publishPagePost({
+
+    // First image: the branded NamBuyer card. Then the car's own photos.
+    const images: PostImage[] = [];
+    try {
+      images.push({ bytes: await renderListingCard(listing, photoUrls[0]), type: "image/png" });
+    } catch (err) {
+      console.error("Could not draw the Facebook card:", err);
+    }
+    images.push(...photoUrls.map((url) => ({ url })));
+
+    const { postId, imageErrors } = await publishPagePost({
       message: listingPostMessage(listing),
-      photoUrls,
+      images,
       link: `${siteUrl}/cars/${listing.id}`,
     });
 
@@ -52,7 +63,11 @@ export async function postListingToFacebook(listingId: string, automatic = false
       .insert({ listing_id: listingId, post_id: postId, automatic, posted_by: user.id });
     if (error) console.error("Posted to Facebook but could not save the record:", error.message);
 
-    return { ok: true, url: facebookPostUrl(postId) };
+    return {
+      ok: true,
+      url: facebookPostUrl(postId),
+      warning: imageErrors.length ? `${imageErrors.length} picture(s) couldn't be added. ${imageErrors[0]}` : undefined,
+    };
   } catch (err) {
     // Not errorMessage(): it checks navigator.onLine, which Node doesn't provide.
     return { ok: false, error: err instanceof Error ? err.message : "Something went wrong. Please try again." };
