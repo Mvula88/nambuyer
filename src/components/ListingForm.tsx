@@ -11,6 +11,7 @@ import { compressImage } from "@/lib/imageCompress";
 import Link from "next/link";
 import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
 import { Listing, NatisStatus, WriteoffStatus } from "@/types";
+import { trackPixel } from "@/lib/metaPixel";
 
 interface FormData {
   make: string;
@@ -246,6 +247,9 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           papersFailed = true;
         }
       }
+
+      // A submitted listing is the result the seller ads are optimised for.
+      trackPixel("Lead", { content_name: "listing", content_category: scrap ? "scrap" : formData.vehicle_status });
 
       router.push(papersFailed ? `/cars/${listing.id}?papers=failed` : scrap ? "/account?listed=scrap" : "/account?listed=1");
     } catch (err) {

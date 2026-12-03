@@ -30,7 +30,8 @@ export default function PrivacyPage() {
             </>,
             <>
               <strong>Usage information:</strong> how you found NamBuyer (for example a Facebook ad), pages visited and
-              basic device information, collected with cookies and Google Analytics.
+              basic device information, collected with cookies, Google Analytics and the Meta Pixel (which tells
+              Meta whether a visit from a Facebook ad led to a sign-up or a listing, so we can measure our ads).
             </>,
           ]}
         />
@@ -62,7 +63,7 @@ export default function PrivacyPage() {
       <Section title="Service providers">
         <p>
           We use trusted providers to run NamBuyer: Supabase (database, file storage and login), an email delivery service
-          for notifications, our website host, and Google Analytics. They only process data to provide their service to us.
+          for notifications, our website host, Google Analytics and Meta (Facebook ads). They only process data to provide their service to us.
           Some of them store data outside Namibia.
         </p>
       </Section>

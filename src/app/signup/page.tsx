@@ -10,6 +10,7 @@ import { getFirstTouch } from "@/lib/tracking";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
 import { MIN_PASSWORD } from "@/lib/utils";
+import { trackPixel } from "@/lib/metaPixel";
 
 function SignupForm() {
   const router = useRouter();
@@ -67,6 +68,7 @@ function SignupForm() {
     }
 
     rememberAccount();
+    trackPixel("CompleteRegistration", { content_name: asSeller ? "seller" : "buyer" });
 
     // If email confirmation is switched on in Supabase there is no session yet
     if (!data.session) {

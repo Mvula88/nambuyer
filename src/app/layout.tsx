@@ -3,6 +3,7 @@ import { Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import FirstTouchTracker from "@/components/FirstTouchTracker";
+import MetaPixel from "@/components/MetaPixel";
 import RecoveryRedirect from "@/components/RecoveryRedirect";
 import { siteUrl } from "@/lib/utils";
 import { shareImage } from "@/lib/seo";
@@ -54,6 +55,7 @@ export default function RootLayout({
         className={`${barlowClass} ${geistMono.variable} antialiased`}
       >
         <FirstTouchTracker />
+        <MetaPixel />
         <RecoveryRedirect />
         {children}
       </body>
