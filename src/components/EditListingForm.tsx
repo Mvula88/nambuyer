@@ -82,14 +82,23 @@ function Select({
 /**
  * Edit a listing. Live listings send a request that an admin must approve;
  * listings still under review (pending / rejected) are changed directly.
+ * With `admin`, every change is saved straight away and the status is left alone.
  */
-export default function EditListingForm({ listing, onDone }: { listing: Listing; onDone: (result: EditResult) => void }) {
+export default function EditListingForm({
+  listing,
+  onDone,
+  admin = false,
+}: {
+  listing: Listing;
+  onDone: (result: EditResult) => void;
+  admin?: boolean;
+}) {
   const [v, setV] = useState<Values>(() => toValues(listing));
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const live = listing.status === "active";
+  const live = listing.status === "active" && !admin;
   const priceLocked = listing.sale_type === "auction" && listing.bid_count > 0;
   const set = (field: EditableListingField) => (value: string) => setV((prev) => ({ ...prev, [field]: value }));
 
@@ -163,8 +172,8 @@ export default function EditListingForm({ listing, onDone }: { listing: Listing;
       return;
     }
 
-    // Not live yet: save straight away. A rejected listing goes back into the review queue.
-    const resubmit = listing.status === "rejected";
+    // Not live yet (or an admin is editing): save straight away. A seller's rejected listing goes back into the review queue.
+    const resubmit = listing.status === "rejected" && !admin;
     const { error: updateError } = await supabase
       .from("listings")
       .update(resubmit ? { ...changes, status: "pending" } : changes)
@@ -184,7 +193,11 @@ export default function EditListingForm({ listing, onDone }: { listing: Listing;
           live ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-stone-50 border-stone-200 text-stone-700"
         }`}
       >
-        {live
+        {admin
+          ? listing.status === "active"
+            ? "Admin edit: changes go live on the listing straight away. The seller isn't notified, so let them know if it matters."
+            : "Admin edit: changes are saved straight away. The listing keeps its current status, approve it as usual afterwards."
+          : live
           ? "Your listing is live. Changes are checked by our team before buyers see them. Until then, buyers see the current listing."
           : listing.status === "rejected"
             ? "Fix the details below and save. Your listing goes back to our team for approval."
@@ -417,7 +430,7 @@ export default function EditListingForm({ listing, onDone }: { listing: Listing;
           disabled={saving}
           className="mt-4 px-5 py-2.5 rounded bg-brand-600 hover:bg-brand-700 text-white font-medium disabled:bg-stone-200 disabled:text-stone-400 text-sm"
         >
-          {saving ? "Saving..." : live ? "Send changes for approval" : listing.status === "rejected" ? "Save & resubmit" : "Save changes"}
+          {saving ? "Saving..." : admin ? "Save changes" : live ? "Send changes for approval" : listing.status === "rejected" ? "Save & resubmit" : "Save changes"}
         </button>
       </div>
     </form>

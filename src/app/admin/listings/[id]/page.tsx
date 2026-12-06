@@ -123,6 +123,15 @@ export default function AdminListingDetailPage() {
 fetchData();
   }, [fetchData]);
 
+  // Back from the admin edit page
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("edited")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMessage("Changes saved.");
+      router.replace(`/admin/listings/${id}`, { scroll: false });
+    }
+  }, [id, router]);
+
   const setStatus = async (status: ListingStatus) => {
     if (status === "rejected" && !reason.trim()) {
       setMessage("Failed: please give the seller a reason for rejecting.");
@@ -292,7 +301,17 @@ fetchData();
           </div>
 
           <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm">
-            <h2 className="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Car details</h2>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Car details</h2>
+              {!scrap && (
+                <Link
+                  href={`/admin/listings/${listing.id}/edit`}
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700 border border-brand-200 hover:bg-brand-50 rounded-lg px-3 py-1.5"
+                >
+                  Edit details
+                </Link>
+              )}
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <Field label="Make" value={listing.make} />
               <Field label="Model" value={listing.model} />
