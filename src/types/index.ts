@@ -16,6 +16,9 @@ export type VerificationStatus = "none" | "pending" | "verified" | "rejected";
 
 export type NatisStatus = "new" | "used" | "rebuilt" | "deregistered" | "unknown";
 
+/** Which way the cash top-up goes in a swap, from the seller's side. */
+export type SwapTopup = "seller_adds" | "buyer_adds" | "either";
+
 export type WriteoffStatus ="not_written_off" | "repairable" | "parts_only" | "unknown";
 
 export type PapersStatus ="none" | "submitted" | "verified" | "rejected";
@@ -65,6 +68,9 @@ export interface Listing {
   asking_price: number;
   market_value: number | null;
   sale_type: "offers" | "auction";
+  open_to_swap: boolean;
+  swap_wants: string | null;
+  swap_topup: SwapTopup | null;
   auction_days: number | null;
   auction_ends_at: string | null;
   status: ListingStatus;
@@ -206,7 +212,10 @@ export type EditableListingField =
   | "description"
   | "asking_price"
   | "market_value"
-  | "location";
+  | "location"
+  | "open_to_swap"
+  | "swap_wants"
+  | "swap_topup";
 
 export interface ListingRequest {
   id: string;

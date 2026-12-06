@@ -78,6 +78,9 @@ export function listingPostMessage(l: Listing): string {
   if (l.natis_status && l.natis_status !== "unknown") {
     details.push(`NaTIS: ${natisLabels[l.natis_status].label}`);
   }
+  if (l.open_to_swap && l.sale_type === "offers") {
+    details.push(`Swap considered${l.swap_wants ? `: ${l.swap_wants}` : ""}`);
+  }
 
   return [
     listingTitle(l),

@@ -53,6 +53,7 @@ function badges(l: Listing): string[] {
   const d = discountPercent(l);
   if (d && d >= 5) out.push(`${d}% below market`);
   if (l.sale_type === "auction") out.push("Auction");
+  else if (l.open_to_swap) out.push("Swap considered");
   return out.slice(0, 2);
 }
 

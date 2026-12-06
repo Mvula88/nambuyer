@@ -18,7 +18,10 @@ function Chat({ user, id }: { user: User; id: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [bids, setBids] = useState<BidWithBidder[]>([]);
   const [loading, setLoading] = useState(true);
-  const [body, setBody] = useState("");
+  // A swap proposal from the listing page arrives as ?draft=... and is pre-filled for the buyer to complete
+  const [body, setBody] = useState(() =>
+    typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("draft") || "").slice(0, 1000)
+  );
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);

@@ -28,9 +28,10 @@ function BrowseCars() {
   const [showSold, setShowSold] = useState(false);
   const [hideWriteoffs, setHideWriteoffs] = useState(false);
   const [natis, setNatis] = useState(searchParams.get("natis") || "");
+  const [swapOnly, setSwapOnly] = useState(searchParams.get("swap") === "1");
   // Phones: filters start collapsed so the results are visible straight away
   const [showFilters, setShowFilters] = useState(false);
-  const activeFilters = [make, condition, natis, saleType, location, maxPrice, dealsOnly, hideWriteoffs, showSold].filter(Boolean).length;
+  const activeFilters = [make, condition, natis, saleType, location, maxPrice, dealsOnly, hideWriteoffs, showSold, swapOnly].filter(Boolean).length;
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -48,6 +49,7 @@ function BrowseCars() {
       if (natis) query = query.eq("natis_status", natis);
       if (hideWriteoffs) query = query.or("writeoff_status.is.null,writeoff_status.not.in.(repairable,parts_only)");
       if (saleType) query = query.eq("sale_type", saleType);
+      if (swapOnly) query = query.eq("open_to_swap", true).eq("sale_type", "offers");
       if (location) query = query.eq("location", location);
       if (maxPrice) query = query.lte("asking_price", Number(maxPrice));
 
@@ -62,7 +64,7 @@ function BrowseCars() {
       setLoading(false);
     };
     fetchListings();
-  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs, natis]);
+  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs, natis, swapOnly]);
 
   const term = search.trim().toLowerCase();
   const filtered = listings.filter(
@@ -169,6 +171,10 @@ function BrowseCars() {
               <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
                 <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
                 Below market only
+              </label>
+              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
+                <input type="checkbox" checked={swapOnly} onChange={(e) => setSwapOnly(e.target.checked)} />
+                Open to swaps
               </label>
               <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
                 <input type="checkbox" checked={hideWriteoffs} onChange={(e) => setHideWriteoffs(e.target.checked)} />

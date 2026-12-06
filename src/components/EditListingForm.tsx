@@ -11,7 +11,8 @@ import {
   needsWriteoffStatus,
   writeoffLabels,
 } from "@/lib/utils";
-import { EditableListingField, Listing, NatisStatus, WriteoffStatus } from "@/types";
+import { EditableListingField, Listing, NatisStatus, SwapTopup, WriteoffStatus } from "@/types";
+import SwapFields, { swapPayload } from "@/components/SwapFields";
 
 const inputClass =
   "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm disabled:bg-stone-100 disabled:text-stone-500";
@@ -44,6 +45,9 @@ function toValues(l: Listing): Values {
     asking_price: str(l.asking_price),
     market_value: str(l.market_value),
     location: l.location,
+    open_to_swap: l.open_to_swap ? "yes" : "",
+    swap_wants: str(l.swap_wants),
+    swap_topup: str(l.swap_topup),
   };
 }
 
@@ -106,6 +110,9 @@ export default function EditListingForm({
   const damaged = vs === "accident_damaged";
   const problem = hasProblemReport(vs);
   const askWriteoff = needsWriteoffStatus(vs);
+  // Swaps go with offers only (an auction is won by the highest cash bid)
+  const canSwap = listing.sale_type === "offers";
+  const swap = { open_to_swap: v.open_to_swap === "yes", swap_wants: v.swap_wants, swap_topup: v.swap_topup as SwapTopup | "" };
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 35 }, (_, i) => String(currentYear - i));
   if (!years.includes(v.year) && v.year) years.push(v.year);
@@ -120,6 +127,7 @@ export default function EditListingForm({
     if (!(Number(v.asking_price) > 0)) return "Please enter a price.";
     if (v.market_value && !(Number(v.market_value) > 0)) return "Market value must be a number.";
     if (!v.location) return "Please choose where the car is.";
+    if (canSwap && swap.open_to_swap && !swap.swap_topup) return "Please choose how the swap top-up works.";
     return "";
   })();
 
@@ -143,6 +151,7 @@ export default function EditListingForm({
     asking_price: Number(v.asking_price),
     market_value: v.market_value ? Number(v.market_value) : null,
     location: v.location,
+    ...(canSwap ? swapPayload(swap) : {}),
   });
 
   const submit = async (e: React.FormEvent) => {
@@ -401,6 +410,14 @@ export default function EditListingForm({
             <Select value={v.location} onChange={set("location")} options={namibianTowns.map((t) => ({ value: t, label: t }))} />
           </div>
         </div>
+        {canSwap && (
+          <SwapFields
+            value={swap}
+            onChange={(n) =>
+              setV((prev) => ({ ...prev, open_to_swap: n.open_to_swap ? "yes" : "", swap_wants: n.swap_wants, swap_topup: n.swap_topup }))
+            }
+          />
+        )}
         <p className="text-xs text-stone-500">
           To change photos or how the car is sold (offers or auction), contact our team.
         </p>

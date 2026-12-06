@@ -41,6 +41,9 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
             <span className="bg-brand-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Featured</span>
           )}
           {urgent && <span className="bg-red-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Urgent sale</span>}
+          {!sold && listing.open_to_swap && listing.sale_type === "offers" && (
+            <span className="bg-stone-900 text-lime-300 text-[11px] font-semibold px-2 py-0.5 rounded">Swap considered</span>
+          )}
           {listing.natis_status === "deregistered" && (
             <span className="bg-amber-500 text-white text-[11px] font-medium px-2 py-0.5 rounded">Deregistered</span>
           )}

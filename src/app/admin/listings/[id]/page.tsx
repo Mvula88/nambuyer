@@ -16,6 +16,7 @@ import {
   natisLabels,
   writeoffLabels,
   vehicleStatusLabels,
+  swapTopupLabels,
 } from "@/lib/utils";
 import { ListingStatus, ListingWithPhotos, PapersStatus, PrivateDocument } from "@/types";
 import PrivateDocViewer from "@/components/PrivateDocViewer";
@@ -338,6 +339,12 @@ fetchData();
               )}
               <Field label="Location" value={listing.location} />
               <Field label="Sale type" value={listing.sale_type === "auction" ? `Auction (${listing.auction_days || 7} days)` : "Offers"} />
+              {listing.open_to_swap && (
+                <Field
+                  label="Open to swaps"
+                  value={[listing.swap_wants, listing.swap_topup && swapTopupLabels[listing.swap_topup].buyer].filter(Boolean).join(" · ") || "Yes"}
+                />
+              )}
               {listing.auction_ends_at && <Field label="Auction ends" value={formatDateTime(listing.auction_ends_at)} />}
               <Field label="Asking price" value={formatCurrency(listing.asking_price)} />
               <Field label="Market value (seller's claim)" value={listing.market_value ? formatCurrency(listing.market_value) : "—"} />

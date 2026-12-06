@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, WriteoffStatus } from "@/types";
+import { BidStatus, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, SwapTopup, WriteoffStatus } from "@/types";
 
 export const namibianTowns = [
   "Windhoek",
@@ -287,6 +287,16 @@ export const editableFieldLabels: Record<EditableListingField, string> = {
   asking_price: "Price",
   market_value: "Market value",
   location: "Location",
+  open_to_swap: "Open to swaps",
+  swap_wants: "Would swap for",
+  swap_topup: "Swap top-up",
+};
+
+/** Swap top-up, worded for buyers (the seller chose it from their side). */
+export const swapTopupLabels: Record<SwapTopup, { seller: string; buyer: string }> = {
+  seller_adds: { seller: "I'll add cash", buyer: "Seller can add cash" },
+  buyer_adds: { seller: "I want cash on top", buyer: "Seller wants cash on top" },
+  either: { seller: "Either way", buyer: "Top-up either way" },
 };
 
 /** Human-readable value of an editable field, for before/after views. */
@@ -299,7 +309,10 @@ export function formatListingField(field: EditableListingField, value: unknown):
     case "mileage":
       return `${Number(value).toLocaleString()} km`;
     case "is_drivable":
+    case "open_to_swap":
       return value ? "Yes" : "No";
+    case "swap_topup":
+      return swapTopupLabels[value as SwapTopup]?.buyer ?? String(value);
     case "vehicle_status":
       return vehicleStatusLabels[value as Listing["vehicle_status"]] ?? String(value);
     case "natis_status":

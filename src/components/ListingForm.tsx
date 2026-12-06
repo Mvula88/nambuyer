@@ -12,6 +12,7 @@ import Link from "next/link";
 import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
 import { Listing, NatisStatus, WriteoffStatus } from "@/types";
 import { trackPixel } from "@/lib/metaPixel";
+import SwapFields, { SwapValues, swapPayload } from "@/components/SwapFields";
 
 interface FormData {
   make: string;
@@ -125,6 +126,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
     auction_days: "7",
     location: defaultLocation && namibianTowns.includes(defaultLocation) ? defaultLocation : "",
   });
+  const [swap, setSwap] = useState<SwapValues>({ open_to_swap: false, swap_wants: "", swap_topup: "" });
   const [photos, setPhotos] = useState<File[]>([]);
   const [papers, setPapers] = useState<File[]>([]);
   const [ownerConfirmed, setOwnerConfirmed] = useState(false);
@@ -145,6 +147,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const askWriteoff = needsWriteoffStatus(formData.vehicle_status as Listing["vehicle_status"] | "");
   const price = Number(formData.asking_price);
   const market = Number(formData.market_value);
+  // Swaps only make sense with offers (an auction is decided by the highest cash bid)
+  const canSwap = !scrap && formData.sale_type === "offers";
 
   const canContinue = () => {
     switch (step) {
@@ -166,6 +170,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         if (scrap && formData.has_papers === "no") return ownerConfirmed;
         return papers.length > 0 && ownerConfirmed;
       case 6:
+        if (canSwap && swap.open_to_swap && !swap.swap_topup) return false;
         return price > 0 && !!formData.location && (!formData.market_value || market > 0);
       default:
         return false;
@@ -206,6 +211,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           sale_type: scrap ? "offers" : formData.sale_type,
           auction_days: !scrap && formData.sale_type === "auction" ? Number(formData.auction_days) : null,
           has_papers: scrap ? formData.has_papers === "yes" : null,
+          ...swapPayload(canSwap ? swap : { ...swap, open_to_swap: false }),
           ownership_declared_at: new Date().toISOString(),
         })
         .select()
@@ -738,6 +744,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               ]}
             />
           </div>
+          )}
+
+          {canSwap && (
+            <div>
+              <SwapFields value={swap} onChange={setSwap} />
+              {swap.open_to_swap && !swap.swap_topup && (
+                <p className="mt-1 text-xs text-stone-500">Choose how the cash top-up works to continue.</p>
+              )}
+            </div>
           )}
 
           {!scrap && formData.sale_type === "auction" && (

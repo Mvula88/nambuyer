@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { BadgeCheck, Info } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, Info } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -35,6 +35,7 @@ import {
   removalReasonLabels,
   timeLeft,
   vehicleStatusLabels,
+  swapTopupLabels,
 } from "@/lib/utils";
 import { Bid, ListingRequest, ListingWithPhotos } from "@/types";
 
@@ -180,7 +181,8 @@ fetchBids();
     refresh();
   };
 
-  const messageSeller = async () => {
+  // Opens the chat with the seller. `draft` pre-fills the message box (used for swap proposals).
+  const messageSeller = async (draft?: string) => {
     if (!requireLogin()) return;
     setBusy(true);
     const { data, error: rpcError } = await createClient().rpc("start_conversation", { p_listing_id: id });
@@ -189,7 +191,7 @@ fetchBids();
       setBusy(false);
       return;
     }
-    router.push(`/messages/${data}`);
+    router.push(`/messages/${data}${draft ? `?draft=${encodeURIComponent(draft)}` : ""}`);
   };
 
   const setStatus = async (status: "sold" | "pending") => {
@@ -451,6 +453,37 @@ fetchBids();
                   )}
                 </div>
 
+                {listing.open_to_swap && !isAuction && (
+                  <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm">
+                    <p className="flex items-center gap-2 font-semibold text-brand-800">
+                      <ArrowLeftRight className="w-4 h-4" />
+                      Open to swaps
+                    </p>
+                    {listing.swap_wants && (
+                      <p className="mt-1 text-stone-700 break-words">
+                        <span className="text-stone-500">Would swap for:</span> {listing.swap_wants}
+                      </p>
+                    )}
+                    {listing.swap_topup && <p className="mt-0.5 text-stone-700">{swapTopupLabels[listing.swap_topup].buyer}</p>}
+                    {!isOwner && open && (
+                      <button
+                        onClick={() =>
+                          messageSeller(
+                            `Hi, I'd like to swap for your ${listingTitle(listing)}. My car: (year, make, model, km, condition). Top-up: (how much, who pays).`
+                          )
+                        }
+                        disabled={busy}
+                        className="mt-3 w-full py-2.5 rounded-lg bg-white border border-brand-300 hover:bg-brand-100 text-brand-800 font-semibold text-sm"
+                      >
+                        Propose a swap
+                      </button>
+                    )}
+                    <p className="mt-2 text-xs text-stone-500">
+                      Before swapping, see the other car in person and check that its NaTIS papers match the owner.
+                    </p>
+                  </div>
+                )}
+
                 {error && <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
                 {notice && <div className="mt-4 bg-brand-50 border border-brand-200 text-brand-700 px-3 py-2 rounded text-sm">{notice}</div>}
 
@@ -502,7 +535,7 @@ fetchBids();
 
                 {!isOwner && (listing.status === "active" || listing.status === "sold") && (
                   <button
-                    onClick={messageSeller}
+                    onClick={() => messageSeller()}
                     disabled={busy}
                     className="mt-3 w-full py-3 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-900 font-semibold text-sm"
                   >
