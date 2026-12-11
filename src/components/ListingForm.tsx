@@ -7,7 +7,7 @@ import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/uti
 import PhotoUploader from "./PhotoUploader";
 import DocPicker from "./DocPicker";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
-import { compressImage } from "@/lib/imageCompress";
+import { uploadListingPhotos } from "@/lib/listingPhotos";
 import Link from "next/link";
 import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
 import { Listing, NatisStatus, WriteoffStatus } from "@/types";
@@ -219,29 +219,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
 
       if (insertError) throw insertError;
 
-      for (let i = 0; i < photos.length; i++) {
-        // Shrink big phone photos so pages load fast on mobile data
-        const file = await compressImage(photos[i]);
-        const fileExt = file.name.split(".").pop();
-        const filePath = `${userId}/${listing.id}/${i}-${Date.now()}.${fileExt}`;
-
-        const { error: uploadError } = await supabase.storage.from("car-photos").upload(filePath, file);
-        if (uploadError) {
-          console.error("Photo upload error:", uploadError);
-          continue;
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("car-photos").getPublicUrl(filePath);
-
-        await supabase.from("listing_photos").insert({
-          listing_id: listing.id,
-          photo_url: publicUrl,
-          photo_path: filePath,
-          position: i,
-        });
-      }
+      const photosFailed = await uploadListingPhotos(supabase, userId, listing.id, photos);
 
       // Registration papers go to the private bucket (admins only)
       let papersFailed = false;
@@ -257,7 +235,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       // A submitted listing is the result the seller ads are optimised for.
       trackPixel("Lead", { content_name: "listing", content_category: scrap ? "scrap" : formData.vehicle_status });
 
-      router.push(papersFailed ? `/cars/${listing.id}?papers=failed` : scrap ? "/account?listed=scrap" : "/account?listed=1");
+      // If anything didn't upload, send the seller to the listing, where they can add it again
+      if (photosFailed || papersFailed) {
+        const q = new URLSearchParams();
+        if (photosFailed) q.set("photos", "failed");
+        if (papersFailed) q.set("papers", "failed");
+        router.push(`/cars/${listing.id}?${q}`);
+      } else {
+        router.push(scrap ? "/account?listed=scrap" : "/account?listed=1");
+      }
     } catch (err) {
       console.error("Listing error:", err);
       setError(errorMessage(err, "Could not create your listing. Please try again."));
@@ -612,7 +598,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               {damaged && " Include close-ups of the damage."}
               {mechanical && " Include the engine bay and the dashboard (warning lights, km)."}
             </p>
-            <PhotoUploader photos={photos} onPhotosChange={setPhotos} />
+            <PhotoUploader photos={photos} onPhotosChange={setPhotos} minimum={scrap ? 1 : 3} />
           </div>
 
           <div>

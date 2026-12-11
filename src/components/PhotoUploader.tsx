@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import SortablePhotoGrid from "./SortablePhotoGrid";
+import { readIntoMemory } from "@/lib/listingPhotos";
 
 // Stable id + preview URL per file, so photos keep their identity while being reordered
 const previews = new WeakMap<File, { id: string; url: string }>();
@@ -23,25 +24,49 @@ function forgetPreview(file: File, shown: Set<File>) {
 interface PhotoUploaderProps {
   photos: File[];
   onPhotosChange: (photos: File[]) => void;
+  /** Most photos that can be picked here */
+  max?: number;
+  /** Photos needed before the listing can go ahead (0 hides the progress bar) */
+  minimum?: number;
 }
 
 export default function PhotoUploader({
   photos,
   onPhotosChange,
+  max = 10,
+  minimum = 3,
 }: PhotoUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [problem, setProblem] = useState("");
 
   const handleFiles = useCallback(
-    (files: FileList | null) => {
-      if (!files) return;
-      const newFiles = Array.from(files).filter(
-        (f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024
-      );
-      const combined = [...photos, ...newFiles].slice(0, 10);
-      onPhotosChange(combined);
+    async (files: FileList | null) => {
+      if (!files || files.length === 0) return;
+      const picked = Array.from(files);
+      if (inputRef.current) inputRef.current.value = "";
+      setProblem("");
+      const images = picked.filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
+      const skipped = picked.length - images.length;
+
+      setReading(true);
+      const copies = await Promise.all(images.map(readIntoMemory));
+      setReading(false);
+      const readable = copies.filter((f): f is File => f !== null);
+      const unreadable = copies.length - readable.length;
+
+      const notes: string[] = [];
+      if (skipped) notes.push(`${skipped} file${skipped > 1 ? "s were" : " was"} not a photo or bigger than 10MB.`);
+      if (unreadable)
+        notes.push(
+          `${unreadable} photo${unreadable > 1 ? "s" : ""} could not be opened. Try choosing ${unreadable > 1 ? "them" : "it"} from your Gallery or Files app, or take a new photo.`
+        );
+      setProblem(notes.join(" "));
+
+      onPhotosChange([...photos, ...readable].slice(0, max));
     },
-    [photos, onPhotosChange]
+    [photos, onPhotosChange, max]
   );
 
   // Free preview URLs for photos that were removed. (Not on unmount: the form keeps the
@@ -107,6 +132,7 @@ export default function PhotoUploader({
         <p className="text-xs text-stone-400 mt-1.5">
           JPG, PNG up to 10MB each
         </p>
+        {reading && <p className="text-xs text-brand-700 mt-2 font-medium">Adding photos...</p>}
         <input
           ref={inputRef}
           type="file"
@@ -116,6 +142,10 @@ export default function PhotoUploader({
           onChange={(e) => handleFiles(e.target.files)}
         />
       </div>
+
+      {problem && (
+        <p className="mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 text-sm">{problem}</p>
+      )}
 
       {photos.length > 0 && (
         <div className="mt-4">
@@ -133,27 +163,28 @@ export default function PhotoUploader({
       )}
 
       {/* Progress bar */}
+      {minimum > 0 && (
       <div className="mt-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="flex-1 h-1.5 bg-stone-100 rounded-full w-32 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
-                photos.length >= 3 ? "bg-brand-500" : "bg-amber-500"
+                photos.length >= minimum ? "bg-brand-500" : "bg-amber-500"
               }`}
-              style={{ width: `${Math.min((photos.length / 3) * 100, 100)}%` }}
+              style={{ width: `${Math.min((photos.length / minimum) * 100, 100)}%` }}
             />
           </div>
-          <span className="text-xs text-stone-500 font-medium">{photos.length}/10</span>
+          <span className="text-xs text-stone-500 font-medium">{photos.length}/{max}</span>
         </div>
-        {photos.length < 3 && (
+        {photos.length < minimum && (
           <span className="text-xs text-amber-600 font-medium flex items-center gap-1">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            Min 3 required
+            Min {minimum} required
           </span>
         )}
-        {photos.length >= 3 && (
+        {photos.length >= minimum && (
           <span className="text-xs text-brand-600 font-medium flex items-center gap-1">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -162,6 +193,7 @@ export default function PhotoUploader({
           </span>
         )}
       </div>
+      )}
     </div>
   );
 }

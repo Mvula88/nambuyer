@@ -419,7 +419,9 @@ export default function EditListingForm({
           />
         )}
         <p className="text-xs text-stone-500">
-          To change photos or how the car is sold (offers or auction), contact our team.
+          {!admin && !live
+            ? "To add photos or registration papers, go back to your listing and use the options under \"Your listing\". To change how the car is sold (offers or auction), contact our team."
+            : "To change photos or how the car is sold (offers or auction), contact our team."}
         </p>
       </Section>
 

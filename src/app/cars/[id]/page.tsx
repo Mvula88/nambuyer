@@ -12,6 +12,7 @@ import ShareButtons from "@/components/ShareButtons";
 import ReportListingButton from "@/components/ReportListingButton";
 import SafetyTips from "@/components/SafetyTips";
 import PapersPanel from "@/components/PapersPanel";
+import PhotosPanel from "@/components/PhotosPanel";
 import PromotePanel from "@/components/PromotePanel";
 import RemoveListingRequest from "@/components/RemoveListingRequest";
 import { createClient } from "@/lib/supabase-client";
@@ -66,6 +67,7 @@ export default function ListingDetailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const papersFailed = searchParams.get("papers") === "failed";
+  const photosFailed = searchParams.get("photos") === "failed";
   const doneMessage = doneMessages[searchParams.get("done") || ""] || "";
   const id = params.id as string;
   const { user, profile } = useAuth();
@@ -269,6 +271,12 @@ fetchBids();
 
           {isOwner && doneMessage && (
             <div className="mb-4 bg-brand-50 border border-brand-200 text-brand-800 rounded-lg px-4 py-3 text-sm">{doneMessage}</div>
+          )}
+
+          {isOwner && photosFailed && (
+            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
+              Your car was submitted, but some photos did not upload. Please add them again under &quot;Your listing&quot;.
+            </div>
           )}
 
           {isOwner && papersFailed && listing.papers_status === "none" && (
@@ -572,6 +580,16 @@ fetchBids();
                 {isOwner && (
                   <div className="mt-5 pt-4 border-t border-stone-100 space-y-2">
                     <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Your listing</p>
+                    {(listing.status === "pending" || listing.status === "rejected") && (
+                      <PhotosPanel
+                        listingId={listing.id}
+                        userId={user!.id}
+                        existing={photos.length}
+                        nextPosition={photos.length ? Math.max(...photos.map((p) => p.position)) + 1 : 0}
+                        needed={listing.vehicle_status === "end_of_life" ? 1 : 3}
+                        onChanged={refresh}
+                      />
+                    )}
                     <PapersPanel listingId={listing.id} userId={user!.id} status={listing.papers_status} onChanged={refresh} />
                     {request && (
                       <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2.5 text-sm space-y-1">
