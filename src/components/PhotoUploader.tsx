@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import SortablePhotoGrid from "./SortablePhotoGrid";
 import { readIntoMemory } from "@/lib/listingPhotos";
+import { heicToJpeg, isHeicFile } from "@/lib/imageCompress";
 
 // Stable id + preview URL per file, so photos keep their identity while being reordered
 const previews = new WeakMap<File, { id: string; url: string }>();
@@ -47,14 +48,30 @@ export default function PhotoUploader({
       const picked = Array.from(files);
       if (inputRef.current) inputRef.current.value = "";
       setProblem("");
-      const images = picked.filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
+      const images = picked.filter(
+        (f) => (f.type.startsWith("image/") || isHeicFile(f)) && f.size <= 10 * 1024 * 1024
+      );
       const skipped = picked.length - images.length;
 
       setReading(true);
       const copies = await Promise.all(images.map(readIntoMemory));
-      setReading(false);
       const readable = copies.filter((f): f is File => f !== null);
       const unreadable = copies.length - readable.length;
+
+      // HEIC photos show as blank in most browsers: turn them into JPEGs now, so the
+      // preview and the upload both work. One at a time, to spare phone memory.
+      const ready: File[] = [];
+      let heicFailed = 0;
+      for (const file of readable) {
+        if (!isHeicFile(file)) {
+          ready.push(file);
+          continue;
+        }
+        const jpeg = await heicToJpeg(file);
+        if (jpeg) ready.push(jpeg);
+        else heicFailed++;
+      }
+      setReading(false);
 
       const notes: string[] = [];
       if (skipped) notes.push(`${skipped} file${skipped > 1 ? "s were" : " was"} not a photo or bigger than 10MB.`);
@@ -62,9 +79,13 @@ export default function PhotoUploader({
         notes.push(
           `${unreadable} photo${unreadable > 1 ? "s" : ""} could not be opened. Try choosing ${unreadable > 1 ? "them" : "it"} from your Gallery or Files app, or take a new photo.`
         );
+      if (heicFailed)
+        notes.push(
+          `${heicFailed} photo${heicFailed > 1 ? "s are" : " is"} in HEIC format and could not be converted. Take a screenshot of ${heicFailed > 1 ? "each photo" : "the photo"} and upload that, or set your camera to save photos as JPEG.`
+        );
       setProblem(notes.join(" "));
 
-      onPhotosChange([...photos, ...readable].slice(0, max));
+      onPhotosChange([...photos, ...ready].slice(0, max));
     },
     [photos, onPhotosChange, max]
   );
@@ -130,7 +151,7 @@ export default function PhotoUploader({
           </span>
         </p>
         <p className="text-xs text-stone-400 mt-1.5">
-          JPG, PNG up to 10MB each
+          JPG, PNG or HEIC up to 10MB each
         </p>
         {reading && <p className="text-xs text-brand-700 mt-2 font-medium">Adding photos...</p>}
         <input
