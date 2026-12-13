@@ -1,4 +1,5 @@
 import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
+import { friendlyAuthError } from "@/lib/authErrors";
 
 /**
  * Signs the visitor in from a link in a Supabase auth email. Accepts every link shape Supabase can send:
@@ -48,7 +49,9 @@ export async function consumeAuthLink(supabase: SupabaseClient): Promise<string>
         ? "Please open the link on the same phone or computer where you asked for it, or request a new one."
         : /expired|invalid|used/i.test(message)
           ? "This link has expired or was already used."
-          : message
+          : /missing/i.test(message)
+            ? message
+            : friendlyAuthError(e)
     );
   }
 }

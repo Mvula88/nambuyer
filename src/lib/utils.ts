@@ -1,4 +1,5 @@
 import { BidStatus, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, SwapTopup, WriteoffStatus } from "@/types";
+import { friendlyAuthError } from "@/lib/authErrors";
 
 export const namibianTowns = [
   "Windhoek",
@@ -186,13 +187,31 @@ export const bidStatusColors: Record<BidStatus, string> = {
   withdrawn: "bg-stone-50 text-stone-500 border border-stone-200",
 };
 
-/** Turn a Supabase/Postgres error into a message a user can read. */
+/**
+ * Turn an error into a message a user can read, without exposing the backend's own wording.
+ * Shown as-is: our own `throw new Error("...")` and `raise exception '...'` messages from our
+ * database functions (code P0001). Everything else (constraint, permission, storage, auth
+ * errors) gets our wording; the raw error goes to the console for debugging.
+ */
 export function errorMessage(err: unknown, fallback = "Something went wrong. Please try again."): string {
-  const e = err as { message?: string };
-  if (typeof navigator !== "undefined" && !navigator.onLine) {
-    return "Unable to connect. Please check your internet connection.";
+  const offline = "Unable to connect. Please check your internet connection.";
+  if (typeof navigator !== "undefined" && !navigator.onLine) return offline;
+  if (!err) return fallback;
+
+  const e = err as { message?: string; code?: unknown; name?: string; statusCode?: unknown; status?: unknown };
+  const message = typeof e.message === "string" ? e.message : "";
+  const name = e.name ?? "";
+
+  if (/^Auth/.test(name)) return friendlyAuthError(err);
+  if (/failed to fetch|network ?error|load failed/i.test(message)) return offline;
+  if (e.code === "P0001" && message) return message;
+
+  const fromBackend = e.code !== undefined || e.statusCode !== undefined || /Storage|Postgrest|Functions/.test(name);
+  if (fromBackend || !message) {
+    console.error(err);
+    return fallback;
   }
-  return e?.message || fallback;
+  return message;
 }
 
 /** Only allow redirects to pages on this site (blocks "//evil.com"). */

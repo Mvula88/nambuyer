@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
+import { friendlyAuthError } from "@/lib/authErrors";
 import { consumeAuthLink } from "@/lib/authLink";
 import { MIN_PASSWORD } from "@/lib/utils";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
@@ -52,11 +53,7 @@ export default function ResetPasswordPage() {
     const { error: updateError } = await createClient().auth.updateUser({ password });
     setSaving(false);
     if (updateError) {
-      setError(
-        /different from the old/i.test(updateError.message)
-          ? "Please choose a password different from your old one."
-          : updateError.message
-      );
+      setError(friendlyAuthError(updateError));
       return;
     }
     setStage("done");

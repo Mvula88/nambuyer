@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
+import { friendlyAuthError } from "@/lib/authErrors";
 import { namibianTowns, safeNext } from "@/lib/utils";
 import { rememberAccount } from "@/lib/accountMemory";
 import { getFirstTouch } from "@/lib/tracking";
@@ -61,7 +62,7 @@ function SignupForm() {
     });
 
     if (authError) {
-      setError(authError.message);
+      setError(friendlyAuthError(authError));
       captcha.reset();
       setLoading(false);
       return;

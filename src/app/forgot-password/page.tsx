@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-client";
+import { friendlyAuthError } from "@/lib/authErrors";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
 
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage() {
     // Tokens work once: get a fresh one for "try again"
     captcha.reset();
     if (authError) {
-      setError(authError.message);
+      setError(friendlyAuthError(authError));
       return;
     }
     setSent(true);
