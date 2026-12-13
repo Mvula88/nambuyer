@@ -10,8 +10,8 @@ import { CarCheckHelp, RegistrationHelp } from "./CarDocumentsHelp";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { uploadListingPhotos } from "@/lib/listingPhotos";
 import Link from "next/link";
-import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
-import { Listing, NatisStatus, WriteoffStatus } from "@/types";
+import { natisChoices, natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
+import { Listing, WriteoffStatus } from "@/types";
 import { trackPixel } from "@/lib/metaPixel";
 import SwapFields, { SwapValues, swapPayload } from "@/components/SwapFields";
 
@@ -433,7 +433,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
             <label className={labelClass}>NaTIS registration status</label>
             <p className="text-xs text-stone-500 mb-2">As shown on the registration papers.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {(Object.keys(natisLabels) as NatisStatus[]).map((n) => (
+              {natisChoices.map((n) => (
                 <label
                   key={n}
                   className={`flex flex-col px-3 py-2.5 rounded-lg border cursor-pointer text-sm transition-colors ${

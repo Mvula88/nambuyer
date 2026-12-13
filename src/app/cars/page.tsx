@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
 import { createClient } from "@/lib/supabase-client";
-import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns, natisLabels } from "@/lib/utils";
+import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns, natisChoices, natisLabels } from "@/lib/utils";
 import SaveSearchButton from "@/components/SaveSearchButton";
 import { ListingWithPhotos, NatisStatus } from "@/types";
 
@@ -46,7 +46,7 @@ function BrowseCars() {
       const conditionStatus = conditionFilters.find((c) => c.value === condition)?.status;
       if (conditionStatus) query = query.eq("vehicle_status", conditionStatus);
       if (dealsOnly) query = query.not("market_value", "is", null);
-      if (natis) query = query.eq("natis_status", natis);
+      if (natis) query = natis === "used" ? query.in("natis_status", ["new", "used"]) : query.eq("natis_status", natis);
       if (hideWriteoffs) query = query.or("writeoff_status.is.null,writeoff_status.not.in.(repairable,parts_only)");
       if (saleType) query = query.eq("sale_type", saleType);
       if (swapOnly) query = query.eq("open_to_swap", true).eq("sale_type", "offers");
@@ -118,7 +118,7 @@ function BrowseCars() {
             </select>
             <select value={natis} onChange={(e) => setNatis(e.target.value)} className={filterClass} aria-label="NaTIS status">
               <option value="">Any NaTIS status</option>
-              {(Object.keys(natisLabels) as NatisStatus[])
+              {natisChoices
                 .filter((n) => n !== "unknown")
                 .map((n) => (
                   <option key={n} value={n}>

@@ -7,7 +7,7 @@ export function RegistrationHelp() {
       <p className="text-sm font-semibold text-stone-900">1. Registration certificate</p>
       <p className="text-sm text-stone-600">
         The NaTIS <strong>Registration Certificate</strong>: the paper that shows the <strong>owner&apos;s name and ID number</strong>,
-        the car&apos;s make, model, <strong>VIN</strong>, and its status (new, used, rebuilt).
+        the car&apos;s make, model, <strong>VIN</strong>, and its status (built-up or rebuilt).
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         <p className="flex items-start gap-1.5 bg-brand-50 border border-brand-200 text-brand-800 rounded-lg px-2.5 py-2">

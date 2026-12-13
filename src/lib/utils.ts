@@ -124,15 +124,19 @@ export const conditionFilters: { value: string; status: Listing["vehicle_status"
 
 /** Registration status on the NaTIS system (separate from the car's condition). */
 export const natisLabels: Record<NatisStatus, { label: string; hint: string }> = {
-  new: { label: "New", hint: "Still registered to the first owner, who bought it new" },
-  used: { label: "Used", hint: "Normal used registration (most used cars, local or imported)" },
-  rebuilt: { label: "Rebuilt", hint: "Repaired after an accident and re-registered as rebuilt" },
+  // "new" is no longer offered: NaTIS papers say "Built-up" for new and used cars alike
+  new: { label: "Built-up", hint: "Normal status on the papers: never written off and rebuilt" },
+  used: { label: "Built-up", hint: "Normal status on the papers: never written off and rebuilt" },
+  rebuilt: { label: "Rebuilt", hint: "Papers say Rebuilt: written off, repaired and registered again" },
   deregistered: {
     label: "Deregistered",
     hint: "Removed from the NaTIS system, e.g. scrapped off or deregistered by a previous owner",
   },
   unknown: { label: "Not sure", hint: "Seller doesn't know the NaTIS status" },
 };
+
+/** The NaTIS statuses a seller can choose or a buyer can filter by, in order */
+export const natisChoices: NatisStatus[] = ["used", "rebuilt", "deregistered", "unknown"];
 
 /** Whether the insurer wrote the car off. Asked for accident-damaged cars. */
 export const writeoffLabels: Record<WriteoffStatus, { label: string; hint: string }> = {

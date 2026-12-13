@@ -7,11 +7,12 @@ import {
   errorMessage,
   hasProblemReport,
   namibianTowns,
+  natisChoices,
   natisLabels,
   needsWriteoffStatus,
   writeoffLabels,
 } from "@/lib/utils";
-import { EditableListingField, Listing, NatisStatus, SwapTopup, WriteoffStatus } from "@/types";
+import { EditableListingField, Listing, SwapTopup, WriteoffStatus } from "@/types";
 import SwapFields, { swapPayload } from "@/components/SwapFields";
 
 const inputClass =
@@ -298,7 +299,7 @@ export default function EditListingForm({
             <Select
               value={v.natis_status}
               onChange={set("natis_status")}
-              options={(Object.keys(natisLabels) as NatisStatus[]).map((n) => ({ value: n, label: natisLabels[n].label }))}
+              options={natisChoices.map((n) => ({ value: n, label: natisLabels[n].label }))}
             />
           </div>
           {askWriteoff && (
