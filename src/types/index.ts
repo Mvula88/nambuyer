@@ -83,6 +83,8 @@ export interface Listing {
   urgent_until: string | null;
   ranked_at: string;
   sold_at: string | null;
+  /** Whether the car sold through NamBuyer (null when we never asked, e.g. older sales) */
+  sold_via: "nambuyer" | "elsewhere" | null;
   created_at: string;
   updated_at: string;
 }
@@ -193,7 +195,7 @@ export interface PrivateDocument {
   created_at: string;
 }
 
-export type RemovalReason = "sold_elsewhere" | "not_selling" | "car_unavailable" | "other";
+export type RemovalReason = "sold_nambuyer" | "sold_elsewhere" | "not_selling" | "car_unavailable" | "other";
 
 /** The listing fields a seller can ask to change once a listing is live. */
 export type EditableListingField =

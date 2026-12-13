@@ -257,12 +257,16 @@ export function docProblem(file: File): string | null {
   return null;
 }
 
+/** The public "Sold on NamBuyer" page only appears once this many cars have sold through NamBuyer. */
+export const SOLD_PAGE_MIN = 8;
+
 /** Minimum password length. Keep in line with Supabase → Authentication → Password settings. */
 export const MIN_PASSWORD = 8;
 
 // ---------- Seller edit & removal requests ----------
 
 export const removalReasonLabels: Record<RemovalReason, string> = {
+  sold_nambuyer: "I sold it to a buyer I met on NamBuyer",
   sold_elsewhere: "I sold the car somewhere else",
   not_selling: "I no longer want to sell it",
   car_unavailable: "The car is no longer available (e.g. stolen, scrapped)",

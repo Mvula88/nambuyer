@@ -297,6 +297,11 @@ fetchData();
           ) : (
             <>
               <StatusBadge status={listing.status} />
+              {listing.sold_via && (
+                <span className="text-xs text-stone-500">
+                  {listing.sold_via === "nambuyer" ? "Sold through NamBuyer" : "Sold elsewhere"}
+                </span>
+              )}
               <Link href={`/cars/${listing.id}`} className="text-sm text-brand-600 font-medium py-2 lg:py-0">
                 View public page
               </Link>

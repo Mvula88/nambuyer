@@ -57,12 +57,12 @@ export default function RemoveListingRequest({
       <div>
         <p className="text-sm font-medium text-stone-900">Why do you want to remove this listing?</p>
         <p className="text-xs text-stone-500 mt-0.5">
-          Our team reviews removal requests.{live ? " Your car stays visible to buyers until then." : ""} Sold it through
-          NamBuyer? Use &quot;Mark as sold&quot; instead.
+          Our team reviews removal requests.{live ? " Your car stays visible to buyers until then." : ""}
+          {live && " Sold it already? \"Mark as sold\" is quicker."}
         </p>
       </div>
       <div className="space-y-1.5">
-        {(Object.keys(removalReasonLabels) as RemovalReason[]).map((r) => (
+        {(Object.keys(removalReasonLabels) as RemovalReason[]).filter((r) => live || r !== "sold_nambuyer").map((r) => (
           <label key={r} className="flex items-start gap-2 text-sm text-stone-700 cursor-pointer">
             <input
               type="radio"

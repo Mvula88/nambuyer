@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createPublicClient } from "@/lib/supabase-public";
-import { makeSlugs, siteUrl, townSlugs } from "@/lib/utils";
+import { makeSlugs, siteUrl, SOLD_PAGE_MIN, townSlugs } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -12,7 +12,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order("ranked_at", { ascending: false })
     .limit(5000);
 
-  const pages = ["", "/cars", "/sell", "/how-it-works", "/about", "/safety", "/terms", "/privacy"].map((p) => ({
+  // The Sold page only exists once enough cars have sold through NamBuyer
+  const { count: soldCount } = await createPublicClient()
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "sold")
+    .eq("sold_via", "nambuyer")
+    .neq("vehicle_status", "end_of_life");
+
+  const paths = ["", "/cars", "/sell", "/how-it-works", "/about", "/safety", "/terms", "/privacy"];
+  if ((soldCount || 0) >= SOLD_PAGE_MIN) paths.push("/sold");
+
+  const pages = paths.map((p) => ({
     url: `${siteUrl}${p}`,
     changeFrequency: "daily" as const,
     priority: p === "" ? 1 : 0.7,

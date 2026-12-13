@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SoldPageLink from "./SoldPageLink";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -85,6 +86,7 @@ export default function Footer() {
                     <FooterAnchor link={l} />
                   </li>
                 ))}
+                {col.title === "Sell" && <SoldPageLink className={linkClass} />}
               </ul>
             </div>
           ))}

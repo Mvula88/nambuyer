@@ -200,11 +200,29 @@ fetchBids();
     router.push(`/messages/${data}${draft ? `?draft=${encodeURIComponent(draft)}` : ""}`);
   };
 
-  const setStatus = async (status: "sold" | "pending") => {
-    const label = { sold: "mark this car as sold", pending: "resubmit for approval" }[status];
-    if (!confirm(`Are you sure you want to ${label}?`)) return;
+  const setStatus = async (status: "pending") => {
+    if (!confirm("Are you sure you want to resubmit for approval?")) return;
     const { error: updateError } = await createClient().from("listings").update({ status }).eq("id", id);
     if (updateError) setError(errorMessage(updateError));
+    refresh();
+  };
+
+  // Marks the car sold, recording whether it sold through NamBuyer (for the public Sold page)
+  const [askSold, setAskSold] = useState(false);
+  const markSold = async (throughNamBuyer: boolean) => {
+    setBusy(true);
+    setError("");
+    const { error: rpcError } = await createClient().rpc("mark_listing_sold", {
+      p_listing_id: id,
+      p_through_nambuyer: throughNamBuyer,
+    });
+    setBusy(false);
+    if (rpcError) {
+      setError(errorMessage(rpcError));
+      return;
+    }
+    setAskSold(false);
+    setNotice(throughNamBuyer ? "Marked as sold. Thank you for selling on NamBuyer!" : "Marked as sold.");
     refresh();
   };
 
@@ -626,10 +644,37 @@ fetchBids();
                       </div>
                     )}
                     <div className="flex flex-wrap gap-2 pt-1">
-                      {listing.status === "active" && (
-                        <button onClick={() => setStatus("sold")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
+                      {listing.status === "active" && !askSold && (
+                        <button onClick={() => setAskSold(true)} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
                           Mark as sold
                         </button>
+                      )}
+                      {listing.status === "active" && askSold && (
+                        <div className="w-full border border-stone-200 rounded-lg p-3 bg-stone-50 space-y-2">
+                          <p className="text-sm font-medium text-stone-900">Congratulations! Did you sell it to a buyer from NamBuyer?</p>
+                          <p className="text-xs text-stone-500">
+                            For example someone who messaged you or made an offer here, even if you finished the deal by phone.
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              onClick={() => markSold(true)}
+                              disabled={busy}
+                              className="px-3 py-2 rounded bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium disabled:opacity-50"
+                            >
+                              Yes, through NamBuyer
+                            </button>
+                            <button
+                              onClick={() => markSold(false)}
+                              disabled={busy}
+                              className="px-3 py-2 rounded border border-stone-300 bg-white hover:bg-stone-100 text-sm disabled:opacity-50"
+                            >
+                              No, somewhere else
+                            </button>
+                            <button onClick={() => setAskSold(false)} className="px-3 py-2 rounded text-sm text-stone-600 hover:bg-stone-100">
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
                       )}
                       {listing.status === "rejected" && (
                         <button onClick={() => setStatus("pending")} className="px-3 py-2 rounded border border-stone-300 text-sm hover:bg-stone-50">
