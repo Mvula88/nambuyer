@@ -31,6 +31,7 @@ export default function IdUpload({
   onDone: () => void;
 }) {
   const [files, setFiles] = useState<File[]>([]);
+  const [selfie, setSelfie] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,8 +40,11 @@ export default function IdUpload({
     setError("");
     try {
       const supabase = createClient();
+      // Selfie first: the ID upload puts the member in the admin queue, so it goes last
+      for (const f of selfie) await uploadPrivateDoc(supabase, userId, f, "selfie");
       for (const f of files) await uploadPrivateDoc(supabase, userId, f, "id_document");
       setFiles([]);
+      setSelfie([]);
       onDone();
     } catch (err) {
       setError(errorMessage(err, "Upload failed. Please try again."));
@@ -55,10 +59,22 @@ export default function IdUpload({
         {title}
       </p>
       <p className="text-sm text-stone-600">{reason}</p>
-      {rejected && <p className="text-sm text-red-600">We could not verify the last ID you sent. Please upload a clear photo.</p>}
-      <DocPicker files={files} onChange={setFiles} max={2} label="Add photo of your ID or passport" />
+      {rejected && <p className="text-sm text-red-600">We could not verify the last ID you sent. Please send a clear photo of your ID and a new selfie.</p>}
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium text-stone-800">1. Your ID or passport</p>
+        <p className="text-xs text-stone-500">The page with your photo and name. Make sure every line is readable.</p>
+        <DocPicker files={files} onChange={setFiles} max={2} showNotice={false} label="Add photo of your ID or passport" />
+      </div>
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium text-stone-800">2. A selfie</p>
+        <p className="text-xs text-stone-500">
+          So we can see it&apos;s really you. Face the camera in good light, without sunglasses or a hat.
+        </p>
+        <DocPicker files={selfie} onChange={setSelfie} max={1} photosOnly capture="user" label="Take a selfie" />
+      </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {files.length > 0 && (
+      {files.length > 0 && selfie.length === 0 && <p className="text-xs text-stone-500">Now take a selfie to continue.</p>}
+      {files.length > 0 && selfie.length > 0 && (
         <button
           type="button"
           onClick={submit}

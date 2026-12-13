@@ -33,7 +33,7 @@ export default function TermsPage() {
             "You must be at least 18 years old and give true details.",
             "Keep your password private. You are responsible for what happens on your account.",
             "Do not run several accounts to mislead other users (for example, fake bidders).",
-            "Before you make or accept an offer, you must upload a photo of your Namibian ID or passport. Only NamBuyer staff see it.",
+            "Before you make or accept an offer, you must upload a photo of your Namibian ID or passport and a selfie. Only NamBuyer staff see them.",
           ]}
         />
       </Section>

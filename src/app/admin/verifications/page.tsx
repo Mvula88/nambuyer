@@ -29,7 +29,12 @@ export default function AdminVerificationsPage() {
     }
     const [{ data: contacts }, { data: docs }] = await Promise.all([
       supabase.from("profile_contacts").select("user_id, phone").in("user_id", ids),
-      supabase.from("private_documents").select("*").eq("doc_type", "id_document").in("owner_id", ids).order("created_at", { ascending: false }),
+      supabase
+        .from("private_documents")
+        .select("*")
+        .in("doc_type", ["id_document", "selfie"])
+        .in("owner_id", ids)
+        .order("created_at", { ascending: false }),
     ]);
     setRows(
       (profiles || []).map((p) => ({
@@ -93,7 +98,21 @@ export default function AdminVerificationsPage() {
                   <p className="text-sm text-red-600">No phone number on file</p>
                 )}
               </div>
-              <PrivateDocViewer docs={p.docs} />
+              <div className="space-y-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-stone-700 mb-1.5">ID</p>
+                  <PrivateDocViewer docs={p.docs.filter((d) => d.doc_type === "id_document")} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-stone-700 mb-1.5">Selfie</p>
+                  {p.docs.some((d) => d.doc_type === "selfie") ? (
+                    <PrivateDocViewer docs={p.docs.filter((d) => d.doc_type === "selfie")} />
+                  ) : (
+                    <p className="text-xs text-stone-500">None. Sent before selfies were required.</p>
+                  )}
+                </div>
+              </div>
+              <p className="text-xs text-stone-500">Check the face in the selfie is the same person as the ID photo, and the name matches the account.</p>
               <div className="flex gap-2">
                 <button
                   onClick={() => decide(p, "verified")}

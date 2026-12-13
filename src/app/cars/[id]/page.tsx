@@ -514,7 +514,7 @@ fetchBids();
                     <IdUpload
                       userId={user.id}
                       title={`Upload your ID to ${isAuction ? "bid" : "make an offer"}`}
-                      reason="To keep NamBuyer safe, everyone shows us their ID once before making an offer. You can make your offer as soon as it's sent. Our team checks it afterwards."
+                      reason="To keep NamBuyer safe, everyone shows us their ID and a selfie once before making an offer. You can make your offer as soon as it's sent. Our team checks it afterwards."
                       rejected={profile?.verification_status === "rejected"}
                       onDone={() => {
                         setIdSent(true);
@@ -693,7 +693,7 @@ fetchBids();
                       <IdUpload
                         userId={user!.id}
                         title="Upload your ID to accept an offer"
-                        reason="To keep buyers safe, every seller shows us their ID once before accepting an offer. You can accept as soon as it's sent. Our team checks it afterwards."
+                        reason="To keep buyers safe, every seller shows us their ID and a selfie once before accepting an offer. You can accept as soon as it's sent. Our team checks it afterwards."
                         rejected={profile?.verification_status === "rejected"}
                         onDone={() => setIdSent(true)}
                       />

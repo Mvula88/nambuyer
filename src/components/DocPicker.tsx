@@ -12,6 +12,8 @@ export default function DocPicker({
   max = 3,
   label = "Add photo or PDF",
   photosOnly = false,
+  capture,
+  showNotice = true,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
@@ -19,6 +21,10 @@ export default function DocPicker({
   label?: string;
   /** Only allow photos (no PDF), e.g. for a photo taken of the car */
   photosOnly?: boolean;
+  /** Open the phone camera straight away: "user" for the front (selfie) camera */
+  capture?: "user" | "environment";
+  /** Show the "only NamBuyer staff can see this" line (hide it when another picker shows it) */
+  showNotice?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -82,16 +88,19 @@ export default function DocPicker({
       <input
         ref={inputRef}
         type="file"
-        accept={photosOnly ? "image/*" : DOC_ACCEPT}
-        multiple
+        accept={photosOnly || capture ? "image/*" : DOC_ACCEPT}
+        capture={capture}
+        multiple={max > 1}
         className="hidden"
         onChange={(e) => add(e.target.files)}
       />
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {showNotice && (
       <p className="mt-2 flex items-start sm:items-center gap-1.5 text-xs text-stone-500">
         <Lock className="w-3.5 h-3.5 shrink-0 mt-px sm:mt-0" />
         Private: only NamBuyer staff can see this. Other members never see your documents.
       </p>
+      )}
     </div>
   );
 }

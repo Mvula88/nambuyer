@@ -127,7 +127,7 @@ export function VerifyId({ user, profile }: { user: User; profile: Profile | nul
       <IdUpload
         userId={user.id}
         title="Your ID"
-        reason="To keep NamBuyer safe, everyone uploads their Namibian ID or passport once before making or accepting an offer. We check it against your name and may call your phone number. Checked sellers get the Verified seller badge."
+        reason="To keep NamBuyer safe, everyone sends a photo of their Namibian ID or passport and a selfie once before making or accepting an offer. We check them against your name and may call your phone number. Checked sellers get the Verified seller badge."
         rejected={status === "rejected"}
         onDone={() => setStatus("pending")}
       />
