@@ -311,7 +311,7 @@ fetchData();
       </div>
 
       {openRequest && (
-        <div className="p-3 rounded-xl mb-6 text-sm bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center gap-2">
+        <div className="p-3 rounded-xl mb-6 text-sm bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 flex flex-wrap items-center gap-2">
           The seller has {openRequest === "edit" ? "asked to change this listing" : "asked to remove this listing"}.
           <Link href="/admin/requests" className="font-semibold underline">
             Review request

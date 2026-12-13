@@ -66,11 +66,11 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
       {open.map((b) => {
         const opt = options.find((o) => o.kind === b.kind);
         return (
-          <div key={b.id} className="border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm space-y-2">
-            <p className="font-semibold text-amber-900">
+          <div key={b.id} className="bg-stone-50 border border-stone-200 border-l-4 border-l-amber-500 rounded-lg p-3 text-sm space-y-2">
+            <p className="font-semibold text-stone-900">
               {opt?.label || b.kind}: pay {formatCurrency(b.price)}
             </p>
-            <div className="text-xs text-amber-900 space-y-0.5 break-words">
+            <div className="text-xs text-stone-700 space-y-0.5 break-words">
               <p>Bank: {bankDetails.bank}</p>
               <p>Account name: {bankDetails.accountName}</p>
               <p>Account number: {bankDetails.accountNumber}</p>
@@ -82,7 +82,7 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
                 Reference: <span className="font-mono font-bold text-sm break-all">{b.reference}</span>
               </p>
             </div>
-            <p className="text-xs text-amber-800">
+            <p className="text-xs text-stone-600">
               Use the reference exactly, so we can match your payment. Send proof of payment on{" "}
               <a
                 href={`https://wa.me/${proofOfPaymentWhatsApp}?text=${encodeURIComponent(`Proof of payment for ${b.reference}`)}`}
@@ -95,7 +95,7 @@ export default function PromotePanel({ listing }: { listing: Pick<Listing, "id" 
               to go live faster.
             </p>
             {b.status === "payment_sent" ? (
-              <p className="text-xs font-medium text-amber-900">Thanks! We&apos;re checking your payment, usually within a few hours.</p>
+              <p className="text-xs font-medium text-brand-700">Thanks! We&apos;re checking your payment, usually within a few hours.</p>
             ) : (
               <div className="flex gap-2">
                 <button

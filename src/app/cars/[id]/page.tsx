@@ -296,13 +296,13 @@ fetchBids();
           )}
 
           {isOwner && photosFailed && (
-            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
+            <div className="mb-4 bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 rounded-lg px-4 py-3 text-sm">
               Your car was submitted, but some photos did not upload. Please add them again under &quot;Your listing&quot;.
             </div>
           )}
 
           {isOwner && papersFailed && listing.papers_status !== "verified" && (
-            <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
+            <div className="mb-4 bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 rounded-lg px-4 py-3 text-sm">
               Your car was submitted, but some of your papers did not upload. Please add them again under &quot;Your
               listing&quot;. Our team can only approve your car once they are in.
             </div>
@@ -379,8 +379,8 @@ fetchBids();
                 </div>
 
                 {listing.natis_status === "deregistered" && (
-                  <div className="mt-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
-                    <p className="font-semibold">This car is deregistered on NaTIS</p>
+                  <div className="mt-5 bg-white border border-stone-200 border-l-4 border-l-red-500 text-stone-800 rounded-lg px-4 py-3 text-sm">
+                    <p className="font-semibold text-red-700">This car is deregistered on NaTIS</p>
                     <p className="mt-1">
                       It must be registered again before it can be driven on public roads. Ask the seller why it was
                       deregistered, and check with NaTIS what is needed (for example police clearance and a roadworthy
@@ -629,7 +629,7 @@ fetchBids();
                     )}
                     <PapersPanel listingId={listing.id} userId={user!.id} status={listing.papers_status} onChanged={refresh} />
                     {request && (
-                      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2.5 text-sm space-y-1">
+                      <div className="bg-white border border-stone-200 border-l-4 border-l-brand-500 text-stone-800 rounded-lg px-3 py-2.5 text-sm space-y-1">
                         <p className="font-medium">
                           {request.kind === "edit" ? "Your changes are waiting for approval" : "Your removal request is waiting for approval"}
                         </p>
@@ -734,7 +734,7 @@ fetchBids();
                     {isAuction ? "Bids" : "Offers"} received
                   </h2>
                   {isOwner && listing.status === "active" && needId && allBids.some((b) => b.status === "pending") && (
-                    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:p-4">
+                    <div className="mb-4 rounded-lg bg-stone-50 border border-stone-200 border-l-4 border-l-amber-500 p-3 sm:p-4">
                       <IdUpload
                         userId={user!.id}
                         title="Upload your ID to accept an offer"

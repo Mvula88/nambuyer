@@ -97,7 +97,7 @@ export default function AdminStats() {
             <Link
               key={x.href}
               href={x.href}
-              className="px-4 py-2.5 sm:py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-semibold hover:bg-amber-100"
+              className="px-4 py-2.5 sm:py-2 rounded-xl bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 text-sm font-semibold hover:bg-stone-50"
             >
               {x.n} {x.label}
             </Link>

@@ -199,7 +199,7 @@ export default function EditListingForm({
     <form onSubmit={submit} className="bg-white border border-stone-200 rounded-lg p-4 sm:p-5 md:p-7 space-y-8">
       <div
         className={`text-sm rounded-lg px-4 py-3 border ${
-          live ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-stone-50 border-stone-200 text-stone-700"
+          live ? "bg-stone-50 border-stone-200 border-l-4 border-l-amber-500 text-stone-800" : "bg-stone-50 border-stone-200 text-stone-700"
         }`}
       >
         {admin

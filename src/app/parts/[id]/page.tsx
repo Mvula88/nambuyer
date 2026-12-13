@@ -180,7 +180,7 @@ function PartsDetail() {
           </div>
         )}
         {(searchParams.get("photos") === "failed" || searchParams.get("check") === "failed") && isSeller && (
-          <div className="mt-4 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm">
+          <div className="mt-4 bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 px-4 py-3 rounded-lg text-sm">
             Some {searchParams.get("photos") === "failed" ? "photos" : "files"} didn&apos;t upload. Please add them again below.
           </div>
         )}
@@ -277,8 +277,8 @@ function PartsDetail() {
                   </a>
                 </div>
                 <p className="text-xs text-stone-500 text-center">{listing.contact_phone}</p>
-                <p className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                <p className="flex items-start gap-2 text-xs text-stone-700 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2">
+                  <ShieldAlert className="w-4 h-4 shrink-0 text-brand-700" />
                   <span>
                     {PARTS_SAFETY_NOTE} Check the part fits your car before you pay.{" "}
                     <Link href="/safety" className="underline">

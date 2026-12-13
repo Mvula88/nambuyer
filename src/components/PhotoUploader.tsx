@@ -165,7 +165,7 @@ export default function PhotoUploader({
       </div>
 
       {problem && (
-        <p className="mt-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 text-sm">{problem}</p>
+        <p className="mt-3 bg-white border border-stone-200 border-l-4 border-l-amber-500 text-stone-800 rounded-lg px-3 py-2 text-sm">{problem}</p>
       )}
 
       {photos.length > 0 && (

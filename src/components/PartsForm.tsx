@@ -496,7 +496,7 @@ export default function PartsForm({ userId, defaultLocation }: { userId: string;
                 </select>
               </div>
             </div>
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-stone-700 bg-stone-50 border border-stone-200 border-l-4 border-l-amber-500 rounded-lg px-3 py-2">
               This number is shown on your parts listing, so buyers can WhatsApp or call you directly. (Your car listings
               keep your number private.)
             </p>

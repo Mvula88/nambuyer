@@ -56,8 +56,8 @@ export default function PhotosPanel({
   return (
     <div className="space-y-3">
       {short > 0 && (
-        <p className="flex items-start gap-2 text-sm text-amber-800">
-          <ImageOff className="w-4 h-4 mt-0.5 shrink-0" />
+        <p className="flex items-start gap-2 text-sm text-stone-800">
+          <ImageOff className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
           {existing === 0
             ? `Your listing has no photos yet. Please add at least ${needed} clear photos of the car.`
             : `Please add ${short} more photo${short > 1 ? "s" : ""} of the car.`}

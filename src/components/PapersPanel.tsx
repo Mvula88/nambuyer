@@ -84,8 +84,8 @@ export default function PapersPanel({
 
   return (
     <div className="space-y-3">
-      <p className="flex items-start gap-2 text-sm text-amber-800">
-        <FileWarning className="w-4 h-4 mt-0.5 shrink-0" />
+      <p className="flex items-start gap-2 text-sm text-stone-800">
+        <FileWarning className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
         {rejected
           ? "We could not match your papers to this car. Please upload them again."
           : askPapers && askCarCheck
