@@ -18,7 +18,7 @@ const buyerSteps: [string, string][] = [
   ],
   [
     "Check the NaTIS status",
-    "Built-up, rebuilt or deregistered? A deregistered car must be registered again before it can drive on public roads, which can mean a police clearance and a roadworthy test.",
+    "New, used, rebuilt or deregistered? A deregistered car must be registered again before it can drive on public roads, which can mean a police clearance and a roadworthy test.",
   ],
   ["Bring a mechanic", "Especially for damaged, rebuilt or high-mileage cars. A short inspection can save you thousands."],
   ["Meet somewhere safe", "Choose a busy public place in daylight, and take someone with you."],

@@ -624,7 +624,7 @@ fetchData();
                   car check photo shows the licence disc, the registration number should match too.
                 </li>
                 <li>Make, model and year on the papers match the listing and the car in the photos.</li>
-                <li>The vehicle status on the papers (built-up, rebuilt, etc.) matches what the seller chose.</li>
+                <li>The vehicle status on the papers (used, rebuilt, etc.) matches what the seller chose.</li>
               </ol>
               <p className="mt-2 text-stone-500">
                 Tip: on a Mercedes, characters 4 to 6 of the VIN are the model series, so a C-Class VIN with 204 there
