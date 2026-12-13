@@ -14,21 +14,21 @@ export const safetyTips = [
 export default function SafetyTips({ compact = false }: { compact?: boolean }) {
   const tips = compact ? safetyTips.slice(0, 4) : safetyTips;
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5">
-      <p className="flex items-center gap-2 font-semibold text-amber-900 text-sm">
-        <ShieldAlert className="w-4 h-4" />
+    <div className="bg-white border border-stone-200 rounded-xl p-4 sm:p-5">
+      <h2 className="flex items-center gap-2 font-semibold text-stone-900 text-sm uppercase tracking-wider">
+        <ShieldAlert className="w-4 h-4 text-brand-700" />
         Stay safe when buying
-      </p>
-      <ul className="mt-3 space-y-2 text-sm text-amber-900/90">
+      </h2>
+      <ul className="mt-3 space-y-2 text-sm text-stone-700">
         {tips.map((t) => (
-          <li key={t} className="flex gap-2">
-            <span aria-hidden className="mt-2 w-1 h-1 rounded-full bg-amber-700 shrink-0" />
+          <li key={t} className="flex gap-2.5">
+            <span aria-hidden className="mt-[7px] w-1.5 h-1.5 rounded-full bg-brand-600 shrink-0" />
             <span>{t}</span>
           </li>
         ))}
       </ul>
       {compact && (
-        <Link href="/safety" className="inline-block mt-3 text-sm font-medium text-amber-900 underline underline-offset-2">
+        <Link href="/safety" className="inline-block mt-3 text-sm font-medium text-brand-700 underline underline-offset-4">
           All safety tips
         </Link>
       )}
