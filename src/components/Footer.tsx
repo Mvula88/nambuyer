@@ -32,7 +32,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "About us", href: "/about" },
       { label: "Help", href: "/#help" },
-      { label: "WhatsApp +264 81 321 4813", href: "https://wa.me/264813214813", external: true },
+      { label: "WhatsApp +264 83 673 0154", href: "https://wa.me/264836730154", external: true },
       { label: "info@nambuyer.com", href: "mailto:info@nambuyer.com", external: true },
       { label: "Facebook", href: "https://www.facebook.com/profile.php?id=100063598640071", external: true },
     ],
@@ -81,7 +81,7 @@ function useSignedIn() {
 
 const slimLinks: FooterLink[] = [
   { label: "Safety tips", href: "/safety" },
-  { label: "WhatsApp help", href: "https://wa.me/264813214813", external: true },
+  { label: "WhatsApp help", href: "https://wa.me/264836730154", external: true },
   { label: "info@nambuyer.com", href: "mailto:info@nambuyer.com", external: true },
   { label: "Terms", href: "/terms" },
   { label: "Privacy", href: "/privacy" },

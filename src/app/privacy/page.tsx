@@ -96,7 +96,7 @@ export default function PrivacyPage() {
       <Section title="Contact">
         <p>
           NamBuyer (Digital Wave Technologies cc t/a NamBuyer), operating online across Namibia · info@nambuyer.com ·
-          +264 81 321 4813
+          +264 83 673 0154
         </p>
       </Section>
     </LegalPage>

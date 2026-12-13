@@ -127,8 +127,8 @@ export default function AboutPage() {
             </p>
             <p className="mt-4">
               Questions? WhatsApp us on{" "}
-              <a href="https://wa.me/264813214813" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-semibold underline underline-offset-4">
-                +264 81 321 4813
+              <a href="https://wa.me/264836730154" target="_blank" rel="noopener noreferrer" className="text-brand-700 font-semibold underline underline-offset-4">
+                +264 83 673 0154
               </a>{" "}
               or email{" "}
               <a href="mailto:info@nambuyer.com" className="text-brand-700 font-semibold underline underline-offset-4">

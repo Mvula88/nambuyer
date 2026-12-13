@@ -9,4 +9,4 @@ export const bankDetails = {
 };
 
 // Where sellers can send proof of payment (shown next to the bank details)
-export const proofOfPaymentWhatsApp = "264813214813";
+export const proofOfPaymentWhatsApp = "264836730154";

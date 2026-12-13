@@ -113,7 +113,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="10. Contact">
-        <p>Questions or complaints: info@nambuyer.com or WhatsApp +264 81 321 4813.</p>
+        <p>Questions or complaints: info@nambuyer.com or WhatsApp +264 83 673 0154.</p>
       </Section>
     </LegalPage>
   );
