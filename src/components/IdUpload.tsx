@@ -1,0 +1,73 @@
+"use client";
+
+import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase-client";
+import { uploadPrivateDoc } from "@/lib/privateDocs";
+import { errorMessage } from "@/lib/utils";
+import DocPicker from "./DocPicker";
+
+/**
+ * True when the user has no ID on file yet. Making or accepting an offer needs an
+ * uploaded ID; it doesn't have to be checked yet (our team checks it afterwards).
+ */
+export function needsId(status: string | null | undefined) {
+  return status !== "pending" && status !== "verified";
+}
+
+/** Upload a photo of a Namibian ID or passport. Calls onDone once it is sent. */
+export default function IdUpload({
+  userId,
+  title,
+  reason,
+  rejected,
+  onDone,
+}: {
+  userId: string;
+  title: string;
+  reason: string;
+  /** The last ID sent could not be verified */
+  rejected?: boolean;
+  onDone: () => void;
+}) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const supabase = createClient();
+      for (const f of files) await uploadPrivateDoc(supabase, userId, f, "id_document");
+      setFiles([]);
+      onDone();
+    } catch (err) {
+      setError(errorMessage(err, "Upload failed. Please try again."));
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="space-y-3">
+      <p className="font-semibold text-stone-900 flex items-center gap-2 text-sm">
+        <ShieldCheck className="w-5 h-5 text-brand-600 shrink-0" />
+        {title}
+      </p>
+      <p className="text-sm text-stone-600">{reason}</p>
+      {rejected && <p className="text-sm text-red-600">We could not verify the last ID you sent. Please upload a clear photo.</p>}
+      <DocPicker files={files} onChange={setFiles} max={2} label="Add photo of your ID or passport" />
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {files.length > 0 && (
+        <button
+          type="button"
+          onClick={submit}
+          disabled={busy}
+          className="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:bg-stone-300"
+        >
+          {busy ? "Uploading..." : "Send ID"}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -93,14 +93,14 @@ export default function AdminListingDetailPage() {
       supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", l.seller_id),
       supabase
         .from("bids")
-        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location)")
+        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location, verification_status)")
         .eq("listing_id", id)
         .order("amount", { ascending: false }),
       supabase
         .from("private_documents")
         .select("*")
         .eq("listing_id", id)
-        .eq("doc_type", "registration")
+        .in("doc_type", ["registration", "vehicle_id"])
         .order("created_at", { ascending: false }),
       supabase.from("listing_requests").select("kind").eq("listing_id", id).eq("status", "pending").maybeSingle(),
       supabase
@@ -192,6 +192,14 @@ fetchData();
     fetchData();
   };
 
+  const askForDocuments = async () => {
+    setSaving(true);
+    setMessage("");
+    const { error } = await createClient().rpc("request_listing_documents", { p_listing: id });
+    setMessage(error ? `Failed: ${errorMessage(error)}` : "The seller was asked (on NamBuyer and by email) to add the missing documents.");
+    setSaving(false);
+  };
+
   // Save a new photo order; the first photo becomes the cover everywhere on the site
   const reorderPhotos = async (ids: string[]) => {
     if (!listing) return;
@@ -234,6 +242,14 @@ fetchData();
   const discount = discountPercent(listing);
   const damaged = listing.vehicle_status === "accident_damaged";
   const scrap = listing.vehicle_status === "end_of_life";
+  const registrationDocs = papers.filter((d) => d.doc_type === "registration");
+  const carCheckDocs = papers.filter((d) => d.doc_type === "vehicle_id");
+  // A car can't go live until both the papers and the car check photo are in
+  const missingDocs = [
+    registrationDocs.length === 0 && "registration certificate",
+    carCheckDocs.length === 0 && "car check photo (licence disc or VIN)",
+  ].filter(Boolean) as string[];
+  const canApprove = scrap || missingDocs.length === 0;
 
   return (
     <div>
@@ -423,13 +439,29 @@ fetchData();
               </button>
             )}
             {!scrap && listing.status !== "active" && listing.status !== "sold" && (
-              <button
-                onClick={() => setStatus("active")}
-                disabled={saving}
-                className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50"
-              >
-                Approve &amp; publish
-              </button>
+              <>
+                <button
+                  onClick={() => setStatus("active")}
+                  disabled={saving || !canApprove}
+                  className="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Approve &amp; publish
+                </button>
+                {!canApprove && (
+                  <div className="text-sm bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 space-y-2">
+                    <p>
+                      Can&apos;t approve yet. Missing: <strong>{missingDocs.join(" and ")}</strong>.
+                    </p>
+                    <button
+                      onClick={askForDocuments}
+                      disabled={saving}
+                      className="w-full py-2 rounded-lg bg-white border border-red-200 hover:bg-red-100 text-red-700 text-xs font-semibold disabled:opacity-50"
+                    >
+                      Ask the seller to add them
+                    </button>
+                  </div>
+                )}
+              </>
             )}
             {!scrap && listing.status !== "active" && listing.status !== "sold" && (
               <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
@@ -515,15 +547,51 @@ fetchData();
           )}
 
           <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
-            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Registration papers</h2>
-            <p className="text-xs text-stone-500">
-              Private: only admins and the seller can open these. Check that the name matches the seller, and the make,
-              model and VIN match the listing.
-            </p>
+            <h2 className="font-semibold text-stone-900 text-sm uppercase tracking-wider">Papers &amp; car check</h2>
+            <p className="text-xs text-stone-500">Private: only admins and the seller can open these.</p>
             <p className="text-sm">
               Status: <span className="font-medium">{papersLabels[listing.papers_status]}</span>
             </p>
-            <PrivateDocViewer docs={papers} />
+
+            <div>
+              <p className="text-xs font-semibold text-stone-700 mb-1.5">Registration certificate</p>
+              {registrationDocs.length ? (
+                <PrivateDocViewer docs={registrationDocs} />
+              ) : (
+                <p className="text-sm text-red-600">Not uploaded</p>
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-stone-700 mb-1.5">Car check photo (licence disc or VIN)</p>
+              {carCheckDocs.length ? (
+                <PrivateDocViewer docs={carCheckDocs} />
+              ) : (
+                <p className="text-sm text-red-600">Not uploaded</p>
+              )}
+            </div>
+
+            <details className="text-xs text-stone-600 bg-stone-50 rounded-xl p-3">
+              <summary className="font-semibold text-stone-700 cursor-pointer">What to check</summary>
+              <ol className="list-decimal pl-4 mt-2 space-y-1">
+                <li>
+                  It&apos;s the <strong>Registration Certificate</strong> (shows the owner&apos;s name and ID number), not the
+                  licence disc.
+                </li>
+                <li>The owner&apos;s name matches the seller ({listing.seller?.full_name || "—"}).</li>
+                <li>
+                  The <strong>VIN on the papers</strong> is the same as the VIN on the licence disc or car photo. If the
+                  car check photo shows the licence disc, the registration number should match too.
+                </li>
+                <li>Make, model and year on the papers match the listing and the car in the photos.</li>
+                <li>The vehicle status on the papers (used, rebuilt, etc.) matches what the seller chose.</li>
+              </ol>
+              <p className="mt-2 text-stone-500">
+                Tip: on a Mercedes, characters 4 to 6 of the VIN are the model series, so a C-Class VIN with 204 there
+                (e.g. WDD<strong>204</strong>…) is a W204 and 205 is a W205. If the papers and the car don&apos;t agree,
+                mark them Not valid.
+              </p>
+            </details>
+
             {papers.length > 0 && (
               <div className="flex gap-2">
                 {listing.papers_status !== "verified" && (

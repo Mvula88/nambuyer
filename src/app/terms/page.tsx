@@ -33,6 +33,7 @@ export default function TermsPage() {
             "You must be at least 18 years old and give true details.",
             "Keep your password private. You are responsible for what happens on your account.",
             "Do not run several accounts to mislead other users (for example, fake bidders).",
+            "Before you make or accept an offer, you must upload a photo of your Namibian ID or passport. Only NamBuyer staff see it.",
           ]}
         />
       </Section>
@@ -43,7 +44,7 @@ export default function TermsPage() {
             "You may only list a car that you own or that you are legally allowed to sell.",
             "Describe the car honestly, including all damage, rebuild history, known faults and whether it is drivable.",
             "Photos must be of the actual car being sold.",
-            "Upload clear registration papers when you list. Only NamBuyer staff see them, never buyers.",
+            "When you list, upload a clear photo of the registration certificate and a photo of the licence disc or VIN on the car. Only NamBuyer staff see them, never buyers.",
             "Do not list stolen cars, cars with false papers or tampered VIN or engine numbers, or cars under finance that you are not allowed to sell.",
             "When you accept an offer, you are expected to go ahead with the sale in good faith.",
           ]}

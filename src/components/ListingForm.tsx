@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase-client";
 import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/utils";
 import PhotoUploader from "./PhotoUploader";
 import DocPicker from "./DocPicker";
+import { CarCheckHelp, RegistrationHelp } from "./CarDocumentsHelp";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { uploadListingPhotos } from "@/lib/listingPhotos";
 import Link from "next/link";
@@ -45,7 +46,7 @@ const selectClass =
   "w-full bg-white border border-stone-300 rounded px-3 py-2.5 text-stone-900 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm appearance-none cursor-pointer";
 const labelClass = "block text-sm font-medium text-stone-700 mb-1";
 
-const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Ownership papers", "Price & how to sell"];
+const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Papers & car check", "Price & how to sell"];
 const TOTAL_STEPS = 6;
 
 function SelectWrapper({ children }: { children: React.ReactNode }) {
@@ -129,6 +130,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const [swap, setSwap] = useState<SwapValues>({ open_to_swap: false, swap_wants: "", swap_topup: "" });
   const [photos, setPhotos] = useState<File[]>([]);
   const [papers, setPapers] = useState<File[]>([]);
+  const [carCheck, setCarCheck] = useState<File[]>([]);
   const [ownerConfirmed, setOwnerConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -166,9 +168,11 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
       case 4:
         return photos.length >= (scrap ? 1 : 3);
       case 5:
-        // Scrap cars without papers can still be submitted; our team decides
-        if (scrap && formData.has_papers === "no") return ownerConfirmed;
-        return papers.length > 0 && ownerConfirmed;
+        // Every car needs a car check photo (licence disc or VIN), to match the papers to the car.
+        // Scrap cars without papers can still be submitted; our team decides.
+        if (!ownerConfirmed || carCheck.length === 0) return false;
+        if (scrap && formData.has_papers === "no") return true;
+        return papers.length > 0;
       case 6:
         if (canSwap && swap.open_to_swap && !swap.swap_topup) return false;
         return price > 0 && !!formData.location && (!formData.market_value || market > 0);
@@ -221,11 +225,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
 
       const photosFailed = await uploadListingPhotos(supabase, userId, listing.id, photos);
 
-      // Registration papers go to the private bucket (admins only)
+      // Registration papers and the car check photo go to the private bucket (admins only)
       let papersFailed = false;
-      for (const file of papers) {
+      const docs = [
+        ...papers.map((file) => ({ file, type: "registration" as const })),
+        ...carCheck.map((file) => ({ file, type: "vehicle_id" as const })),
+      ];
+      for (const { file, type } of docs) {
         try {
-          await uploadPrivateDoc(supabase, userId, file, "registration", listing.id);
+          await uploadPrivateDoc(supabase, userId, file, type, listing.id);
         } catch (err) {
           console.error("Papers upload error:", err);
           papersFailed = true;
@@ -620,26 +628,33 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         <div className="space-y-5">
           <div>
             <p className="text-sm text-stone-700">
-              Upload a clear photo of the car&apos;s <strong>registration certificate</strong> (NaTIS papers) showing your
-              name. This shows our team that you own the car.
+              We need two things to show that you own this car and that the papers belong to it.
             </p>
             {scrap ? (
-              <p className="text-sm text-stone-500 mt-2">
-                {formData.has_papers === "no"
-                  ? "You said you don't have the papers, so you can skip the upload. Our team will discuss it with you."
-                  : "Only our team sees this document."}
-              </p>
+              <p className="text-sm text-stone-500 mt-2">Only our team sees these.</p>
             ) : (
               <p className="text-sm text-stone-500 mt-2">
-                Buyers never see this document. Once we have checked it, your listing shows a{" "}
+                Buyers never see them. Once we have checked them, your listing shows a{" "}
                 <span className="font-medium text-brand-700">Papers checked</span> badge, which helps you sell faster.
               </p>
             )}
           </div>
 
-          {!(scrap && formData.has_papers === "no") && (
-            <DocPicker files={papers} onChange={setPapers} label="Add registration papers (photo or PDF)" />
-          )}
+          <div className="border border-stone-200 rounded-lg p-3 sm:p-4 space-y-3">
+            <RegistrationHelp />
+            {scrap && formData.has_papers === "no" ? (
+              <p className="text-sm text-stone-500">
+                You said you don&apos;t have the papers, so you can skip this. Our team will discuss it with you.
+              </p>
+            ) : (
+              <DocPicker files={papers} onChange={setPapers} label="Add registration certificate (photo or PDF)" />
+            )}
+          </div>
+
+          <div className="border border-stone-200 rounded-lg p-3 sm:p-4 space-y-3">
+            <CarCheckHelp />
+            <DocPicker files={carCheck} onChange={setCarCheck} max={2} photosOnly label="Add photo of licence disc or VIN" />
+          </div>
 
           <label className="flex items-start gap-2.5 text-sm text-stone-700 cursor-pointer bg-stone-50 border border-stone-200 rounded-lg p-3">
             <input
@@ -657,6 +672,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               .
             </span>
           </label>
+
+          {!canContinue() && (
+            <ul className="text-xs text-stone-500 list-disc pl-4 space-y-0.5">
+              <li className="list-none -ml-4">Still needed:</li>
+              {!(scrap && formData.has_papers === "no") && papers.length === 0 && <li>The registration certificate</li>}
+              {carCheck.length === 0 && <li>A photo of the licence disc or VIN</li>}
+              {!ownerConfirmed && <li>Tick the box above</li>}
+            </ul>
+          )}
         </div>
       )}
 

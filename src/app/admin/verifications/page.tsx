@@ -49,16 +49,16 @@ export default function AdminVerificationsPage() {
   const decide = async (p: Pending, verification_status: "verified" | "rejected") => {
     setMessage("");
     const { error } = await createClient().from("profiles").update({ verification_status }).eq("id", p.id);
-    setMessage(error ? `Failed: ${errorMessage(error)}` : `${p.full_name || "Seller"} ${verification_status === "verified" ? "verified" : "rejected"}.`);
+    setMessage(error ? `Failed: ${errorMessage(error)}` : `${p.full_name || "Member"} ${verification_status === "verified" ? "verified" : "rejected"}.`);
     load();
   };
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Seller verification</h1>
+        <h1 className="text-2xl font-bold text-stone-900">ID verification</h1>
         <p className="text-stone-500 text-sm mt-1">
-          Check the ID matches the name on the account, then call the phone number to confirm before approving.
+          Buyers and sellers upload their ID before making or accepting an offer. They can go ahead straight away, so check soon: the ID must match the name on the account. Call the phone number if anything looks off.
         </p>
       </div>
 
@@ -75,7 +75,7 @@ export default function AdminVerificationsPage() {
       {rows === null ? (
         <p className="text-stone-400">Loading...</p>
       ) : rows.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-400">No sellers waiting.</div>
+        <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-400">No IDs waiting.</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {rows.map((p) => (
@@ -99,7 +99,7 @@ export default function AdminVerificationsPage() {
                   onClick={() => decide(p, "verified")}
                   className="flex-1 py-2.5 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"
                 >
-                  Verify seller
+                  Verify ID
                 </button>
                 <button
                   onClick={() => decide(p, "rejected")}

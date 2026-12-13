@@ -21,8 +21,8 @@ export default function PrivacyPage() {
             <><strong>Listings:</strong> the car details, photos, price and location you add.</>,
             <><strong>Offers, bids and messages</strong> you send on NamBuyer.</>,
             <>
-              <strong>Ownership and identity documents:</strong> registration papers you upload for a listing, and your ID
-              if you ask to become a Verified seller.
+              <strong>Ownership and identity documents:</strong> the registration papers and the photo of the licence disc
+              or VIN you upload for a listing, and your ID, which we ask for before you make or accept an offer.
             </>,
             <>
               <strong>Payments for promotions:</strong> the payment reference and amount. We never see your card or bank
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           items={[
             "Everyone: your name as you entered it, your town, your listings and their photos, and badges such as Verified seller.",
             "The other person in a chat: the messages you send them.",
-            "Only you and NamBuyer staff: your email address, phone number, registration papers and ID documents. Documents are kept in private storage and are never shown to buyers.",
+            "Only you and NamBuyer staff: your email address, phone number, registration papers, licence disc or VIN photos, and ID documents. Documents are kept in private storage and are never shown to other members.",
           ]}
         />
         <p>We do not sell your personal information.</p>
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         <Bullets
           items={[
             "To run your account, show your listings and deliver your messages.",
-            "To check that sellers own the cars they list, and to prevent fraud.",
+            "To check that sellers own the cars they list, that buyers and sellers are who they say they are, and to prevent fraud.",
             "To send you notifications about offers, messages, saved-search matches and your listings. You can turn emails off under My account.",
             "To understand which advertising works and to improve NamBuyer.",
             "To meet legal obligations, for example if the police ask for information about fraud.",
@@ -71,7 +71,8 @@ export default function PrivacyPage() {
       <Section title="How long we keep it">
         <Bullets
           items={[
-            "Registration papers and ID documents: until the listing is sold or removed and any dispute is closed, and no longer than 12 months after that.",
+            "Registration papers and licence disc or VIN photos: until the listing is sold or removed and any dispute is closed, and no longer than 12 months after that.",
+            "ID documents: while your account is open, and no longer than 12 months after it is closed or after your last offer, whichever is later.",
             "Account, listing and message data: while your account is open. You can ask us to delete your account at any time.",
             "Payment records: as long as the law requires for tax and accounting.",
           ]}

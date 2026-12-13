@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Clock, FileWarning } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { errorMessage } from "@/lib/utils";
-import { PapersStatus } from "@/types";
+import { PapersStatus, PrivateDocument } from "@/types";
 import DocPicker from "./DocPicker";
+import { CarCheckHelp, RegistrationHelp } from "./CarDocumentsHelp";
 
-/** Seller's view of their registration papers on their own listing. */
+/**
+ * Seller's view of the private documents on their own listing: the registration
+ * certificate and the car check photo (licence disc or VIN). Lets them add what's missing.
+ */
 export default function PapersPanel({
   listingId,
   userId,
@@ -20,17 +24,34 @@ export default function PapersPanel({
   status: PapersStatus;
   onChanged: () => void;
 }) {
-  const [files, setFiles] = useState<File[]>([]);
+  const [have, setHave] = useState<{ registration: boolean; vehicle_id: boolean } | null>(null);
+  const [papers, setPapers] = useState<File[]>([]);
+  const [carCheck, setCarCheck] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    const { data } = await createClient().from("private_documents").select("doc_type").eq("listing_id", listingId);
+    const types = new Set((data as Pick<PrivateDocument, "doc_type">[] | null)?.map((d) => d.doc_type));
+    setHave({ registration: types.has("registration"), vehicle_id: types.has("vehicle_id") });
+  }, [listingId]);
+
+  useEffect(() => {
+    // Async fetch: state is set after the request resolves
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load, status]);
 
   const upload = async () => {
     setBusy(true);
     setError("");
     try {
       const supabase = createClient();
-      for (const f of files) await uploadPrivateDoc(supabase, userId, f, "registration", listingId);
-      setFiles([]);
+      for (const f of papers) await uploadPrivateDoc(supabase, userId, f, "registration", listingId);
+      for (const f of carCheck) await uploadPrivateDoc(supabase, userId, f, "vehicle_id", listingId);
+      setPapers([]);
+      setCarCheck([]);
+      await load();
       onChanged();
     } catch (err) {
       setError(errorMessage(err, "Upload failed. Please try again."));
@@ -46,10 +67,17 @@ export default function PapersPanel({
     );
   }
 
-  if (status === "submitted") {
+  if (!have) return null;
+
+  // After a rejection the seller may need to send either document again
+  const rejected = status === "rejected";
+  const askPapers = rejected || !have.registration;
+  const askCarCheck = rejected || !have.vehicle_id;
+
+  if (!askPapers && !askCarCheck) {
     return (
       <p className="flex items-center gap-2 text-sm text-stone-600">
-        <Clock className="w-4 h-4" /> Papers received. Our team will check them.
+        <Clock className="w-4 h-4" /> Papers and car check photo received. Our team will check them.
       </p>
     );
   }
@@ -58,19 +86,34 @@ export default function PapersPanel({
     <div className="space-y-3">
       <p className="flex items-start gap-2 text-sm text-amber-800">
         <FileWarning className="w-4 h-4 mt-0.5 shrink-0" />
-        {status === "rejected"
-          ? "We could not confirm your papers. Please upload a clear photo of the registration certificate showing your name."
-          : "Upload your registration papers so we can show buyers a Papers checked badge."}
+        {rejected
+          ? "We could not match your papers to this car. Please upload them again."
+          : askPapers && askCarCheck
+            ? "Please add your registration certificate and a car check photo so our team can approve your car."
+            : askPapers
+              ? "Please add your registration certificate so our team can approve your car."
+              : "Please add a car check photo so our team can match your papers to this car."}
       </p>
-      <DocPicker files={files} onChange={setFiles} label="Add registration papers" />
+      {askPapers && (
+        <div className="border border-stone-200 rounded-lg p-3 space-y-3">
+          <RegistrationHelp />
+          <DocPicker files={papers} onChange={setPapers} label="Add registration certificate" />
+        </div>
+      )}
+      {askCarCheck && (
+        <div className="border border-stone-200 rounded-lg p-3 space-y-3">
+          <CarCheckHelp />
+          <DocPicker files={carCheck} onChange={setCarCheck} max={2} photosOnly label="Add photo of licence disc or VIN" />
+        </div>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {files.length > 0 && (
+      {papers.length + carCheck.length > 0 && (
         <button
           onClick={upload}
           disabled={busy}
           className="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:bg-stone-300"
         >
-          {busy ? "Uploading..." : "Upload papers"}
+          {busy ? "Uploading..." : "Upload"}
         </button>
       )}
     </div>

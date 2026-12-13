@@ -12,6 +12,7 @@ import ShareButtons from "@/components/ShareButtons";
 import ReportListingButton from "@/components/ReportListingButton";
 import SafetyTips from "@/components/SafetyTips";
 import PapersPanel from "@/components/PapersPanel";
+import IdUpload, { needsId } from "@/components/IdUpload";
 import PhotosPanel from "@/components/PhotosPanel";
 import PromotePanel from "@/components/PromotePanel";
 import RemoveListingRequest from "@/components/RemoveListingRequest";
@@ -87,6 +88,9 @@ export default function ListingDetailPage() {
   const [request, setRequest] = useState<ListingRequest | null>(null);
 
   const isOwner = !!user && listing?.seller_id === user.id;
+  // Making or accepting an offer needs an ID on file (checked by our team afterwards)
+  const [idSent, setIdSent] = useState(false);
+  const needId = !!profile && needsId(profile.verification_status) && !idSent;
 
   const fetchListing = useCallback(async () => {
     const supabase = createClient();
@@ -105,7 +109,7 @@ export default function ListingDetailPage() {
     if (listing.seller_id === user.id || profile?.is_admin) {
       const { data } = await supabase
         .from("bids")
-        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location)")
+        .select("*, bidder:profiles!bids_bidder_id_fkey(full_name, location, verification_status)")
         .eq("listing_id", id)
         .order("amount", { ascending: false });
       setAllBids((data as BidWithBidder[]) || []);
@@ -279,10 +283,10 @@ fetchBids();
             </div>
           )}
 
-          {isOwner && papersFailed && listing.papers_status === "none" && (
+          {isOwner && papersFailed && listing.papers_status !== "verified" && (
             <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-3 text-sm">
-              Your car was submitted, but the registration papers did not upload. Please add them again under &quot;Your
-              listing&quot;.
+              Your car was submitted, but some of your papers did not upload. Please add them again under &quot;Your
+              listing&quot;. Our team can only approve your car once they are in.
             </div>
           )}
 
@@ -505,7 +509,22 @@ fetchBids();
                   </Link>
                 )}
 
-                {user && !isOwner && open && (
+                {user && !isOwner && open && needId && (
+                  <div className="mt-5 rounded-lg border border-stone-200 bg-stone-50 p-3 sm:p-4">
+                    <IdUpload
+                      userId={user.id}
+                      title={`Upload your ID to ${isAuction ? "bid" : "make an offer"}`}
+                      reason="To keep NamBuyer safe, everyone shows us their ID once before making an offer. You can make your offer as soon as it's sent. Our team checks it afterwards."
+                      rejected={profile?.verification_status === "rejected"}
+                      onDone={() => {
+                        setIdSent(true);
+                        setNotice(`Thank you. You can now ${isAuction ? "place your bid" : "make your offer"}.`);
+                      }}
+                    />
+                  </div>
+                )}
+
+                {user && !isOwner && open && !needId && (
                   <form onSubmit={placeBid} className="mt-5 space-y-3">
                     <label className="block text-sm font-medium text-stone-700">
                       {isAuction ? "Your bid" : "Make an offer"}
@@ -669,9 +688,21 @@ fetchBids();
                   <h2 className="font-semibold text-stone-900 mb-3 text-sm uppercase tracking-wider">
                     {isAuction ? "Bids" : "Offers"} received
                   </h2>
+                  {isOwner && listing.status === "active" && needId && allBids.some((b) => b.status === "pending") && (
+                    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:p-4">
+                      <IdUpload
+                        userId={user!.id}
+                        title="Upload your ID to accept an offer"
+                        reason="To keep buyers safe, every seller shows us their ID once before accepting an offer. You can accept as soon as it's sent. Our team checks it afterwards."
+                        rejected={profile?.verification_status === "rejected"}
+                        onDone={() => setIdSent(true)}
+                      />
+                    </div>
+                  )}
                   <OffersList
                     bids={allBids}
                     canRespond={isOwner && listing.status === "active"}
+                    canAccept={!needId}
                     onChanged={refresh}
                     chatLinks={chatLinks}
                   />

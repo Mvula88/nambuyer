@@ -5,10 +5,9 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { BadgeCheck, Clock, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
-import { uploadPrivateDoc } from "@/lib/privateDocs";
-import { conditionFilters, errorMessage, formatDate } from "@/lib/utils";
+import { conditionFilters, formatDate } from "@/lib/utils";
 import { Profile, SavedSearch } from "@/types";
-import DocPicker from "./DocPicker";
+import IdUpload from "./IdUpload";
 import { describeSearch } from "./SaveSearchButton";
 
 function searchHref(s: SavedSearch) {
@@ -98,62 +97,40 @@ export function EmailToggle({ user, profile }: { user: User; profile: Profile | 
   );
 }
 
-export function VerifySeller({ user, profile }: { user: User; profile: Profile | null }) {
+export function VerifyId({ user, profile }: { user: User; profile: Profile | null }) {
   const [status, setStatus] = useState(profile?.verification_status || "none");
-  const [files, setFiles] = useState<File[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
-  const submit = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const supabase = createClient();
-      for (const f of files) await uploadPrivateDoc(supabase, user.id, f, "id_document");
-      setFiles([]);
-      setStatus("pending");
-    } catch (err) {
-      setError(errorMessage(err, "Upload failed. Please try again."));
-    }
-    setBusy(false);
-  };
+  if (status === "verified" || status === "pending") {
+    return (
+      <div className="bg-white border border-stone-200 rounded-xl p-5 max-w-lg space-y-2">
+        <p className="font-semibold text-stone-900 flex items-center gap-2">
+          <BadgeCheck className="w-5 h-5 text-brand-600" />
+          Your ID
+        </p>
+        {status === "verified" ? (
+          <p className="text-sm text-brand-700">
+            Your ID is checked. You can make and accept offers{profile?.account_type === "seller" ? ", and your listings show the Verified seller badge" : ""}.
+          </p>
+        ) : (
+          <p className="text-sm text-stone-600 flex items-start sm:items-center gap-2">
+            <Clock className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
+            We received your ID, so you can already make and accept offers. Our team will check it and may call the phone
+            number on your profile.
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white border border-stone-200 rounded-xl p-5 max-w-lg space-y-3">
-      <p className="font-semibold text-stone-900 flex items-center gap-2">
-        <BadgeCheck className="w-5 h-5 text-brand-600" />
-        Verified seller badge
-      </p>
-
-      {status === "verified" ? (
-        <p className="text-sm text-brand-700">You are verified. Your listings show the Verified seller badge.</p>
-      ) : status === "pending" ? (
-        <p className="text-sm text-stone-600 flex items-start sm:items-center gap-2">
-          <Clock className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-          We received your ID. Our team will check it and may call the phone number on your profile.
-        </p>
-      ) : (
-        <>
-          <p className="text-sm text-stone-600">
-            Buyers trust verified sellers more. Upload a photo of your Namibian ID or passport. We check it against your
-            name and call your phone number to confirm.
-          </p>
-          {status === "rejected" && (
-            <p className="text-sm text-red-600">We could not verify the last ID you sent. Please upload a clear photo.</p>
-          )}
-          <DocPicker files={files} onChange={setFiles} max={2} label="Add photo of your ID" />
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          {files.length > 0 && (
-            <button
-              onClick={submit}
-              disabled={busy}
-              className="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold disabled:bg-stone-300"
-            >
-              {busy ? "Uploading..." : "Send for verification"}
-            </button>
-          )}
-        </>
-      )}
+    <div className="bg-white border border-stone-200 rounded-xl p-5 max-w-lg">
+      <IdUpload
+        userId={user.id}
+        title="Your ID"
+        reason="To keep NamBuyer safe, everyone uploads their Namibian ID or passport once before making or accepting an offer. We check it against your name and may call your phone number. Checked sellers get the Verified seller badge."
+        rejected={status === "rejected"}
+        onDone={() => setStatus("pending")}
+      />
     </div>
   );
 }

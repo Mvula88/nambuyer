@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { FileText, Lock, X } from "lucide-react";
 import { DOC_ACCEPT, docProblem } from "@/lib/utils";
+import { readIntoMemory } from "@/lib/listingPhotos";
 
 /** Pick one or more private documents (photos or PDF). Shows a private-file notice. */
 export default function DocPicker({
@@ -10,29 +11,44 @@ export default function DocPicker({
   onChange,
   max = 3,
   label = "Add photo or PDF",
+  photosOnly = false,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   max?: number;
   label?: string;
+  /** Only allow photos (no PDF), e.g. for a photo taken of the car */
+  photosOnly?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const [reading, setReading] = useState(false);
 
-  const add = (list: FileList | null) => {
+  const add = async (list: FileList | null) => {
     if (!list) return;
+    const picked = Array.from(list);
+    if (inputRef.current) inputRef.current.value = "";
     setError("");
     const next = [...files];
-    for (const f of Array.from(list)) {
-      const problem = docProblem(f);
+    setReading(true);
+    for (const f of picked) {
+      const problem = docProblem(f) || (photosOnly && f.type === "application/pdf" ? "Please upload a photo, not a PDF." : null);
       if (problem) {
         setError(problem);
         continue;
       }
-      if (next.length < max) next.push(f);
+      if (next.length >= max) break;
+      // Copy into memory now: some Android phones lose access to a picked file before
+      // the upload starts, and the upload then fails without reaching the server
+      const copy = await readIntoMemory(f);
+      if (!copy) {
+        setError("That file could not be opened. Try choosing it from your Gallery or Files app, or take a new photo.");
+        continue;
+      }
+      next.push(copy);
     }
+    setReading(false);
     onChange(next);
-    if (inputRef.current) inputRef.current.value = "";
   };
 
   return (
@@ -57,16 +73,24 @@ export default function DocPicker({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-2 w-full border-2 border-dashed border-stone-300 hover:border-brand-500 rounded-lg py-4 text-sm font-medium text-stone-600 hover:text-brand-700 transition-colors"
+          disabled={reading}
+          className="mt-2 w-full border-2 border-dashed border-stone-300 hover:border-brand-500 rounded-lg py-4 text-sm font-medium text-stone-600 hover:text-brand-700 transition-colors disabled:opacity-60"
         >
-          {label}
+          {reading ? "Adding..." : label}
         </button>
       )}
-      <input ref={inputRef} type="file" accept={DOC_ACCEPT} multiple className="hidden" onChange={(e) => add(e.target.files)} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={photosOnly ? "image/*" : DOC_ACCEPT}
+        multiple
+        className="hidden"
+        onChange={(e) => add(e.target.files)}
+      />
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       <p className="mt-2 flex items-start sm:items-center gap-1.5 text-xs text-stone-500">
         <Lock className="w-3.5 h-3.5 shrink-0 mt-px sm:mt-0" />
-        Private: only NamBuyer staff can see this. Buyers never see your documents.
+        Private: only NamBuyer staff can see this. Other members never see your documents.
       </p>
     </div>
   );

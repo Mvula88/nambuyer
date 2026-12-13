@@ -251,7 +251,9 @@ export const DOC_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif
 
 export function docProblem(file: File): string | null {
   if (file.size > MAX_DOC_BYTES) return "That file is bigger than 10 MB. Please take a smaller photo.";
-  if (!DOC_ACCEPT.split(",").includes(file.type)) return "Please upload a photo (JPG, PNG) or a PDF.";
+  // Some phones give HEIC photos no file type, so allow them by name too
+  if (!DOC_ACCEPT.split(",").includes(file.type) && !/\.(heic|heif)$/i.test(file.name))
+    return "Please upload a photo (JPG, PNG) or a PDF.";
   return null;
 }
 

@@ -185,7 +185,9 @@ export interface PrivateDocument {
   id: string;
   owner_id: string;
   listing_id: string | null;
-  doc_type: "registration" | "id_document";
+  /** registration: the NaTIS registration certificate. vehicle_id: photo of the licence disc
+   * on the windscreen or the VIN on the car, to match the papers to the car. */
+  doc_type: "registration" | "vehicle_id" | "id_document";
   file_path: string;
   created_at: string;
 }

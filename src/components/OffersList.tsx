@@ -7,17 +7,27 @@ import { errorMessage, formatCurrency, formatDateTime } from "@/lib/utils";
 import { Bid } from "@/types";
 import { BidStatusBadge } from "./StatusBadge";
 
-export type BidWithBidder = Bid & { bidder: { full_name: string; location: string | null } | null };
+export type BidWithBidder = Bid & {
+  bidder: { full_name: string; location: string | null; verification_status?: string } | null;
+};
+
+const idLabels: Record<string, { text: string; className: string }> = {
+  verified: { text: "ID checked", className: "text-brand-700" },
+  pending: { text: "ID sent", className: "text-stone-500" },
+};
 
 /** Seller's view of offers on a listing, with accept / decline buttons. */
 export default function OffersList({
   bids,
   canRespond,
+  canAccept = true,
   onChanged,
   chatLinks,
 }: {
   bids: BidWithBidder[];
   canRespond: boolean;
+  /** False until the seller has uploaded their ID (declining is still allowed) */
+  canAccept?: boolean;
   onChanged: () => void;
   /** Map of bidder id -> conversation id, to link to existing chats */
   chatLinks?: Record<string, string>;
@@ -53,6 +63,11 @@ export default function OffersList({
                 {bid.bidder?.full_name || "Buyer"}
                 {bid.bidder?.location ? ` · ${bid.bidder.location}` : ""} · {formatDateTime(bid.created_at)}
               </p>
+              {bid.bidder?.verification_status && idLabels[bid.bidder.verification_status] && (
+                <p className={`text-xs font-medium ${idLabels[bid.bidder.verification_status].className}`}>
+                  {idLabels[bid.bidder.verification_status].text}
+                </p>
+              )}
             </div>
             <BidStatusBadge status={bid.status} />
           </div>
@@ -62,7 +77,8 @@ export default function OffersList({
               <>
                 <button
                   onClick={() => respond(bid, true)}
-                  disabled={busy === bid.id}
+                  disabled={busy === bid.id || !canAccept}
+                  title={canAccept ? undefined : "Upload your ID first"}
                   className="px-4 py-2 lg:px-3 lg:py-1.5 rounded bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold disabled:opacity-50"
                 >
                   Accept

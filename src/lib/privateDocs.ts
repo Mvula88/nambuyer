@@ -15,7 +15,7 @@ export async function uploadPrivateDoc(
   docType: PrivateDocument["doc_type"],
   listingId: string | null = null
 ) {
-  // Keep documents sharper than car photos so the text stays readable (PDFs are left as they are)
+  // Keep documents sharper than car photos so the text (and VIN) stays readable. PDFs are left as they are.
   file = await compressImage(file, 2400, 0.85);
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const folder = listingId ? `${userId}/${listingId}` : `${userId}/id`;

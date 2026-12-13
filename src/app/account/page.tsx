@@ -8,7 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RequireLogin from "@/components/RequireLogin";
 import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
-import { EmailToggle, SavedSearches, VerifySeller } from "@/components/AccountExtras";
+import { EmailToggle, SavedSearches, VerifyId } from "@/components/AccountExtras";
 import { createClient } from "@/lib/supabase-client";
 import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns, statusLabels } from "@/lib/utils";
 import { Bid, Listing, ListingPhoto, ListingWithPhotos, Profile } from "@/types";
@@ -305,7 +305,7 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
         <div className="space-y-4">
           <ProfileForm user={user} profile={profile} />
           <EmailToggle user={user} profile={profile} />
-          {profile?.account_type === "seller" && <VerifySeller user={user} profile={profile} />}
+          <VerifyId user={user} profile={profile} />
         </div>
       )}
     </>

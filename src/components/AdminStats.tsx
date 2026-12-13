@@ -85,7 +85,7 @@ export default function AdminStats() {
   const todo = [
     { n: t.payments_to_confirm, label: "payments to confirm", href: "/admin/payments" },
     { n: t.open_reports, label: "open reports", href: "/admin/reports" },
-    { n: t.verifications_pending, label: "sellers to verify", href: "/admin/verifications" },
+    { n: t.verifications_pending, label: "IDs to check", href: "/admin/verifications" },
   ].filter((x) => x.n > 0);
   const maxSource = Math.max(1, ...stats.sources.map((s) => s.signups));
 
