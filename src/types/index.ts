@@ -187,6 +187,8 @@ export interface PrivateDocument {
   id: string;
   owner_id: string;
   listing_id: string | null;
+  /** Set for the car check photo of a car being stripped for parts */
+  parts_listing_id?: string | null;
   /** registration: the NaTIS registration certificate. vehicle_id: photo of the licence disc
    * on the windscreen or the VIN on the car, to match the papers to the car. selfie: taken
    * with the ID upload, so admins can compare the face with the ID photo. */
@@ -236,4 +238,55 @@ export interface ListingRequest {
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
+}
+
+// ---------- Car parts ----------
+
+export interface PartsListing {
+  id: string;
+  seller_id: string;
+  /** stripping: a car being stripped for parts. part: a single part. */
+  kind: "stripping" | "part";
+  make: string;
+  model: string;
+  /** Stripping car: both are the car's year. Single part: the years it fits. */
+  year_from: number | null;
+  year_to: number | null;
+  engine: string | null;
+  transmission: "manual" | "automatic" | null;
+  part_condition: "new" | "used_good" | "used_fair" | "damaged" | null;
+  description: string | null;
+  location: string;
+  contact_phone: string;
+  status: "pending" | "active" | "rejected" | "expired" | "closed" | "removed";
+  rejection_reason: string | null;
+  /** When the seller last confirmed the listing is still right */
+  checked_at: string;
+  reminded_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PartsItem {
+  id: string;
+  listing_id: string;
+  part_key: string;
+  label: string;
+  available: boolean;
+  /** null means "ask for a quote" */
+  price: number | null;
+  position: number;
+}
+
+export interface PartsPhoto {
+  id: string;
+  listing_id: string;
+  photo_url: string;
+  photo_path: string;
+  position: number;
+}
+
+export interface PartsListingFull extends PartsListing {
+  parts_items: PartsItem[];
+  parts_photos: PartsPhoto[];
 }

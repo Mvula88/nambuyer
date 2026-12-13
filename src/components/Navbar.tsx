@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { useHasAccount } from "@/lib/accountMemory";
 import { signOutToHome } from "@/lib/signOut";
+import { usePartsLive } from "@/lib/usePartsLive";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -16,6 +17,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [unreadNotifs, setUnreadNotifs] = useState(0);
+  const partsLive = usePartsLive();
 
   useEffect(() => {
     if (!user) return;
@@ -79,6 +81,8 @@ export default function Navbar() {
   const centerLink = "px-2 py-2 text-sm font-medium text-stone-600 hover:text-ink transition-colors";
   // Highlight the menu item for the page you're on, so it's clear where you are
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  // The Parts link appears once the Parts page has enough listings (admins see it straight away)
+  const showParts = partsLive || !!profile?.is_admin || isActive("/parts");
   const activeClass = (path: string) => (isActive(path) ? "text-ink font-semibold" : "");
   const mobileLinkClass =
     "block text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
@@ -102,6 +106,11 @@ export default function Navbar() {
             <Link href="/cars" className={`${centerLink} ${activeClass("/cars")}`} aria-current={isActive("/cars") ? "page" : undefined}>
               Browse cars
             </Link>
+            {showParts && (
+              <Link href="/parts" className={`${centerLink} ${activeClass("/parts")}`} aria-current={isActive("/parts") ? "page" : undefined}>
+                Parts
+              </Link>
+            )}
             {user ? (
               <>
                 {profile?.is_admin && (
@@ -178,6 +187,11 @@ export default function Navbar() {
             <Link href="/cars" className={`${mobileLinkClass} ${isActive("/cars") ? "bg-stone-100 text-ink" : ""}`}>
               Browse cars
             </Link>
+            {showParts && (
+              <Link href="/parts" className={`${mobileLinkClass} ${isActive("/parts") ? "bg-stone-100 text-ink" : ""}`}>
+                Car parts
+              </Link>
+            )}
             {user ? (
               <>
                 <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>

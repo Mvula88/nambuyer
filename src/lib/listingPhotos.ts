@@ -26,7 +26,9 @@ export async function uploadListingPhotos(
   userId: string,
   listingId: string,
   photos: File[],
-  firstPosition = 0
+  firstPosition = 0,
+  /** listing_photos for cars, parts_photos for the Parts section */
+  table: "listing_photos" | "parts_photos" = "listing_photos"
 ): Promise<number> {
   let failed = 0;
   for (let i = 0; i < photos.length; i++) {
@@ -51,7 +53,7 @@ export async function uploadListingPhotos(
       } = supabase.storage.from("car-photos").getPublicUrl(filePath);
 
       const { error: insertError } = await supabase
-        .from("listing_photos")
+        .from(table)
         .insert({ listing_id: listingId, photo_url: publicUrl, photo_path: filePath, position });
       if (insertError) {
         await supabase.storage.from("car-photos").remove([filePath]);

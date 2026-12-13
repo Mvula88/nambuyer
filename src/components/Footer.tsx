@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import SoldPageLink from "./SoldPageLink";
+import { usePartsLive } from "@/lib/usePartsLive";
 import { createClient } from "@/lib/supabase-client";
 
 type FooterLink = { label: string; href: string; external?: boolean };
@@ -141,6 +142,7 @@ export default function Footer() {
                   </li>
                 ))}
                 {col.title === "Sell" && <SoldPageLink className={linkClass} />}
+                {col.title === "Buy" && <PartsFooterLink className={linkClass} />}
               </ul>
             </div>
           ))}
@@ -173,5 +175,18 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Footer link to the Parts page, once it has enough listings. */
+function PartsFooterLink({ className }: { className?: string }) {
+  const live = usePartsLive();
+  if (!live) return null;
+  return (
+    <li>
+      <Link href="/parts" className={className}>
+        Car parts & stripping cars
+      </Link>
+    </li>
   );
 }

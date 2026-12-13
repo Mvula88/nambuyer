@@ -13,12 +13,14 @@ export async function uploadPrivateDoc(
   userId: string,
   file: File,
   docType: PrivateDocument["doc_type"],
-  listingId: string | null = null
+  listingId: string | null = null,
+  /** For the car check photo of a car being stripped for parts (instead of listingId) */
+  partsListingId: string | null = null
 ) {
   // Keep documents sharper than car photos so the text (and VIN) stays readable. PDFs are left as they are.
   file = await compressImage(file, 2400, 0.85);
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const folder = listingId ? `${userId}/${listingId}` : `${userId}/id`;
+  const folder = listingId || partsListingId ? `${userId}/${listingId || partsListingId}` : `${userId}/id`;
   const path = `${folder}/${docType}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type });
@@ -26,7 +28,7 @@ export async function uploadPrivateDoc(
 
   const { error: insertError } = await supabase
     .from("private_documents")
-    .insert({ owner_id: userId, listing_id: listingId, doc_type: docType, file_path: path });
+    .insert({ owner_id: userId, listing_id: listingId, ...(partsListingId ? { parts_listing_id: partsListingId } : {}), doc_type: docType, file_path: path });
   if (insertError) {
     await supabase.storage.from(BUCKET).remove([path]);
     throw insertError;

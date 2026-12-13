@@ -41,8 +41,9 @@ export default function PrivacyPage() {
         <Bullets
           items={[
             "Everyone: your name as you entered it, your town, your listings and their photos, and badges such as Verified seller.",
+            "Everyone, if you list car parts: the phone number you give on that parts listing, so buyers can WhatsApp or call you. It is removed from view when the listing closes.",
             "The other person in a chat: the messages you send them.",
-            "Only you and NamBuyer staff: your email address, phone number, registration papers, licence disc or VIN photos, ID documents and selfies. Documents are kept in private storage and are never shown to other members.",
+            "Only you and NamBuyer staff: your email address, the phone number on your account, registration papers, licence disc or VIN photos, ID documents and selfies. Documents are kept in private storage and are never shown to other members.",
           ]}
         />
         <p>We do not sell your personal information.</p>

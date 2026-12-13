@@ -61,6 +61,7 @@ export default function TermsPage() {
             "Only make offers or bids you intend to honour.",
             "Before paying, view the car, check that the registration papers match the seller and the car, and have it checked by a mechanic if you are unsure.",
             "Damaged and rebuilt cars may need repairs, a police clearance and a roadworthy certificate before they can be registered or driven on public roads. It is your responsibility to check this before you buy.",
+            "Car parts are arranged directly between buyer and seller by WhatsApp or phone. Check that the part fits your car, and pay only when you collect it. Sellers may only list parts they own, and cars they are allowed to strip.",
           ]}
         />
         <p>

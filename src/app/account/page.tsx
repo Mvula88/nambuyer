@@ -11,7 +11,8 @@ import StatusBadge, { BidStatusBadge } from "@/components/StatusBadge";
 import { EmailToggle, SavedSearches, VerifyId } from "@/components/AccountExtras";
 import { createClient } from "@/lib/supabase-client";
 import { errorMessage, formatCurrency, formatDate, listingTitle, namibianTowns, statusLabels } from "@/lib/utils";
-import { Bid, Listing, ListingPhoto, ListingWithPhotos, Profile } from "@/types";
+import { Bid, Listing, ListingPhoto, ListingWithPhotos, PartsListingFull, Profile } from "@/types";
+import { partsStatusColors, partsStatusLabels, partsTitle } from "@/lib/parts";
 
 type BidWithListing = Bid & {
   listing: (Pick<Listing, "id" | "year" | "make" | "model" | "status" | "asking_price"> & {
@@ -93,6 +94,76 @@ function MyListings({ user }: { user: User }) {
           </div>
         </Link>
       ))}
+    </div>
+  );
+}
+
+function MyParts({ user }: { user: User }) {
+  const [rows, setRows] = useState<PartsListingFull[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    createClient()
+      .from("parts_listings")
+      .select("*, parts_items(*), parts_photos(*)")
+      .eq("seller_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        setRows((data as PartsListingFull[]) || []);
+        setLoading(false);
+      });
+  }, [user.id]);
+
+  if (loading) return <p className="text-stone-400 text-sm">Loading...</p>;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-stone-500">Cars you&apos;re stripping and single parts you&apos;re selling.</p>
+        <Link href="/parts/new" className="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
+          List parts
+        </Link>
+      </div>
+      {rows.length === 0 ? (
+        <div className="text-center py-12 border border-dashed border-stone-200 rounded-xl bg-white">
+          <p className="text-stone-500">You haven&apos;t listed any parts yet.</p>
+        </div>
+      ) : (
+        rows.map((l) => {
+          const items = [...l.parts_items].sort((a, b) => a.position - b.position);
+          const cover = [...l.parts_photos].sort((a, b) => a.position - b.position)[0]?.photo_url;
+          return (
+            <Link
+              key={l.id}
+              href={`/parts/${l.id}`}
+              className="flex gap-3 sm:gap-4 bg-white border border-stone-200 rounded-xl p-3 hover:border-stone-300 transition-colors"
+            >
+              <div className="w-24 h-[72px] sm:w-28 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-stone-100">
+                {cover && <img src={cover} alt="" className="w-full h-full object-cover" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-col items-start gap-1 sm:flex-row sm:justify-between sm:gap-2">
+                  <p className="font-bold text-stone-900 truncate max-w-full sm:min-w-0">{partsTitle(l, items)}</p>
+                  <span className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded ${partsStatusColors[l.status]}`}>
+                    {partsStatusLabels[l.status]}
+                  </span>
+                </div>
+                <p className="text-xs text-stone-500 mt-1">
+                  {l.kind === "stripping" ? `Stripping car · ${items.filter((i) => i.available).length} parts available` : "Single part"} · listed{" "}
+                  {formatDate(l.created_at)}
+                </p>
+                {l.reminded_at && l.status === "active" && (
+                  <p className="text-xs text-amber-700 mt-1">Please confirm it&apos;s still available, or we hide it.</p>
+                )}
+                {l.status === "expired" && <p className="text-xs text-amber-700 mt-1">Hidden. Open it and tap &quot;Still available&quot;.</p>}
+                {(l.status === "rejected" || l.status === "removed") && l.rejection_reason && (
+                  <p className="text-xs text-red-600 mt-1">Reason: {l.rejection_reason}</p>
+                )}
+              </div>
+            </Link>
+          );
+        })
+      )}
     </div>
   );
 }
@@ -238,6 +309,7 @@ function ProfileForm({ user, profile }: { user: User; profile: Profile | null })
 
 const tabs = [
   { key: "listings", label: "My listings" },
+  { key: "parts", label: "My parts" },
   { key: "offers", label: "My offers" },
   { key: "searches", label: "Saved searches" },
   { key: "profile", label: "Profile" },
@@ -299,6 +371,7 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
       </div>
 
       {tab === "listings" && <MyListings user={user} />}
+      {tab === "parts" && <MyParts user={user} />}
       {tab === "offers" && <MyOffers user={user} />}
       {tab === "searches" && <SavedSearches user={user} />}
       {tab === "profile" && (
