@@ -24,10 +24,10 @@ export function RegistrationHelp() {
 }
 
 /** The car check photo: licence disc on the windscreen, or the VIN on the car. */
-export function CarCheckHelp() {
+export function CarCheckHelp({ title = "2. Car check photo" }: { title?: string }) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold text-stone-900">2. Car check photo</p>
+      <p className="text-sm font-semibold text-stone-900">{title}</p>
       <p className="text-sm text-stone-600">
         A photo of <strong>the licence disc on the windscreen</strong>, or of <strong>the VIN number on the car</strong>.
         We compare it with the papers to make sure they belong to this car.

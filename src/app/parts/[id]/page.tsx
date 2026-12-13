@@ -398,7 +398,7 @@ function PartsDetail() {
 
             {canManage && stripping && !hasCheck && (
               <div className="bg-white border border-amber-300 rounded-xl p-4 space-y-3">
-                <CarCheckHelp />
+                <CarCheckHelp title="Car check photo" />
                 <DocPicker files={newCheck} onChange={setNewCheck} max={2} photosOnly label="Add photo of licence disc or VIN" />
                 {newCheck.length > 0 && (
                   <button onClick={addCheck} disabled={busy} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg text-sm disabled:opacity-50">

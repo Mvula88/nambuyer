@@ -136,7 +136,7 @@ export default function PartsForm({ userId, defaultLocation }: { userId: string;
     if (!stripping && !partKey) missing.push("Which part it is");
     if (!stripping && partKey === "other" && partName.trim().length < 2) missing.push("The name of the part");
     if (!stripping && !condition) missing.push("The condition of the part");
-    if (stripping && picked.size + extras.length === 0) missing.push("At least one part the car still has");
+    if (stripping && picked.size + extras.length + (extraInput.trim().length >= 2 ? 1 : 0) === 0) missing.push("At least one part the car still has");
     if (photos.length < (stripping ? 2 : 1)) missing.push(stripping ? "At least 2 photos of the car" : "A photo of the part");
     if (stripping && carCheck.length === 0) missing.push("A photo of the licence disc or VIN");
     if (!location) missing.push("Your town");
@@ -180,6 +180,8 @@ export default function PartsForm({ userId, defaultLocation }: { userId: string;
               .filter((p) => picked.has(p.key))
               .map((p) => ({ part_key: p.key, label: p.label, price: usePrices ? toNumber(prices[p.key] || "") : null })),
             ...extras.map((x) => ({ part_key: "other", label: x.label, price: usePrices ? toNumber(x.price) : null })),
+            // A part typed in the box but not added with the Add button still counts
+            ...(extraInput.trim().length >= 2 ? [{ part_key: "other", label: extraInput.trim().slice(0, 60), price: null }] : []),
           ]
         : [
             {
@@ -467,7 +469,7 @@ export default function PartsForm({ userId, defaultLocation }: { userId: string;
 
           {stripping && (
             <div className={cardClass}>
-              <CarCheckHelp />
+              <CarCheckHelp title="Car check photo" />
               <p className="text-xs text-stone-500 -mt-1">
                 Thieves strip stolen cars for parts, so we check every stripping car before it goes live.
               </p>
