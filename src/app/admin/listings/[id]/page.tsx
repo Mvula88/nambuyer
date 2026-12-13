@@ -216,6 +216,29 @@ fetchData();
     }
   };
 
+  // Remove one photo from the listing and from storage. If it was the cover, the next photo takes its place.
+  const removePhoto = async (photoId: string) => {
+    if (!listing) return;
+    const photo = listing.listing_photos.find((p) => p.id === photoId);
+    if (!photo) return;
+    const last = listing.listing_photos.length === 1;
+    if (!confirm(last ? "Remove the only photo of this listing? Buyers will see no photos." : "Remove this photo from the listing? This can't be undone.")) {
+      return;
+    }
+    setPhotoSaving(true);
+    setMessage("");
+    const supabase = createClient();
+    const { error } = await supabase.from("listing_photos").delete().eq("id", photoId);
+    if (error) {
+      setMessage(`Failed: ${errorMessage(error)}`);
+    } else {
+      await supabase.storage.from("car-photos").remove([photo.photo_path]);
+      setListing({ ...listing, listing_photos: listing.listing_photos.filter((p) => p.id !== photoId) });
+      setMessage("Photo removed.");
+    }
+    setPhotoSaving(false);
+  };
+
   const deleteListing = async () => {
     if (!listing || !confirm("Permanently delete this listing, its photos, papers, offers and chats?")) return;
     const supabase = createClient();
@@ -250,6 +273,11 @@ fetchData();
     carCheckDocs.length === 0 && "car check photo (licence disc or VIN)",
   ].filter(Boolean) as string[];
   const canApprove = scrap || missingDocs.length === 0;
+  // For when the documents are in, just not in the right slots, and the admin is satisfied
+  const approveAnyway = () => {
+    if (!confirm(`Approve without the ${missingDocs.join(" and ")}? Only do this if you are satisfied the seller owns this car.`)) return;
+    setStatus("active");
+  };
 
   return (
     <div>
@@ -306,11 +334,12 @@ fetchData();
               {photoSaving && <span className="text-xs text-stone-400">Saving order…</span>}
             </div>
             <p className="text-xs text-stone-500 mb-4">
-              Drag to reorder, or tap the ☆ star to make a photo the cover. Changes save straight away.
+              Drag to reorder, tap the ☆ star to make a photo the cover, or tap × to remove one. Changes save straight away.
             </p>
             <SortablePhotoGrid
               photos={photos.map((p) => ({ id: p.id, src: p.photo_url }))}
               onReorder={reorderPhotos}
+              onRemove={removePhoto}
               onOpen={(pid) => setLightbox(photos.find((p) => p.id === pid)?.photo_url ?? null)}
               disabled={photoSaving}
               className="grid grid-cols-3 md:grid-cols-4 gap-2"
@@ -458,6 +487,13 @@ fetchData();
                       className="w-full py-2 rounded-lg bg-white border border-red-200 hover:bg-red-100 text-red-700 text-xs font-semibold disabled:opacity-50"
                     >
                       Ask the seller to add them
+                    </button>
+                    <button
+                      onClick={approveAnyway}
+                      disabled={saving}
+                      className="w-full py-1.5 text-xs font-medium text-stone-500 hover:text-stone-800 underline disabled:opacity-50"
+                    >
+                      Approve anyway
                     </button>
                   </div>
                 )}
