@@ -1,5 +1,9 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import SoldPageLink from "./SoldPageLink";
+import { createClient } from "@/lib/supabase-client";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -63,7 +67,57 @@ function FooterAnchor({ link }: { link: FooterLink }) {
   );
 }
 
+/** True once we know there is a session. Reads the stored session only, no network call. */
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  return signedIn;
+}
+
+const slimLinks: FooterLink[] = [
+  { label: "Safety tips", href: "/safety" },
+  { label: "WhatsApp help", href: "https://wa.me/264813214813", external: true },
+  { label: "info@nambuyer.com", href: "mailto:info@nambuyer.com", external: true },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
+];
+
+/** Signed-in users are using the app, not being sold on it: no marketing or SEO links. */
+function SlimFooter() {
+  return (
+    <footer className="bg-white border-t border-stone-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
+        <p>&copy; {new Date().getFullYear()} NamBuyer &middot; We connect buyers and sellers and don&apos;t own or guarantee the cars listed.</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+          {slimLinks.map((l) => (
+            <li key={l.label}>
+              {l.external ? (
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 md:py-0 hover:text-ink">
+                  {l.label}
+                </a>
+              ) : (
+                <Link href={l.href} className="inline-block py-1.5 md:py-0 hover:text-ink">
+                  {l.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}
+
+// The full footer is what the server renders, so search engines and signed-out
+// visitors always get it; signed-in users switch to the slim one after load.
 export default function Footer() {
+  const signedIn = useSignedIn();
+  if (signedIn) return <SlimFooter />;
   return (
     <footer className="bg-white border-t border-stone-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))]">
