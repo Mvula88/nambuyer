@@ -91,7 +91,7 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-stone-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-[72px]">
-          <Link href="/" className="flex items-center shrink-0">
+          <Link href={user ? "/cars" : "/"} className="flex items-center shrink-0">
             <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-10 md:h-14 w-auto" />
           </Link>
 
