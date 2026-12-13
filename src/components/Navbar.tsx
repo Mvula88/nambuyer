@@ -77,6 +77,9 @@ export default function Navbar() {
   };
 
   const centerLink = "px-2 py-2 text-sm font-medium text-stone-600 hover:text-ink transition-colors";
+  // Highlight the menu item for the page you're on, so it's clear where you are
+  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  const activeClass = (path: string) => (isActive(path) ? "text-ink font-semibold" : "");
   const mobileLinkClass =
     "block text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
 
@@ -96,6 +99,9 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden md:flex items-center gap-3">
+            <Link href="/cars" className={`${centerLink} ${activeClass("/cars")}`} aria-current={isActive("/cars") ? "page" : undefined}>
+              Browse cars
+            </Link>
             {user ? (
               <>
                 {profile?.is_admin && (
@@ -103,7 +109,7 @@ export default function Navbar() {
                     Admin
                   </Link>
                 )}
-                <Link href="/messages" className={`${centerLink} inline-flex items-center`}>
+                <Link href="/messages" className={`${centerLink} ${activeClass("/messages")} inline-flex items-center`}>
                   Messages
                   {unreadBadge}
                 </Link>
@@ -169,6 +175,9 @@ export default function Navbar() {
             className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-0.5"
             onClick={() => setMobileMenuOpen(false)}
           >
+            <Link href="/cars" className={`${mobileLinkClass} ${isActive("/cars") ? "bg-stone-100 text-ink" : ""}`}>
+              Browse cars
+            </Link>
             {user ? (
               <>
                 <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>
