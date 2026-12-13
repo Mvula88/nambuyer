@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
 import { friendlyAuthError } from "@/lib/authErrors";
+import { toast } from "sonner";
 import { consumeAuthLink } from "@/lib/authLink";
 import { MIN_PASSWORD } from "@/lib/utils";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
@@ -19,7 +20,6 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
   const [welcome, setWelcome] = useState(false);
 
   useEffect(() => {
@@ -40,20 +40,19 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     if (password.length < MIN_PASSWORD) {
-      setError(`Password must be at least ${MIN_PASSWORD} characters.`);
+      toast.error(`Password must be at least ${MIN_PASSWORD} characters.`);
       return;
     }
     if (password !== confirm) {
-      setError("The two passwords don't match.");
+      toast.error("The two passwords don't match.");
       return;
     }
     setSaving(true);
     const { error: updateError } = await createClient().auth.updateUser({ password });
     setSaving(false);
     if (updateError) {
-      setError(friendlyAuthError(updateError));
+      toast.error(friendlyAuthError(updateError));
       return;
     }
     setStage("done");
@@ -99,7 +98,6 @@ export default function ResetPasswordPage() {
       title={welcome ? "Welcome to NamBuyer" : "Choose a new password"}
       subtitle={welcome ? "Choose a password for your account" : "Enter a new password for your NamBuyer account"}
     >
-      {error && <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl mb-5 text-sm">{error}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>

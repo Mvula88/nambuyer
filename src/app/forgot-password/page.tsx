@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-client";
 import { friendlyAuthError } from "@/lib/authErrors";
+import { toast } from "sonner";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
 
@@ -11,17 +12,15 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
   const captcha = useCaptcha();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (captcha.pending) {
-      setError("Please wait for the security check to finish.");
+      toast.error("Please wait for the security check to finish.");
       return;
     }
     setLoading(true);
-    setError("");
 
     const { error: authError } = await createClient().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
@@ -31,7 +30,7 @@ export default function ForgotPasswordPage() {
     // Tokens work once: get a fresh one for "try again"
     captcha.reset();
     if (authError) {
-      setError(friendlyAuthError(authError));
+      toast.error(friendlyAuthError(authError));
       return;
     }
     setSent(true);
@@ -56,7 +55,6 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthCard title="Forgot your password?" subtitle="Enter your email and we'll send you a link to choose a new one">
-      {error && <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl mb-5 text-sm">{error}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>

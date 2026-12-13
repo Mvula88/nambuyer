@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
 import { friendlyAuthError } from "@/lib/authErrors";
+import { toast } from "sonner";
 import { namibianTowns, safeNext } from "@/lib/utils";
 import { rememberAccount } from "@/lib/accountMemory";
 import { getFirstTouch } from "@/lib/tracking";
@@ -21,7 +22,6 @@ function SignupForm() {
   const next = safeNext(searchParams.get("next"), asSeller ? "/sell" : "/cars");
   const [form, setForm] = useState({ full_name: "", phone: "", location: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [checkEmail, setCheckEmail] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const captcha = useCaptcha();
@@ -31,19 +31,18 @@ function SignupForm() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.password.length < MIN_PASSWORD) {
-      setError(`Password must be at least ${MIN_PASSWORD} characters.`);
+      toast.error(`Password must be at least ${MIN_PASSWORD} characters.`);
       return;
     }
     if (!agreed) {
-      setError("Please accept the Terms of Use and Privacy Policy.");
+      toast.error("Please accept the Terms of Use and Privacy Policy.");
       return;
     }
     if (captcha.pending) {
-      setError("Please wait for the security check to finish.");
+      toast.error("Please wait for the security check to finish.");
       return;
     }
     setLoading(true);
-    setError("");
 
     const { data, error: authError } = await createClient().auth.signUp({
       email: form.email,
@@ -62,7 +61,7 @@ function SignupForm() {
     });
 
     if (authError) {
-      setError(friendlyAuthError(authError));
+      toast.error(friendlyAuthError(authError));
       captcha.reset();
       setLoading(false);
       return;
@@ -105,7 +104,6 @@ function SignupForm() {
           : "Browse bargains, make offers and chat with sellers"
       }
     >
-      {error && <div className="bg-red-50 border border-red-200 text-red-600 p-3 rounded-xl mb-5 text-sm">{error}</div>}
 
       <form onSubmit={handleSignup} className="space-y-4">
         <div>

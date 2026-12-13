@@ -8,6 +8,7 @@ import RecoveryRedirect from "@/components/RecoveryRedirect";
 import { siteUrl } from "@/lib/utils";
 import { shareImage } from "@/lib/seo";
 import { barlowClass } from "@/lib/fonts";
+import { Toaster } from "sonner";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -58,6 +59,7 @@ export default function RootLayout({
         <MetaPixel />
         <RecoveryRedirect />
         {children}
+        <Toaster position="top-center" richColors closeButton toastOptions={{ className: barlowClass }} />
       </body>
     </html>
   );
