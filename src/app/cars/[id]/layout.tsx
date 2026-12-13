@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase-public";
-import { discountPercent, formatCurrency, isWriteoff, listingTitle, vehicleStatusLabels, writeoffLabels } from "@/lib/utils";
+import { discountPercent, formatCurrency, isWriteoff, listingTitle, natisLabels, vehicleStatusLabels, writeoffLabels } from "@/lib/utils";
 import { Listing, ListingPhoto } from "@/types";
 
 type Row = Pick<
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     discount ? `${discount}% below market.` : null,
     `${vehicleStatusLabels[l.vehicle_status]}, ${l.mileage.toLocaleString()} km, in ${l.location}.`,
     isWriteoff(l) && l.writeoff_status ? `${writeoffLabels[l.writeoff_status].label}.` : null,
-    l.natis_status === "deregistered" || l.natis_status === "rebuilt" ? `NaTIS: ${l.natis_status}.` : null,
+    l.natis_status === "deregistered" || l.natis_status === "rebuilt" ? `NaTIS: ${natisLabels[l.natis_status].label}.` : null,
     "Make an offer on NamBuyer.",
   ]
     .filter(Boolean)

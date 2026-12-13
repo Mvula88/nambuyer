@@ -48,7 +48,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
             <span className="bg-amber-500 text-white text-[11px] font-medium px-2 py-0.5 rounded">Deregistered</span>
           )}
           {listing.natis_status === "rebuilt" && (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Rebuilt</span>
+            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Built-up</span>
           )}
           {isWriteoff(listing) && (
             <span className="bg-stone-900/85 text-white text-[11px] font-medium px-2 py-0.5 rounded">Write-off</span>

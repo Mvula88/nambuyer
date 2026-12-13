@@ -126,7 +126,8 @@ export const conditionFilters: { value: string; status: Listing["vehicle_status"
 export const natisLabels: Record<NatisStatus, { label: string; hint: string }> = {
   new: { label: "New", hint: "Still registered to the first owner, who bought it new" },
   used: { label: "Used", hint: "Normal used registration (most used cars, local or imported)" },
-  rebuilt: { label: "Rebuilt", hint: "Repaired after an accident and re-registered as rebuilt" },
+  // Stored as "rebuilt", but NaTIS papers show a written-off car as "Built-up"
+  rebuilt: { label: "Built-up", hint: "Written off, repaired and registered again (papers say Built-up)" },
   deregistered: {
     label: "Deregistered",
     hint: "Removed from the NaTIS system, e.g. scrapped off or deregistered by a previous owner",
