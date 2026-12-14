@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Gavel, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Gavel, Lock, MapPin, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -114,14 +114,15 @@ export default function Home() {
 
         <section>
           <h2 className="text-[20px] md:text-[22px] font-bold text-ink mb-4">Cars near you</h2>
-          <ul className="flex flex-wrap gap-2.5">
+          <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
             {namibianTowns.slice(0, 12).map((t) => (
               <li key={t}>
                 <Link
                   href={`/cars?location=${encodeURIComponent(t)}`}
-                  className="inline-block rounded-full border border-stone-300 px-4 py-2.5 text-[15px] font-semibold text-ink hover:border-ink transition-colors"
+                  className="flex h-11 items-center gap-2 rounded-xl border border-stone-200 px-3.5 text-[14px] font-medium text-ink hover:border-ink transition-colors"
                 >
-                  {t}
+                  <MapPin className="w-4 h-4 shrink-0 text-stone-400" strokeWidth={1.75} aria-hidden />
+                  <span className="truncate">{t}</span>
                 </Link>
               </li>
             ))}
@@ -131,14 +132,14 @@ export default function Home() {
         {/* Help */}
         <section id="help" className="scroll-mt-28 max-w-3xl">
           <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Questions?</h2>
-          <div className="mt-5 divide-y divide-stone-200 border-y border-stone-200">
+          <div className="mt-3 divide-y divide-stone-200 border-y border-stone-200">
             {faqs.map((f) => (
-              <details key={f.q} className="group py-5">
-                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-ink">
+              <details key={f.q} className="group py-4">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-[15px] md:text-[16px] font-semibold text-ink">
                   {f.q}
                   <span className="text-brand-600 text-xl leading-none group-open:rotate-45 transition-transform">+</span>
                 </summary>
-                <p className="mt-3 text-stone-600">{f.a}</p>
+                <p className="mt-2 text-[14px] md:text-[15px] leading-relaxed text-stone-600">{f.a}</p>
               </details>
             ))}
           </div>
