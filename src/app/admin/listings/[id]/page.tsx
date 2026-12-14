@@ -23,6 +23,7 @@ import PrivateDocViewer from "@/components/PrivateDocViewer";
 import { deletePrivateDocs } from "@/lib/privateDocs";
 import StatusBadge from "@/components/StatusBadge";
 import SortablePhotoGrid from "@/components/SortablePhotoGrid";
+import PhotoViewer from "@/components/PhotoViewer";
 import OffersList, { BidWithBidder } from "@/components/OffersList";
 import { postListingToFacebook } from "../facebook-actions";
 
@@ -62,7 +63,7 @@ export default function AdminListingDetailPage() {
   const [bids, setBids] = useState<BidWithBidder[]>([]);
   const [papers, setPapers] = useState<PrivateDocument[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
@@ -345,7 +346,7 @@ fetchData();
               photos={photos.map((p) => ({ id: p.id, src: p.photo_url }))}
               onReorder={reorderPhotos}
               onRemove={removePhoto}
-              onOpen={(pid) => setLightbox(photos.find((p) => p.id === pid)?.photo_url ?? null)}
+              onOpen={(pid) => setLightbox(Math.max(0, photos.findIndex((p) => p.id === pid)))}
               disabled={photoSaving}
               className="grid grid-cols-3 md:grid-cols-4 gap-2"
             />
@@ -687,20 +688,13 @@ fetchData();
         </div>
       </div>
 
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-50 h-[100dvh] bg-black/90 flex items-center justify-center p-4 overscroll-contain"
-          onClick={() => setLightbox(null)}
-        >
-          <button
-            type="button"
-            aria-label="Close photo"
-            className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white text-2xl leading-none hover:bg-white/20"
-          >
-            &times;
-          </button>
-          <img src={lightbox} alt="" className="max-w-full max-h-full object-contain" />
-        </div>
+      {lightbox !== null && photos.length > 0 && (
+        <PhotoViewer
+          photos={photos.map((p) => p.photo_url)}
+          index={Math.min(lightbox, photos.length - 1)}
+          onIndexChange={setLightbox}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </div>
   );

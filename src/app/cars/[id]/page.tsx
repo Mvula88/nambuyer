@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, BadgeCheck, Info } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, ChevronLeft, ChevronRight, Info } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,6 +11,7 @@ import OffersList, { BidWithBidder } from "@/components/OffersList";
 import ShareButtons from "@/components/ShareButtons";
 import ReportListingButton from "@/components/ReportListingButton";
 import SafetyTips from "@/components/SafetyTips";
+import PhotoViewer, { arrowButtonClass, useSwipe } from "@/components/PhotoViewer";
 import PapersPanel from "@/components/PapersPanel";
 import IdUpload, { needsId } from "@/components/IdUpload";
 import PhotosPanel from "@/components/PhotosPanel";
@@ -77,6 +78,11 @@ export default function ListingDetailPage() {
   const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const photoCount = listing?.listing_photos.length ?? 0;
+  const prevPhoto = () => photoCount && setActivePhoto((i) => (i - 1 + photoCount) % photoCount);
+  const nextPhoto = () => photoCount && setActivePhoto((i) => (i + 1) % photoCount);
+  const mainSwipe = useSwipe(prevPhoto, nextPhoto);
   const [myBids, setMyBids] = useState<Bid[]>([]);
   const [allBids, setAllBids] = useState<BidWithBidder[]>([]);
   const [chatLinks, setChatLinks] = useState<Record<string, string>>({});
@@ -313,9 +319,11 @@ fetchBids();
                 can sit right under the photos instead of after all the details. */}
             <div className="contents lg:block lg:col-span-2 lg:space-y-6">
               <div className="order-1 bg-white rounded-xl border border-stone-200 overflow-hidden">
-                <div className="relative aspect-[16/10] bg-stone-100">
+                <div className="relative aspect-[16/10] bg-stone-100" {...mainSwipe}>
                   {photos[activePhoto] ? (
-                    <img src={photos[activePhoto].photo_url} alt={listingTitle(listing)} className="w-full h-full object-contain bg-stone-100" />
+                    <button type="button" onClick={() => setViewerOpen(true)} aria-label="Open photos full screen" className="block w-full h-full cursor-zoom-in">
+                      <img src={photos[activePhoto].photo_url} alt={listingTitle(listing)} className="w-full h-full object-contain bg-stone-100" draggable={false} />
+                    </button>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-stone-300">No photos</div>
                   )}
@@ -331,7 +339,29 @@ fetchBids();
                       )}
                     </div>
                   )}
+                  {photos.length > 1 && (
+                    <>
+                      <button type="button" onClick={prevPhoto} aria-label="Previous photo" className={`${arrowButtonClass} left-2 sm:left-3`}>
+                        <ChevronLeft className="w-6 h-6" />
+                      </button>
+                      <button type="button" onClick={nextPhoto} aria-label="Next photo" className={`${arrowButtonClass} right-2 sm:right-3`}>
+                        <ChevronRight className="w-6 h-6" />
+                      </button>
+                      <span className="absolute bottom-3 right-3 bg-black/55 text-white text-xs font-medium px-2 py-1 rounded">
+                        {activePhoto + 1} / {photos.length}
+                      </span>
+                    </>
+                  )}
                 </div>
+                {viewerOpen && photos.length > 0 && (
+                  <PhotoViewer
+                    photos={photos.map((p) => p.photo_url)}
+                    index={activePhoto}
+                    onIndexChange={setActivePhoto}
+                    onClose={() => setViewerOpen(false)}
+                    alt={listingTitle(listing)}
+                  />
+                )}
                 {photos.length > 1 && (
                   <div className="flex gap-2 p-2 sm:p-3 overflow-x-auto">
                     {photos.map((p, i) => (
