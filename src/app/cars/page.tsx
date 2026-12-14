@@ -1,37 +1,68 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SlidersHorizontal, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { cardGridClass } from "@/components/ListingCard";
+import CategoryBar from "@/components/CategoryBar";
 import { createClient } from "@/lib/supabase-client";
-import { carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns, natisLabels } from "@/lib/utils";
+import { bodyTypeLabels, carMakes, conditionFilters, discountPercent, featuredFirst, namibianTowns, natisLabels } from "@/lib/utils";
 import SaveSearchButton from "@/components/SaveSearchButton";
-import { ListingWithPhotos, NatisStatus } from "@/types";
+import { BodyType, ListingWithPhotos, NatisStatus } from "@/types";
 
-const filterClass =
-  "bg-white border border-stone-200 rounded-lg px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40";
+const bodyPlural: Record<BodyType, string> = {
+  car: "Cars",
+  bakkie: "Bakkies",
+  suv: "SUVs",
+  minibus: "Minibuses",
+  truck: "Trucks",
+  other: "Vehicles",
+};
+
+const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
+
+const chipBase =
+  "h-11 rounded-full border px-4 text-[15px] font-medium text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50";
+const chipClass = (on: boolean) => `${chipBase} ${on ? "border-brand-600 bg-brand-50" : "border-stone-300 bg-white hover:border-ink"}`;
+const panelSelect =
+  "w-full h-11 rounded-xl border border-stone-300 bg-white px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500/40";
 
 function BrowseCars() {
-  const searchParams = useSearchParams();
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const get = (k: string) => params.get(k) || "";
+
+  const q = get("q");
+  const make = get("make");
+  const condition = get("type");
+  const body = get("body") as BodyType | "";
+  const natis = get("natis");
+  const saleType = get("sale");
+  const location = get("location");
+  const maxPrice = get("max");
+  const dealsOnly = get("deals") === "1";
+  const swapOnly = get("swap") === "1";
+  const showSold = get("sold") === "1";
+  const hideWriteoffs = get("nowriteoff") === "1";
+  const sort = get("sort") || "newest";
+
   const [listings, setListings] = useState<ListingWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState(searchParams.get("q") || "");
-  const [make, setMake] = useState(searchParams.get("make") || "");
-  const [condition, setCondition] = useState(searchParams.get("type") || "");
-  const [saleType, setSaleType] = useState(searchParams.get("sale") || "");
-  const [location, setLocation] = useState(searchParams.get("location") || "");
-  const [dealsOnly, setDealsOnly] = useState(searchParams.get("deals") === "1");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [sort, setSort] = useState("newest");
-  const [showSold, setShowSold] = useState(false);
-  const [hideWriteoffs, setHideWriteoffs] = useState(false);
-  const [natis, setNatis] = useState(searchParams.get("natis") || "");
-  const [swapOnly, setSwapOnly] = useState(searchParams.get("swap") === "1");
-  // Phones: filters start collapsed so the results are visible straight away
-  const [showFilters, setShowFilters] = useState(false);
-  const activeFilters = [make, condition, natis, saleType, location, maxPrice, dealsOnly, hideWriteoffs, showSold, swapOnly].filter(Boolean).length;
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  /** Change one filter in the address; the page reloads the cars from it */
+  const setParam = (key: string, value: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (value) next.set(key, value);
+    else next.delete(key);
+    router.replace(`${pathname}${next.toString() ? `?${next}` : ""}`, { scroll: false });
+  };
+
+  const moreCount = [natis, saleType, condition, hideWriteoffs, showSold].filter(Boolean).length;
+  const anyFilter = [q, make, condition, body, natis, saleType, location, maxPrice, dealsOnly, swapOnly, showSold, hideWriteoffs].some(Boolean);
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -43,6 +74,7 @@ function BrowseCars() {
         .in("status", showSold ? ["active", "sold"] : ["active"]);
 
       if (make) query = query.eq("make", make);
+      if (body) query = query.eq("body_type", body);
       const conditionStatus = conditionFilters.find((c) => c.value === condition)?.status;
       if (conditionStatus) query = query.eq("vehicle_status", conditionStatus);
       if (dealsOnly) query = query.not("market_value", "is", null);
@@ -58,153 +90,181 @@ function BrowseCars() {
       else query = query.order("ranked_at", { ascending: false });
 
       const { data } = await query.limit(120);
-      const rows = (data as ListingWithPhotos[]) || [];
+      let rows = (data as ListingWithPhotos[]) || [];
+      if (sort === "discount") rows = [...rows].sort((a, b) => (discountPercent(b) ?? -1) - (discountPercent(a) ?? -1));
       // Paid "Featured" cars stay on top when sorting by newest
       setListings(sort === "newest" ? featuredFirst(rows) : rows);
       setLoading(false);
     };
     fetchListings();
-  }, [make, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs, natis, swapOnly]);
+  }, [make, body, condition, saleType, location, maxPrice, sort, showSold, dealsOnly, hideWriteoffs, natis, swapOnly]);
 
-  const term = search.trim().toLowerCase();
+  const term = q.trim().toLowerCase();
   const filtered = listings.filter(
     (l) =>
       (!term || `${l.year} ${l.make} ${l.model} ${l.color}`.toLowerCase().includes(term)) &&
       (!dealsOnly || discountPercent(l) !== null)
   );
 
-  return (
-    <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-4 sm:mb-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">Bargain & damaged cars</h1>
-          <p className="mt-1 text-stone-500 text-sm">Below-market deals from sellers across Namibia. Make an offer or bid.</p>
-        </div>
+  const what = make ? `${make} cars` : body ? bodyPlural[body] : "Cars";
+  const title = `${what} for sale in ${location || "Namibia"}`;
 
-        <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
-          <div className="col-span-2 flex gap-2 md:contents">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search model, year..."
-              className={`${filterClass} col-span-2 min-w-0 flex-1`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowFilters((v) => !v)}
-              aria-expanded={showFilters}
-              className="md:hidden shrink-0 px-4 rounded-lg border border-stone-300 bg-white text-sm font-semibold text-stone-900"
-            >
-              {showFilters ? "Hide filters" : `Filters${activeFilters ? ` (${activeFilters})` : ""}`}
-            </button>
-          </div>
-          <div className={showFilters ? "contents" : "hidden md:contents"}>
-            <select value={make} onChange={(e) => setMake(e.target.value)} className={filterClass}>
-              <option value="">All makes</option>
-              {carMakes.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <select value={condition} onChange={(e) => setCondition(e.target.value)} className={filterClass}>
+  return (
+    <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pb-20">
+      {/* Filter buttons */}
+      <div className="flex flex-wrap items-center gap-2.5 pb-5 border-b border-stone-200">
+        <button
+          type="button"
+          onClick={() => setMoreOpen((o) => !o)}
+          aria-expanded={moreOpen}
+          className={`${chipClass(moreCount > 0)} inline-flex items-center gap-2 rounded-xl font-semibold`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          Filters{moreCount ? ` (${moreCount})` : ""}
+        </button>
+        <label className="sr-only" htmlFor="f-make">Make</label>
+        <select id="f-make" value={make} onChange={(e) => setParam("make", e.target.value)} className={chipClass(!!make)}>
+          <option value="">Any make</option>
+          {carMakes.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="f-body">Body type</label>
+        <select id="f-body" value={body} onChange={(e) => setParam("body", e.target.value)} className={chipClass(!!body)}>
+          <option value="">Any body type</option>
+          {(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => (
+            <option key={b} value={b}>{bodyTypeLabels[b]}</option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="f-price">Max price</label>
+        <select id="f-price" value={maxPrice} onChange={(e) => setParam("max", e.target.value)} className={chipClass(!!maxPrice)}>
+          <option value="">Any price</option>
+          {priceSteps.map((p) => (
+            <option key={p} value={p}>Up to N${p.toLocaleString("en-US")}</option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor="f-town">Town</label>
+        <select id="f-town" value={location} onChange={(e) => setParam("location", e.target.value)} className={chipClass(!!location)}>
+          <option value="">All of Namibia</option>
+          {namibianTowns.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+        <button type="button" aria-pressed={dealsOnly} onClick={() => setParam("deals", dealsOnly ? "" : "1")} className={chipClass(dealsOnly)}>
+          Below market
+        </button>
+        <button type="button" aria-pressed={swapOnly} onClick={() => setParam("swap", swapOnly ? "" : "1")} className={chipClass(swapOnly)}>
+          Open to swaps
+        </button>
+        <div className="ml-auto flex items-center gap-2">
+          <label htmlFor="f-sort" className="text-[15px] text-stone-500">Sort</label>
+          <select
+            id="f-sort"
+            value={sort}
+            onChange={(e) => setParam("sort", e.target.value === "newest" ? "" : e.target.value)}
+            className={`${chipBase} rounded-xl border-stone-300 bg-white font-semibold`}
+          >
+            <option value="newest">Newest first</option>
+            <option value="discount">Biggest discount</option>
+            <option value="price_asc">Lowest price</option>
+            <option value="price_desc">Highest price</option>
+          </select>
+        </div>
+      </div>
+
+      {moreOpen && (
+        <div className="mt-4 rounded-2xl border border-stone-200 p-4 sm:p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="text-sm font-semibold text-ink">
+            Condition
+            <select value={condition} onChange={(e) => setParam("type", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
               <option value="">Any condition</option>
               {conditionFilters.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
+                <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </select>
-            <select value={natis} onChange={(e) => setNatis(e.target.value)} className={filterClass} aria-label="NaTIS status">
+          </label>
+          <label className="text-sm font-semibold text-ink">
+            NaTIS status
+            <select value={natis} onChange={(e) => setParam("natis", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
               <option value="">Any NaTIS status</option>
               {(Object.keys(natisLabels) as NatisStatus[])
                 .filter((n) => n !== "unknown")
                 .map((n) => (
-                  <option key={n} value={n}>
-                    NaTIS: {natisLabels[n].label}
-                  </option>
+                  <option key={n} value={n}>{natisLabels[n].label}</option>
                 ))}
             </select>
-            <select value={saleType} onChange={(e) => setSaleType(e.target.value)} className={filterClass}>
+          </label>
+          <label className="text-sm font-semibold text-ink">
+            How it&apos;s sold
+            <select value={saleType} onChange={(e) => setParam("sale", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
               <option value="">Offers & auctions</option>
               <option value="offers">Offers only</option>
               <option value="auction">Auctions only</option>
             </select>
-            <select value={location} onChange={(e) => setLocation(e.target.value)} className={filterClass}>
-              <option value="">All of Namibia</option>
-              {namibianTowns.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="Max price N$"
-              className={filterClass}
-            />
+          </label>
+          <div className="flex flex-col justify-end gap-2 text-[15px] text-ink">
+            <label className="flex items-center gap-2.5 cursor-pointer min-h-8">
+              <input type="checkbox" className="w-[18px] h-[18px] accent-brand-600" checked={hideWriteoffs} onChange={(e) => setParam("nowriteoff", e.target.checked ? "1" : "")} />
+              Hide write-offs
+            </label>
+            <label className="flex items-center gap-2.5 cursor-pointer min-h-8">
+              <input type="checkbox" className="w-[18px] h-[18px] accent-brand-600" checked={showSold} onChange={(e) => setParam("sold", e.target.checked ? "1" : "")} />
+              Show sold cars
+            </label>
           </div>
         </div>
+      )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 text-sm">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-stone-500">
-              {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
-            </p>
-            <SaveSearchButton
-              filters={{
-                make: make || null,
-                model: search.trim() || null,
-                max_price: maxPrice ? Number(maxPrice) : null,
-                location: location || null,
-                vehicle_status: conditionFilters.find((c) => c.value === condition)?.status || null,
-                natis_status: (natis as NatisStatus) || null,
-                sale_type: (saleType as "offers" | "auction") || null,
-              }}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className={`${showFilters ? "flex" : "hidden md:flex"} flex-wrap items-center gap-x-4 gap-y-2`}>
-              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-                <input type="checkbox" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
-                Below market only
-              </label>
-              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-                <input type="checkbox" checked={swapOnly} onChange={(e) => setSwapOnly(e.target.checked)} />
-                Open to swaps
-              </label>
-              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-                <input type="checkbox" checked={hideWriteoffs} onChange={(e) => setHideWriteoffs(e.target.checked)} />
-                Hide write-offs
-              </label>
-              <label className="flex items-center gap-2 text-stone-600 cursor-pointer">
-                <input type="checkbox" checked={showSold} onChange={(e) => setShowSold(e.target.checked)} />
-                Show sold
-              </label>
-            </div>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className={filterClass}>
-              <option value="newest">Newest first</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="price_desc">Price: high to low</option>
-            </select>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-6 mb-5">
+        <div>
+          <h1 className="text-2xl sm:text-[28px] font-bold text-ink">{title}</h1>
+          <p className="mt-1 text-[15px] text-stone-500">
+            {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
+            {term && !loading && <> matching &ldquo;{q.trim()}&rdquo;</>}
+            {" · "}Prices from private sellers. Every listing checked.
+          </p>
         </div>
-
-        {!loading && filtered.length === 0 ? (
-          <div className="text-center py-14 sm:py-20 border border-dashed border-stone-200 rounded-xl">
-            <p className="text-stone-500">No cars match your filters yet.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-            {filtered.map((l) => (
-              <ListingCard key={l.id} listing={l} />
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {anyFilter && (
+            <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink underline underline-offset-4">
+              <X className="w-4 h-4" /> Clear filters
+            </button>
+          )}
+          <SaveSearchButton
+            filters={{
+              make: make || null,
+              model: q.trim() || null,
+              max_price: maxPrice ? Number(maxPrice) : null,
+              location: location || null,
+              vehicle_status: conditionFilters.find((c) => c.value === condition)?.status || null,
+              natis_status: (natis as NatisStatus) || null,
+              sale_type: (saleType as "offers" | "auction") || null,
+            }}
+          />
+        </div>
       </div>
+
+      {!loading && filtered.length === 0 ? (
+        <div className="text-center py-14 sm:py-20 border border-dashed border-stone-300 rounded-2xl">
+          <p className="text-stone-500">No cars match your filters yet.</p>
+        </div>
+      ) : loading ? (
+        <div className={cardGridClass}>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i}>
+              <div className="aspect-square rounded-2xl bg-stone-100 animate-pulse" />
+              <div className="mt-3 h-4 w-3/4 rounded bg-stone-100 animate-pulse" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-stone-100 animate-pulse" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={cardGridClass}>
+          {filtered.map((l) => (
+            <ListingCard key={l.id} listing={l} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
@@ -213,6 +273,12 @@ export default function CarsPage() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
+      {/* Room for the fixed header (and its search bar on phones and tablets) */}
+      <div className="pt-[126px] md:pt-[142px] lg:pt-20">
+        <Suspense>
+          <CategoryBar />
+        </Suspense>
+      </div>
       <Suspense>
         <BrowseCars />
       </Suspense>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ListingWithPhotos } from "@/types";
-import { BadgeCheck } from "lucide-react";
+import SaveCarButton from "@/components/SaveCarButton";
 import {
   discountPercent,
   formatCurrency,
@@ -12,109 +12,107 @@ import {
   vehicleStatusLabels,
 } from "@/lib/utils";
 
+/** The one label shown on the photo: the most useful thing to know first. */
+function photoLabel(l: ListingWithPhotos, discount: number | null): { text: string; tone: "brand" | "red" | "plain" } | null {
+  if (isFeatured(l)) return { text: "Featured", tone: "brand" };
+  if (isUrgent(l)) return { text: "Urgent sale", tone: "red" };
+  if (discount) return { text: `${discount}% below market`, tone: "plain" };
+  if (l.sale_type === "auction") return { text: "Auction", tone: "plain" };
+  if (l.papers_status === "verified") return { text: "Papers checked", tone: "plain" };
+  if (l.open_to_swap && l.sale_type === "offers") return { text: "Open to swaps", tone: "plain" };
+  return null;
+}
+
+/** The grid every list of car cards uses: one big card per row on small phones, up to five on wide screens */
+export const cardGridClass =
+  "grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-9";
+
+const toneClass = {
+  brand: "bg-brand-600 text-white",
+  red: "bg-red-600 text-white",
+  plain: "bg-white text-ink",
+};
+
 export default function ListingCard({ listing }: { listing: ListingWithPhotos }) {
   const photo = [...(listing.listing_photos || [])].sort((a, b) => a.position - b.position)[0];
   const discount = discountPercent(listing);
   const sold = listing.status === "sold";
-  const featured = !sold && isFeatured(listing);
-  const urgent = !sold && isUrgent(listing);
+  const label = sold ? null : photoLabel(listing, discount);
+
+  // Condition and warnings go in the grey line, so buyers see them before they open the car
+  const facts = [
+    `${listing.mileage.toLocaleString()} km`,
+    listing.transmission === "automatic" ? "Auto" : "Manual",
+    listing.vehicle_status !== "used" ? vehicleStatusLabels[listing.vehicle_status] : null,
+    isWriteoff(listing) ? "Write-off" : null,
+    listing.natis_status === "deregistered" ? "Deregistered" : null,
+    listing.natis_status === "rebuilt" ? "Built-up" : null,
+  ].filter(Boolean);
 
   return (
-    <Link
-      href={`/cars/${listing.id}`}
-      className={`group block bg-white rounded-xl border overflow-hidden hover:shadow-sm transition-all ${
-        featured ? "border-brand-500 ring-1 ring-brand-500" : "border-stone-200 hover:border-stone-300"
-      }`}
-    >
-      <div className="relative aspect-[4/3] bg-stone-100">
-        {photo ? (
-          <img
-            src={photo.photo_url}
-            alt={listingTitle(listing)}
-            className={`w-full h-full object-cover ${sold ? "grayscale" : ""}`}
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">No photo</div>
-        )}
-        <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
-          {featured && (
-            <span className="bg-brand-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Featured</span>
+    <div className="group relative">
+      <Link href={`/cars/${listing.id}`} className="block">
+        <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-100">
+          {photo ? (
+            <img
+              src={photo.photo_url}
+              alt={listingTitle(listing)}
+              loading="lazy"
+              className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${sold ? "grayscale" : ""}`}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-stone-400 text-sm">No photo</div>
           )}
-          {urgent && <span className="bg-red-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">Urgent sale</span>}
-          {!sold && listing.open_to_swap && listing.sale_type === "offers" && (
-            <span className="bg-stone-900 text-lime-300 text-[11px] font-semibold px-2 py-0.5 rounded">Swap considered</span>
-          )}
-          {listing.natis_status === "deregistered" && (
-            <span className="bg-amber-500 text-white text-[11px] font-medium px-2 py-0.5 rounded">Deregistered</span>
-          )}
-          {listing.natis_status === "rebuilt" && (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Built-up</span>
-          )}
-          {isWriteoff(listing) && (
-            <span className="bg-stone-900/85 text-white text-[11px] font-medium px-2 py-0.5 rounded">Write-off</span>
-          )}
-          {listing.vehicle_status === "mechanical" && (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Mechanical issues</span>
-          )}
-          {listing.vehicle_status === "accident_damaged" && (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Damaged</span>
-          )}
-          {listing.sale_type === "auction" && (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-medium px-2 py-0.5 rounded">Auction</span>
-          )}
-          {discount && (
-            <span className="bg-fresh-300 text-brand-900 text-[11px] font-semibold px-2 py-0.5 rounded">
-              {discount}% below market
+          {label && (
+            <span
+              className={`absolute top-3 left-3 max-w-[calc(100%-4.5rem)] truncate text-[13px] font-semibold px-3 py-1.5 rounded-full shadow-sm ${toneClass[label.tone]}`}
+            >
+              {label.text}
             </span>
           )}
+          {sold && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/55">
+              <span className="text-ink text-sm font-bold tracking-widest bg-white px-3 py-1 rounded-full">SOLD</span>
+            </div>
+          )}
         </div>
-        {sold && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-            <span className="text-stone-900 text-sm font-semibold tracking-widest bg-white px-3 py-1 rounded">SOLD</span>
-          </div>
-        )}
-      </div>
 
-      <div className="p-4">
-        <h3 className="font-semibold text-stone-900 truncate">{listingTitle(listing)}</h3>
-        {listing.papers_status === "verified" && (
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand-700">
-            <BadgeCheck className="w-3.5 h-3.5" />
-            Papers checked
-          </p>
-        )}
-        <p className="text-xs text-stone-500 mt-0.5">
-          {listing.mileage.toLocaleString()} km · {listing.transmission} · {listing.location}
-        </p>
-
-        <div className="mt-3 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-display text-lg font-bold text-stone-900 tabular-nums">{formatCurrency(listing.asking_price)}</p>
-            {listing.market_value && discount && (
-              <p className="text-xs text-stone-400 line-through">{formatCurrency(listing.market_value)}</p>
-            )}
+        <div className="mt-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="font-bold text-ink truncate">{listingTitle(listing)}</h3>
+            <span className="shrink-0 text-sm text-stone-500">{listing.location}</span>
           </div>
-          <div className="text-right text-xs text-stone-500">
-            {listing.sale_type === "auction" ? (
-              <>
-                {listing.highest_bid ? (
-                  <p className="font-semibold text-stone-900">Top bid {formatCurrency(listing.highest_bid)}</p>
-                ) : (
-                  <p>No bids yet</p>
-                )}
-                {listing.auction_ends_at && <p>{timeLeft(listing.auction_ends_at)}</p>}
-              </>
-            ) : (
-              <>
-                <p>{vehicleStatusLabels[listing.vehicle_status]}</p>
-                <p>
-                  {listing.bid_count} offer{listing.bid_count === 1 ? "" : "s"}
-                </p>
-              </>
-            )}
-          </div>
+          <p className="mt-0.5 text-[15px] text-stone-500 truncate">{facts.join(" · ")}</p>
+          {listing.sale_type === "auction" ? (
+            <p className="mt-1.5 text-[15px] text-ink">
+              {listing.highest_bid ? (
+                <>
+                  <span className="font-bold tabular-nums">{formatCurrency(listing.highest_bid)}</span>{" "}
+                  <span className="text-stone-500">top bid</span>
+                </>
+              ) : (
+                <>
+                  <span className="font-bold tabular-nums">{formatCurrency(listing.asking_price)}</span>{" "}
+                  <span className="text-stone-500">· no bids yet</span>
+                </>
+              )}
+              {listing.auction_ends_at && !sold && <span className="text-stone-500"> · {timeLeft(listing.auction_ends_at)}</span>}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-ink">
+              <span className="font-bold tabular-nums">{formatCurrency(listing.asking_price)}</span>
+              {listing.market_value && discount && (
+                <>
+                  {" "}
+                  <span className="text-sm text-stone-500 line-through tabular-nums">{formatCurrency(listing.market_value)}</span>{" "}
+                  <span className="text-sm font-bold text-brand-700">-{discount}%</span>
+                </>
+              )}
+            </p>
+          )}
         </div>
-      </div>
-    </Link>
+      </Link>
+      {!sold && <SaveCarButton listingId={listing.id} className="absolute top-1.5 right-1.5" />}
+    </div>
   );
 }

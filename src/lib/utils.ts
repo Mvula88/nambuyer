@@ -1,4 +1,4 @@
-import { BidStatus, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, SwapTopup, WriteoffStatus } from "@/types";
+import { BidStatus, BodyType, DamageType, EditableListingField, Listing, ListingStatus, NatisStatus, RemovalReason, ReportReason, SwapTopup, WriteoffStatus } from "@/types";
 import { friendlyAuthError } from "@/lib/authErrors";
 
 export const namibianTowns = [
@@ -122,6 +122,16 @@ export const conditionFilters: { value: string; status: Listing["vehicle_status"
   { value: "mechanical", status: "mechanical", label: "Mechanical issues / breakdown" },
   { value: "damaged", status: "accident_damaged", label: "Accident-damaged" },
 ];
+
+/** Body types, in the order the forms and the category row show them */
+export const bodyTypeLabels: Record<BodyType, string> = {
+  car: "Car (sedan or hatchback)",
+  bakkie: "Bakkie",
+  suv: "SUV",
+  minibus: "Minibus or van",
+  truck: "Truck",
+  other: "Other",
+};
 
 /** Registration status on the NaTIS system (separate from the car's condition). */
 export const natisLabels: Record<NatisStatus, { label: string; hint: string }> = {
@@ -316,6 +326,7 @@ export const editableFieldLabels: Record<EditableListingField, string> = {
   open_to_swap: "Open to swaps",
   swap_wants: "Would swap for",
   swap_topup: "Swap top-up",
+  body_type: "Body type",
 };
 
 /** Swap top-up, worded for buyers (the seller chose it from their side). */
@@ -347,6 +358,8 @@ export function formatListingField(field: EditableListingField, value: unknown):
       return writeoffLabels[value as WriteoffStatus]?.label ?? String(value);
     case "damage_type":
       return damageTypeLabels[value as DamageType] ?? String(value);
+    case "body_type":
+      return bodyTypeLabels[value as BodyType] ?? String(value);
     case "transmission":
     case "fuel_type":
     case "condition":

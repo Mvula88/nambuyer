@@ -337,6 +337,9 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
           <Link href="/messages" className="flex-1 sm:flex-none text-center px-4 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-medium hover:bg-stone-50">
             Messages
           </Link>
+          <Link href="/account/saved" className="flex-1 sm:flex-none text-center px-4 py-2.5 rounded-lg border border-stone-300 bg-white text-sm font-medium hover:bg-stone-50">
+            Saved cars
+          </Link>
           <Link href="/sell" className="flex-1 sm:flex-none text-center px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
             List a car
           </Link>

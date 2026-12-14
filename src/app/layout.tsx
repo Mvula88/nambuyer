@@ -7,7 +7,7 @@ import MetaPixel from "@/components/MetaPixel";
 import RecoveryRedirect from "@/components/RecoveryRedirect";
 import { siteUrl } from "@/lib/utils";
 import { shareImage } from "@/lib/seo";
-import { barlowClass } from "@/lib/fonts";
+import { fontClass } from "@/lib/fonts";
 import { Toaster } from "sonner";
 
 const geistMono = Geist_Mono({
@@ -53,13 +53,13 @@ export default function RootLayout({
         </Script>
       </head>
       <body
-        className={`${barlowClass} ${geistMono.variable} antialiased`}
+        className={`${fontClass} ${geistMono.variable} antialiased`}
       >
         <FirstTouchTracker />
         <MetaPixel />
         <RecoveryRedirect />
         {children}
-        <Toaster position="top-center" richColors closeButton toastOptions={{ className: barlowClass }} />
+        <Toaster position="top-center" richColors closeButton toastOptions={{ className: fontClass }} />
       </body>
     </html>
   );

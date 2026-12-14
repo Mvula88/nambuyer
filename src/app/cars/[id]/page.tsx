@@ -21,6 +21,7 @@ import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { authHref, useHasAccount } from "@/lib/accountMemory";
 import {
+  bodyTypeLabels,
   auctionEnded,
   damageTypeLabels,
   discountPercent,
@@ -383,6 +384,7 @@ fetchBids();
                   <Spec label="Make" value={listing.make} />
                   <Spec label="Model" value={listing.model} />
                   <Spec label="Year" value={listing.year} />
+                  {listing.body_type && <Spec label="Body type" value={bodyTypeLabels[listing.body_type]} />}
                   <Spec label="Mileage" value={`${listing.mileage.toLocaleString()} km`} />
                   <Spec label="Color" value={listing.color} />
                   <Spec label="Transmission" value={listing.transmission} />

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ListingCard from "@/components/ListingCard";
+import ListingCard, { cardGridClass } from "@/components/ListingCard";
 import { createPublicClient } from "@/lib/supabase-public";
 import { featuredFirst, makeSlugs, townSlugs } from "@/lib/utils";
 import { ListingWithPhotos } from "@/types";
@@ -48,7 +48,7 @@ export default async function SeoLandingPage({ kind, name }: { kind: "make" | "t
               </Link>
             </div>
           ) : (
-            <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className={`mt-6 sm:mt-8 ${cardGridClass}`}>
               {listings.map((l) => (
                 <ListingCard key={l.id} listing={l} />
               ))}

@@ -10,14 +10,15 @@ import { CarCheckHelp, RegistrationHelp } from "./CarDocumentsHelp";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import { uploadListingPhotos } from "@/lib/listingPhotos";
 import Link from "next/link";
-import { natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
-import { Listing, NatisStatus, WriteoffStatus } from "@/types";
+import { bodyTypeLabels, natisLabels, needsWriteoffStatus, writeoffLabels } from "@/lib/utils";
+import { BodyType, Listing, NatisStatus, WriteoffStatus } from "@/types";
 import { trackPixel } from "@/lib/metaPixel";
 import SwapFields, { SwapValues, swapPayload } from "@/components/SwapFields";
 
 interface FormData {
   make: string;
   model: string;
+  body_type: string;
   year: string;
   mileage: string;
   color: string;
@@ -106,6 +107,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const [formData, setFormData] = useState<FormData>({
     make: "",
     model: "",
+    body_type: "",
     year: "",
     mileage: "",
     color: "",
@@ -155,7 +157,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   const canContinue = () => {
     switch (step) {
       case 1:
-        return !!(formData.make && formData.model && formData.year);
+        return !!(formData.make && formData.model && formData.body_type && formData.year);
       case 2:
         return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
       case 3:
@@ -195,6 +197,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           seller_id: userId,
           make: formData.make,
           model: formData.model,
+          body_type: formData.body_type,
           year: parseInt(formData.year),
           mileage: parseInt(formData.mileage),
           color: formData.color,
@@ -307,6 +310,20 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
               placeholder="e.g. Hilux, Polo, X5"
               className={inputClass}
             />
+          </div>
+
+          <div>
+            <label className={labelClass}>Body type</label>
+            <SelectWrapper>
+              <select value={formData.body_type} onChange={(e) => updateField("body_type", e.target.value)} className={selectClass}>
+                <option value="">Select body type</option>
+                {(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => (
+                  <option key={b} value={b}>
+                    {bodyTypeLabels[b]}
+                  </option>
+                ))}
+              </select>
+            </SelectWrapper>
           </div>
 
           <div>

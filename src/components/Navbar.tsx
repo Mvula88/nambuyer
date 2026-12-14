@@ -1,19 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { Bell, Menu, X } from "lucide-react";
+import { Suspense, useState, useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Bell, Heart, Menu, Search, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
-import { useHasAccount } from "@/lib/accountMemory";
 import { signOutToHome } from "@/lib/signOut";
 import { usePartsLive } from "@/lib/usePartsLive";
+import { conditionFilters } from "@/lib/utils";
+
+const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
+
+/** Rounded search bar: make or model, condition, max price. Sends you to Browse cars. */
+function SearchPill({ compact = false }: { compact?: boolean }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const onCars = pathname === "/cars";
+  const [q, setQ] = useState(onCars ? params.get("q") || "" : "");
+  const [type, setType] = useState(onCars ? params.get("type") || "" : "");
+  const [max, setMax] = useState(onCars ? params.get("max") || "" : "");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next = new URLSearchParams(onCars ? params.toString() : "");
+    const put = (k: string, v: string) => (v.trim() ? next.set(k, v.trim()) : next.delete(k));
+    put("q", q);
+    put("type", type);
+    put("max", max);
+    router.push(`/cars${next.toString() ? `?${next}` : ""}`);
+  };
+
+  const field = "block w-full border-0 bg-transparent p-0 text-[15px] font-normal text-ink placeholder-stone-500 focus:outline-none focus:ring-0";
+
+  if (compact) {
+    return (
+      <form onSubmit={submit} role="search" className="flex items-center gap-2 rounded-full border border-stone-300 bg-white pl-4 pr-1.5 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.07)]">
+        <Search className="w-4 h-4 shrink-0 text-stone-500" aria-hidden />
+        <label className="sr-only" htmlFor="nav-search-m">Search cars</label>
+        <input id="nav-search-m" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search make or model" className={`${field} min-w-0 flex-1`} />
+        <button type="submit" className="shrink-0 rounded-full bg-brand-600 px-4 h-9 text-sm font-semibold text-white">Search</button>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} role="search" className="flex items-center rounded-full border border-stone-300 bg-white py-1.5 pr-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+      <label className="flex-1 min-w-0 px-6 text-[13px] font-bold text-ink">
+        Make or model
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Hilux, Polo" className={field} />
+      </label>
+      <label className="w-40 shrink-0 border-l border-stone-200 px-5 text-[13px] font-bold text-ink">
+        Condition
+        <select value={type} onChange={(e) => setType(e.target.value)} className={`${field} cursor-pointer ${type ? "" : "text-stone-500"}`}>
+          <option value="">Any condition</option>
+          {conditionFilters.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="w-36 shrink-0 border-l border-stone-200 px-5 text-[13px] font-bold text-ink">
+        Max price
+        <select value={max} onChange={(e) => setMax(e.target.value)} className={`${field} cursor-pointer ${max ? "" : "text-stone-500"}`}>
+          <option value="">Any price</option>
+          {priceSteps.map((p) => (
+            <option key={p} value={p}>N${p.toLocaleString("en-US")}</option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" aria-label="Search cars" className="shrink-0 w-12 h-12 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center transition-colors">
+        <Search className="w-5 h-5" strokeWidth={2.5} />
+      </button>
+    </form>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
+  const [accountOpen, setAccountOpen] = useState(false);
   const { user, profile } = useAuth();
-  const hasAccount = useHasAccount();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [unreadNotifs, setUnreadNotifs] = useState(0);
@@ -75,100 +141,144 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     setMobileMenuOpen(false);
+    setAccountOpen(false);
     await signOutToHome();
   };
 
-  const centerLink = "px-2 py-2 text-sm font-medium text-stone-600 hover:text-ink transition-colors";
+  // Close the account menu on Escape or a click outside it
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAccountOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-account-menu]")) setAccountOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
+  }, [accountOpen]);
+
   // Highlight the menu item for the page you're on, so it's clear where you are
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   // The Parts link appears once the Parts page has enough listings (admins see it straight away)
   const showParts = partsLive || !!profile?.is_admin || isActive("/parts");
-  const activeClass = (path: string) => (isActive(path) ? "text-ink font-semibold" : "");
+  // Home and Browse cars show the search bar on phones too
+  const mobileSearch = pathname === "/" || pathname === "/cars";
+  const menuItem = "flex items-center justify-between px-4 py-3 text-[15px] text-ink hover:bg-stone-100 transition-colors";
   const mobileLinkClass =
-    "block text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
-
-  const unreadBadge =
-    unread > 0 ? (
-      <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold">
-        {unread}
+    "flex items-center text-stone-700 hover:text-ink py-3 px-3 rounded-lg text-[15px] font-medium hover:bg-stone-100 transition-colors";
+  const badge = (n: number) =>
+    n > 0 ? (
+      <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-brand-600 text-white text-[11px] font-bold">
+        {n > 9 ? "9+" : n}
       </span>
     ) : null;
 
+  const menuLinks = (
+    <>
+      <Link href="/cars" className={menuItem}>Browse cars</Link>
+      {showParts && <Link href="/parts" className={menuItem}>Car parts</Link>}
+      {user ? (
+        <>
+          <Link href="/messages" className={menuItem}>Messages {badge(unread)}</Link>
+          <Link href="/notifications" className={menuItem}>Notifications {badge(unreadNotifs)}</Link>
+          <Link href="/account/saved" className={menuItem}>Saved cars</Link>
+          <Link href="/account" className={menuItem}>My account</Link>
+          {profile?.is_admin && <Link href="/admin" className={menuItem}>Admin</Link>}
+          <div className="my-1 border-t border-stone-200" />
+          <button onClick={handleLogout} className={`${menuItem} w-full text-left`}>Log out</button>
+        </>
+      ) : (
+        <>
+          <div className="my-1 border-t border-stone-200" />
+          <Link href="/login" className={`${menuItem} font-semibold`}>Log in</Link>
+          <Link href="/signup" className={menuItem}>Sign up</Link>
+        </>
+      )}
+    </>
+  );
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-stone-200/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-[72px]">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-stone-200">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4 h-16 md:h-20">
           <Link href={user ? "/cars" : "/"} className="flex items-center shrink-0">
-            <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-10 md:h-14 w-auto" />
+            <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-10 md:h-12 w-auto" />
           </Link>
 
-          <div className="hidden md:flex items-center gap-3">
-            <Link href="/cars" className={`${centerLink} ${activeClass("/cars")}`} aria-current={isActive("/cars") ? "page" : undefined}>
-              Browse cars
-            </Link>
-            {showParts && (
-              <Link href="/parts" className={`${centerLink} ${activeClass("/parts")}`} aria-current={isActive("/parts") ? "page" : undefined}>
-                Parts
-              </Link>
-            )}
-            {user ? (
-              <>
-                {profile?.is_admin && (
-                  <Link href="/admin" className="text-sm font-medium text-stone-600 hover:text-ink px-2">
-                    Admin
-                  </Link>
-                )}
-                <Link href="/messages" className={`${centerLink} ${activeClass("/messages")} inline-flex items-center`}>
-                  Messages
-                  {unreadBadge}
-                </Link>
-                <Link
-                  href="/notifications"
-                  className="relative p-2 rounded-lg text-stone-600 hover:text-ink hover:bg-stone-100"
-                  aria-label={`Notifications${unreadNotifs ? ` (${unreadNotifs} new)` : ""}`}
-                >
-                  <Bell className="w-5 h-5" />
-                  {unreadNotifs > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold flex items-center justify-center">
-                      {unreadNotifs > 9 ? "9+" : unreadNotifs}
-                    </span>
-                  )}
-                </Link>
-                <Link
-                  href="/account"
-                  className="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
-                >
-                  My Account
-                </Link>
-                <button onClick={handleLogout} className="text-sm font-medium text-stone-500 hover:text-ink px-2">
-                  Log out
-                </button>
-              </>
-            ) : (
-              <Link
-                href={hasAccount ? "/login" : "/signup"}
-                className="px-5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-ink hover:bg-stone-50 transition-colors"
-              >
-                {hasAccount ? "Log in" : "Sign up"}
-              </Link>
-            )}
+          <div className="hidden lg:block flex-1 max-w-[640px]">
+            <Suspense>
+              <SearchPill />
+            </Suspense>
+          </div>
+
+          <div className="hidden md:flex items-center gap-1">
             <Link
               href="/sell"
-              className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors"
+              className={`px-4 py-3 rounded-full text-[15px] font-semibold text-ink hover:bg-stone-100 transition-colors ${isActive("/sell") ? "bg-stone-100" : ""}`}
             >
-              Sell Your Car
+              Sell your car
             </Link>
+            {user && (
+              <Link
+                href="/notifications"
+                className="relative w-11 h-11 flex items-center justify-center rounded-full text-ink hover:bg-stone-100"
+                aria-label={`Notifications${unreadNotifs ? ` (${unreadNotifs} new)` : ""}`}
+              >
+                <Bell className="w-5 h-5" />
+                {unreadNotifs > 0 && (
+                  <span className="absolute top-1 right-1 min-w-5 h-5 px-1 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center">
+                    {unreadNotifs > 9 ? "9+" : unreadNotifs}
+                  </span>
+                )}
+              </Link>
+            )}
+            <div className="relative ml-1" data-account-menu>
+              <button
+                type="button"
+                onClick={() => setAccountOpen((o) => !o)}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                aria-label="Menu and account"
+                className="relative flex items-center gap-3 rounded-full border border-stone-300 pl-3.5 pr-1.5 py-1.5 hover:shadow-md transition-shadow"
+              >
+                <Menu className="w-[18px] h-[18px] text-ink" />
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center ${user ? "bg-brand-700" : "bg-stone-500"}`}>
+                  <UserRound className="w-[18px] h-[18px] text-white" />
+                </span>
+                {unread > 0 && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white" aria-hidden />}
+              </button>
+              {accountOpen && (
+                <div role="menu" onClick={() => setAccountOpen(false)} className="absolute right-0 mt-2 w-64 rounded-2xl border border-stone-200 bg-white py-2 shadow-[0_8px_28px_rgba(0,0,0,0.14)] overflow-hidden">
+                  {menuLinks}
+                </div>
+              )}
+            </div>
           </div>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden -mr-1.5 w-11 h-11 flex items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100"
+            className="md:hidden relative flex items-center gap-2.5 rounded-full border border-stone-300 pl-3 pr-1.5 py-1.5"
             aria-label="Menu"
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-[18px] h-[18px]" /> : <Menu className="w-[18px] h-[18px]" />}
+            <span className={`w-8 h-8 rounded-full flex items-center justify-center ${user ? "bg-brand-700" : "bg-stone-500"}`}>
+              <UserRound className="w-[18px] h-[18px] text-white" />
+            </span>
+            {unread + unreadNotifs > 0 && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white" aria-hidden />}
           </button>
         </div>
+
+        {mobileSearch && (
+          <div className="lg:hidden pb-3">
+            <Suspense>
+              <SearchPill compact />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {mobileMenuOpen && (
@@ -184,50 +294,29 @@ export default function Navbar() {
             className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-0.5"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <Link href="/cars" className={`${mobileLinkClass} ${isActive("/cars") ? "bg-stone-100 text-ink" : ""}`}>
-              Browse cars
-            </Link>
+            <Link href="/cars" className={`${mobileLinkClass} ${isActive("/cars") ? "bg-stone-100 text-ink" : ""}`}>Browse cars</Link>
             {showParts && (
-              <Link href="/parts" className={`${mobileLinkClass} ${isActive("/parts") ? "bg-stone-100 text-ink" : ""}`}>
-                Car parts
-              </Link>
+              <Link href="/parts" className={`${mobileLinkClass} ${isActive("/parts") ? "bg-stone-100 text-ink" : ""}`}>Car parts</Link>
             )}
             {user ? (
               <>
-                <Link href="/messages" className={`${mobileLinkClass} flex items-center`}>
-                  Messages
-                  {unreadBadge}
+                <Link href="/messages" className={mobileLinkClass}>Messages {badge(unread)}</Link>
+                <Link href="/notifications" className={mobileLinkClass}>Notifications {badge(unreadNotifs)}</Link>
+                <Link href="/account/saved" className={mobileLinkClass}>
+                  <Heart className="w-4 h-4 mr-2" /> Saved cars
                 </Link>
-                <Link href="/notifications" className={`${mobileLinkClass} flex items-center`}>
-                  Notifications
-                  {unreadNotifs > 0 && (
-                    <span className="ml-1.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-fresh-300 text-brand-900 text-[11px] font-bold">
-                      {unreadNotifs}
-                    </span>
-                  )}
-                </Link>
-                <Link href="/account" className={mobileLinkClass}>
-                  My Account
-                </Link>
-                {profile?.is_admin && (
-                  <Link href="/admin" className={mobileLinkClass}>
-                    Admin
-                  </Link>
-                )}
-                <button onClick={handleLogout} className={`${mobileLinkClass} w-full text-left`}>
-                  Log out
-                </button>
+                <Link href="/account" className={mobileLinkClass}>My account</Link>
+                {profile?.is_admin && <Link href="/admin" className={mobileLinkClass}>Admin</Link>}
+                <button onClick={handleLogout} className={`${mobileLinkClass} w-full text-left`}>Log out</button>
               </>
             ) : (
-              <Link href={hasAccount ? "/login" : "/signup"} className={mobileLinkClass}>
-                {hasAccount ? "Log in" : "Sign up"}
-              </Link>
+              <>
+                <Link href="/login" className={mobileLinkClass}>Log in</Link>
+                <Link href="/signup" className={mobileLinkClass}>Sign up</Link>
+              </>
             )}
-            <Link
-              href="/sell"
-              className="block bg-brand-600 text-white px-5 py-3.5 rounded-xl text-[15px] font-semibold text-center mt-3"
-            >
-              Sell Your Car
+            <Link href="/sell" className="block bg-brand-600 text-white px-5 py-3.5 rounded-xl text-[15px] font-semibold text-center mt-3">
+              Sell your car
             </Link>
           </div>
         </div>

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   /* Headings and prices */
-  --font-display: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-figtree), system-ui, sans-serif;
   /* Main colour: fresh leaf green (buttons, links, highlights).
      Change these values to re-colour the whole site. */
   --color-brand-50: #f2f7ea;
@@ -39,19 +39,17 @@ html {
 body {
   background: #f5f3ef;
   color: #1c1917;
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-figtree), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Barlow (road-sign typeface), set on <body> in layout.tsx. Headings use the semi-condensed cut. */
-.font-barlow {
-  font-family: var(--font-barlow), system-ui, sans-serif;
+/* Figtree, set on <body> in layout.tsx. Headings sit a little tighter. */
+.font-main {
+  font-family: var(--font-figtree), system-ui, sans-serif;
 }
-.font-barlow :is(h1, h2, h3) {
-  font-family: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
-  /* The narrow letters already sit close; tight tracking would cramp them */
-  letter-spacing: -0.005em;
+.font-main :is(h1, h2, h3) {
+  letter-spacing: -0.015em;
 }
 
 /* Phones: iPhones zoom the page in when you tap a field whose text is smaller

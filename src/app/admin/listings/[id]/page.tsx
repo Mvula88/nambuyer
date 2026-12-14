@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-client";
 import {
+  bodyTypeLabels,
   damageTypeLabels,
   discountPercent,
   errorMessage,
@@ -368,6 +369,7 @@ fetchData();
               <Field label="Make" value={listing.make} />
               <Field label="Model" value={listing.model} />
               <Field label="Year" value={listing.year} />
+              {listing.body_type && <Field label="Body type" value={bodyTypeLabels[listing.body_type]} />}
               <Field label="Mileage" value={`${listing.mileage.toLocaleString()} km`} />
               <Field label="Color" value={listing.color} />
               <Field label="Transmission" value={listing.transmission} />

@@ -44,11 +44,15 @@ export interface ListingPhoto {
   created_at: string;
 }
 
+/** What kind of vehicle it is (null on older listings until the seller or an admin sets it) */
+export type BodyType = "car" | "bakkie" | "suv" | "minibus" | "truck" | "other";
+
 export interface Listing {
   id: string;
   seller_id: string;
   make: string;
   model: string;
+  body_type: BodyType | null;
   year: number;
   mileage: number;
   color: string;
@@ -222,7 +226,8 @@ export type EditableListingField =
   | "location"
   | "open_to_swap"
   | "swap_wants"
-  | "swap_topup";
+  | "swap_topup"
+  | "body_type";
 
 export interface ListingRequest {
   id: string;

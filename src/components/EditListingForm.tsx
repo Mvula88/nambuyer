@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase-client";
 import {
+  bodyTypeLabels,
   carMakes,
   errorMessage,
   hasProblemReport,
@@ -11,7 +12,7 @@ import {
   needsWriteoffStatus,
   writeoffLabels,
 } from "@/lib/utils";
-import { EditableListingField, Listing, NatisStatus, SwapTopup, WriteoffStatus } from "@/types";
+import { BodyType, EditableListingField, Listing, NatisStatus, SwapTopup, WriteoffStatus } from "@/types";
 import SwapFields, { swapPayload } from "@/components/SwapFields";
 
 const inputClass =
@@ -48,6 +49,7 @@ function toValues(l: Listing): Values {
     open_to_swap: l.open_to_swap ? "yes" : "",
     swap_wants: str(l.swap_wants),
     swap_topup: str(l.swap_topup),
+    body_type: str(l.body_type),
   };
 }
 
@@ -151,6 +153,7 @@ export default function EditListingForm({
     asking_price: Number(v.asking_price),
     market_value: v.market_value ? Number(v.market_value) : null,
     location: v.location,
+    body_type: v.body_type || null,
     ...(canSwap ? swapPayload(swap) : {}),
   });
 
@@ -214,7 +217,7 @@ export default function EditListingForm({
       </div>
 
       <Section title="Vehicle">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>Make</label>
             <Select value={v.make} onChange={set("make")} options={carMakes.map((m) => ({ value: m, label: m }))} />
@@ -226,6 +229,14 @@ export default function EditListingForm({
           <div>
             <label className={labelClass}>Year</label>
             <Select value={v.year} onChange={set("year")} options={years.map((y) => ({ value: y, label: y }))} />
+          </div>
+          <div>
+            <label className={labelClass}>Body type</label>
+            <Select
+              value={v.body_type}
+              onChange={set("body_type")}
+              options={(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => ({ value: b, label: bodyTypeLabels[b] }))}
+            />
           </div>
         </div>
       </Section>
