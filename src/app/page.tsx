@@ -53,7 +53,7 @@ export default function Home() {
 
       <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16 space-y-12 sm:space-y-14">
         {/* Welcome */}
-        <section className="rounded-[16px] md:rounded-[20px] bg-brand-50 p-[18px] md:p-7 lg:px-8 lg:py-8 grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <section className="rounded-[16px] md:rounded-[20px] bg-[#F1F7F2] p-[18px] md:p-7 lg:px-8 lg:py-8 grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
             <h1 className="text-[22px] md:text-[28px] lg:text-[32px] leading-[1.2] font-extrabold text-ink">
               Buy and sell cars <span className="text-brand-600">at better value.</span>
