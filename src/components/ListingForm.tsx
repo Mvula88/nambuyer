@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clearDraft, loadDraft, saveDraftFiles, saveDraftText } from "@/lib/listingDraft";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-client";
 import { carMakes, errorMessage, formatCurrency, namibianTowns } from "@/lib/utils";
@@ -49,6 +50,87 @@ const labelClass = "block text-sm font-medium text-stone-700 mb-1";
 
 const stepTitles = ["Vehicle info", "Specs", "Condition & damage", "Photos & description", "Papers & car check", "Price & how to sell"];
 const TOTAL_STEPS = 6;
+
+function emptyForm(defaultLocation?: string | null): FormData {
+  return {
+    make: "",
+    model: "",
+    body_type: "",
+    year: "",
+    mileage: "",
+    color: "",
+    transmission: "",
+    fuel_type: "",
+    condition: "",
+    vehicle_status: "",
+    damage_type: "",
+    writeoff_status: "",
+    natis_status: "",
+    has_papers: "",
+    is_drivable: "",
+    damage_description: "",
+    known_issues: "",
+    description: "",
+    asking_price: "",
+    market_value: "",
+    sale_type: "offers",
+    auction_days: "7",
+    location: defaultLocation && namibianTowns.includes(defaultLocation) ? defaultLocation : "",
+  };
+}
+
+const emptySwap: SwapValues = { open_to_swap: false, swap_wants: "", swap_topup: "" };
+
+/** Worth restoring: the seller had started filling in the form. */
+function hasContent(f: Partial<FormData> | undefined, photos: File[]) {
+  return !!(f && (f.make || f.model || f.year || f.mileage || f.vehicle_status || f.asking_price)) || photos.length > 0;
+}
+
+type StepValues = {
+  formData: FormData;
+  swap: SwapValues;
+  photos: File[];
+  papers: File[];
+  carCheck: File[];
+  ownerConfirmed: boolean;
+};
+
+/** Whether everything a step asks for is filled in. */
+function stepComplete(s: number, { formData, swap, photos, papers, carCheck, ownerConfirmed }: StepValues) {
+  const damaged = formData.vehicle_status === "accident_damaged";
+  const mechanical = formData.vehicle_status === "mechanical";
+  const scrap = formData.vehicle_status === "end_of_life";
+  const askWriteoff = needsWriteoffStatus(formData.vehicle_status as Listing["vehicle_status"] | "");
+  const price = Number(formData.asking_price);
+  const market = Number(formData.market_value);
+  const canSwap = !scrap && formData.sale_type === "offers";
+  switch (s) {
+    case 1:
+      return !!(formData.make && formData.model && formData.body_type && formData.year);
+    case 2:
+      return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
+    case 3:
+      if (!formData.vehicle_status || !formData.natis_status) return false;
+      if (askWriteoff && !formData.writeoff_status) return false;
+      if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
+      if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
+      if (scrap) return !!(formData.is_drivable && formData.has_papers && formData.damage_description.trim());
+      return true;
+    case 4:
+      return photos.length >= (scrap ? 1 : 3);
+    case 5:
+      // Every car needs a car check photo (licence disc or VIN), to match the papers to the car.
+      // Scrap cars without papers can still be submitted; our team decides.
+      if (!ownerConfirmed || carCheck.length === 0) return false;
+      if (scrap && formData.has_papers === "no") return true;
+      return papers.length > 0;
+    case 6:
+      if (canSwap && swap.open_to_swap && !swap.swap_topup) return false;
+      return price > 0 && !!formData.location && (!formData.market_value || market > 0);
+    default:
+      return false;
+  }
+}
 
 function SelectWrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -104,38 +186,64 @@ function ChoiceGroup({
 export default function ListingForm({ userId, defaultLocation }: { userId: string; defaultLocation?: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState<FormData>({
-    make: "",
-    model: "",
-    body_type: "",
-    year: "",
-    mileage: "",
-    color: "",
-    transmission: "",
-    fuel_type: "",
-    condition: "",
-    vehicle_status: "",
-    damage_type: "",
-    writeoff_status: "",
-    natis_status: "",
-    has_papers: "",
-    is_drivable: "",
-    damage_description: "",
-    known_issues: "",
-    description: "",
-    asking_price: "",
-    market_value: "",
-    sale_type: "offers",
-    auction_days: "7",
-    location: defaultLocation && namibianTowns.includes(defaultLocation) ? defaultLocation : "",
-  });
-  const [swap, setSwap] = useState<SwapValues>({ open_to_swap: false, swap_wants: "", swap_topup: "" });
+  const [formData, setFormData] = useState<FormData>(() => emptyForm(defaultLocation));
+  const [swap, setSwap] = useState<SwapValues>(emptySwap);
   const [photos, setPhotos] = useState<File[]>([]);
   const [papers, setPapers] = useState<File[]>([]);
   const [carCheck, setCarCheck] = useState<File[]>([]);
   const [ownerConfirmed, setOwnerConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Draft: nothing is saved until the old draft (if any) has been read, so it isn't overwritten
+  const [draftReady, setDraftReady] = useState(false);
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadDraft<FormData, SwapValues>(userId).then((d) => {
+      if (!alive) return;
+      if (d && hasContent(d.formData, d.photos)) {
+        const values = { formData: { ...emptyForm(defaultLocation), ...d.formData }, swap: { ...emptySwap, ...d.swap }, photos: d.photos, papers: d.papers, carCheck: d.carCheck, ownerConfirmed: !!d.ownerConfirmed };
+        setFormData(values.formData);
+        setSwap(values.swap);
+        setPhotos(values.photos);
+        setPapers(values.papers);
+        setCarCheck(values.carCheck);
+        setOwnerConfirmed(values.ownerConfirmed);
+        // Go back to the saved step, or to the first earlier step that is no longer complete
+        // (for example when the browser could not keep the photos)
+        let resume = 1;
+        while (resume < Math.min(d.step, TOTAL_STEPS) && stepComplete(resume, values)) resume++;
+        setStep(resume);
+        setRestored(true);
+      }
+      setDraftReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [userId, defaultLocation]);
+
+  useEffect(() => {
+    if (draftReady) saveDraftText(userId, { step, formData, swap, ownerConfirmed });
+  }, [draftReady, userId, step, formData, swap, ownerConfirmed]);
+
+  useEffect(() => {
+    if (draftReady) saveDraftFiles(userId, { photos, papers, carCheck });
+  }, [draftReady, userId, photos, papers, carCheck]);
+
+  const startAgain = () => {
+    clearDraft(userId);
+    setFormData(emptyForm(defaultLocation));
+    setSwap(emptySwap);
+    setPhotos([]);
+    setPapers([]);
+    setCarCheck([]);
+    setOwnerConfirmed(false);
+    setStep(1);
+    setRestored(false);
+    setError("");
+  };
 
   const updateField = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -154,34 +262,7 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
   // Swaps only make sense with offers (an auction is decided by the highest cash bid)
   const canSwap = !scrap && formData.sale_type === "offers";
 
-  const canContinue = () => {
-    switch (step) {
-      case 1:
-        return !!(formData.make && formData.model && formData.body_type && formData.year);
-      case 2:
-        return !!(formData.mileage && formData.color && formData.transmission && formData.fuel_type && formData.condition);
-      case 3:
-        if (!formData.vehicle_status || !formData.natis_status) return false;
-        if (askWriteoff && !formData.writeoff_status) return false;
-        if (damaged) return !!(formData.damage_type && formData.is_drivable && formData.damage_description.trim());
-        if (mechanical) return !!(formData.is_drivable && formData.damage_description.trim());
-        if (scrap) return !!(formData.is_drivable && formData.has_papers && formData.damage_description.trim());
-        return true;
-      case 4:
-        return photos.length >= (scrap ? 1 : 3);
-      case 5:
-        // Every car needs a car check photo (licence disc or VIN), to match the papers to the car.
-        // Scrap cars without papers can still be submitted; our team decides.
-        if (!ownerConfirmed || carCheck.length === 0) return false;
-        if (scrap && formData.has_papers === "no") return true;
-        return papers.length > 0;
-      case 6:
-        if (canSwap && swap.open_to_swap && !swap.swap_topup) return false;
-        return price > 0 && !!formData.location && (!formData.market_value || market > 0);
-      default:
-        return false;
-    }
-  };
+  const canContinue = () => stepComplete(step, { formData, swap, photos, papers, carCheck, ownerConfirmed });
 
   const handleSubmit = async () => {
     if (!canContinue()) return;
@@ -225,6 +306,8 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
         .single();
 
       if (insertError) throw insertError;
+      // The listing exists now: drop the draft so it can't be submitted twice
+      clearDraft(userId);
 
       const photosFailed = await uploadListingPhotos(supabase, userId, listing.id, photos);
 
@@ -279,6 +362,15 @@ export default function ListingForm({ userId, defaultLocation }: { userId: strin
           ))}
         </div>
       </div>
+
+      {restored && (
+        <div className="flex items-center justify-between gap-3 bg-stone-50 border border-stone-200 border-l-4 border-l-brand-600 rounded px-3 py-2.5 mb-5 text-sm text-stone-700">
+          <span>We kept what you filled in last time.</span>
+          <button type="button" onClick={startAgain} className="shrink-0 py-1 font-semibold text-ink underline underline-offset-4">
+            Start again
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2.5 rounded mb-5 text-sm">{error}</div>
