@@ -127,9 +127,6 @@ export default function Footer() {
             <Link href="/" aria-label="NamBuyer home">
               <img src="/logo.svg" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
-            <p className="mt-4 text-sm text-stone-600 leading-relaxed max-w-xs">
-              Namibia&apos;s online marketplace for bargain, urgent-sale, damaged and end-of-life cars.
-            </p>
           </div>
 
           {columns.map((col) => (

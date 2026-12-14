@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard, { cardGridClass } from "@/components/ListingCard";
@@ -24,10 +24,42 @@ const bodyPlural: Record<BodyType, string> = {
 const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
 
 const chipBase =
-  "h-11 [field-sizing:content] rounded-full border px-4 text-[15px] font-medium text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50";
+  "h-9 sm:h-11 rounded-full border px-3.5 sm:px-4 text-[13px] sm:text-[15px] font-medium text-ink whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 has-[:focus-visible]:ring-2 focus-visible:ring-brand-500/50 has-[:focus-visible]:ring-brand-500/50";
 const chipClass = (on: boolean) => `${chipBase} ${on ? "border-brand-600 bg-brand-50" : "border-stone-300 bg-white hover:border-ink"}`;
 const panelSelect =
   "w-full h-11 rounded-xl border border-stone-300 bg-white px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500/40";
+
+type Choice = { value: string; label: string };
+
+/**
+ * A filter button that opens the phone's own list of choices. The label is small,
+ * but the real select on top of it keeps 16px text so iPhones don't zoom in on tap.
+ */
+function ChipSelect({ label, value, choices, onChange, className }: {
+  label: string;
+  value: string;
+  choices: Choice[];
+  onChange: (value: string) => void;
+  className: string;
+}) {
+  const shown = choices.find((c) => c.value === value)?.label ?? choices[0].label;
+  return (
+    <div className={`relative inline-flex items-center gap-1.5 ${className}`}>
+      <span aria-hidden>{shown}</span>
+      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-stone-500" aria-hidden />
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
+      >
+        {choices.map((c) => (
+          <option key={c.value} value={c.value}>{c.label}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 function BrowseCars() {
   const params = useSearchParams();
@@ -117,39 +149,45 @@ function BrowseCars() {
           type="button"
           onClick={() => setMoreOpen((o) => !o)}
           aria-expanded={moreOpen}
-          className={`${chipClass(moreCount > 0)} inline-flex items-center gap-2 rounded-xl font-semibold`}
+          className={`${chipClass(moreCount > 0)} inline-flex items-center gap-1.5 sm:gap-2 rounded-xl font-semibold`}
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Filters{moreCount ? ` (${moreCount})` : ""}
         </button>
-        <label className="sr-only" htmlFor="f-make">Make</label>
-        <select id="f-make" value={make} onChange={(e) => setParam("make", e.target.value)} className={chipClass(!!make)}>
-          <option value="">Any make</option>
-          {carMakes.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="f-body">Body type</label>
-        <select id="f-body" value={body} onChange={(e) => setParam("body", e.target.value)} className={chipClass(!!body)}>
-          <option value="">Any body type</option>
-          {(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => (
-            <option key={b} value={b}>{bodyTypeLabels[b]}</option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="f-price">Max price</label>
-        <select id="f-price" value={maxPrice} onChange={(e) => setParam("max", e.target.value)} className={chipClass(!!maxPrice)}>
-          <option value="">Any price</option>
-          {priceSteps.map((p) => (
-            <option key={p} value={p}>Up to N${p.toLocaleString("en-US")}</option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="f-town">Town</label>
-        <select id="f-town" value={location} onChange={(e) => setParam("location", e.target.value)} className={chipClass(!!location)}>
-          <option value="">All of Namibia</option>
-          {namibianTowns.map((t) => (
-            <option key={t} value={t}>{t}</option>
-          ))}
-        </select>
+        <ChipSelect
+          label="Make"
+          value={make}
+          onChange={(v) => setParam("make", v)}
+          className={chipClass(!!make)}
+          choices={[{ value: "", label: "Any make" }, ...carMakes.map((m) => ({ value: m, label: m }))]}
+        />
+        <ChipSelect
+          label="Body type"
+          value={body}
+          onChange={(v) => setParam("body", v)}
+          className={chipClass(!!body)}
+          choices={[
+            { value: "", label: "Any body type" },
+            ...(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => ({ value: b, label: bodyTypeLabels[b] })),
+          ]}
+        />
+        <ChipSelect
+          label="Max price"
+          value={maxPrice}
+          onChange={(v) => setParam("max", v)}
+          className={chipClass(!!maxPrice)}
+          choices={[
+            { value: "", label: "Any price" },
+            ...priceSteps.map((p) => ({ value: String(p), label: `Up to N$${p.toLocaleString("en-US")}` })),
+          ]}
+        />
+        <ChipSelect
+          label="Town"
+          value={location}
+          onChange={(v) => setParam("location", v)}
+          className={chipClass(!!location)}
+          choices={[{ value: "", label: "All of Namibia" }, ...namibianTowns.map((t) => ({ value: t, label: t }))]}
+        />
         <button type="button" aria-pressed={dealsOnly} onClick={() => setParam("deals", dealsOnly ? "" : "1")} className={chipClass(dealsOnly)}>
           Below market
         </button>
@@ -157,18 +195,19 @@ function BrowseCars() {
           Open to swaps
         </button>
         <div className="ml-auto flex items-center gap-2">
-          <label htmlFor="f-sort" className="text-[15px] text-stone-500">Sort</label>
-          <select
-            id="f-sort"
+          <span className="text-[13px] sm:text-[15px] text-stone-500" aria-hidden>Sort</span>
+          <ChipSelect
+            label="Sort"
             value={sort}
-            onChange={(e) => setParam("sort", e.target.value === "newest" ? "" : e.target.value)}
+            onChange={(v) => setParam("sort", v === "newest" ? "" : v)}
             className={`${chipBase} rounded-xl border-stone-300 bg-white font-semibold`}
-          >
-            <option value="newest">Newest first</option>
-            <option value="discount">Biggest discount</option>
-            <option value="price_asc">Lowest price</option>
-            <option value="price_desc">Highest price</option>
-          </select>
+            choices={[
+              { value: "newest", label: "Newest first" },
+              { value: "discount", label: "Biggest discount" },
+              { value: "price_asc", label: "Lowest price" },
+              { value: "price_desc", label: "Highest price" },
+            ]}
+          />
         </div>
       </div>
 
