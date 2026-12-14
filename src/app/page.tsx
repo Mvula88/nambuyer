@@ -86,7 +86,7 @@ export default function Home() {
 
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Newest cars in Namibia</h2>
+            <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Just listed</h2>
             <Link
               href="/cars"
               aria-label="Show all"
