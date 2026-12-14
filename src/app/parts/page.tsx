@@ -82,7 +82,7 @@ function PartsSearch() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-4 sm:mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">Car parts</h1>
+            <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Car parts</h1>
             <p className="mt-1 text-stone-500 text-sm">
               Cars being stripped for parts and single parts from sellers across Namibia. Pick your car and the part you need.
             </p>

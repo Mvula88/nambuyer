@@ -34,7 +34,7 @@ export default function AdminEditListingPage() {
       <Link href={`/admin/listings/${id}`} className="text-sm text-brand-600 hover:text-brand-700 mb-1 inline-block py-1 lg:py-0">
         &larr; Back to the listing
       </Link>
-      <h1 className="text-2xl font-bold text-stone-900 break-words mb-1">Edit listing</h1>
+      <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900 break-words mb-1">Edit listing</h1>
       {listing && <p className="text-stone-500 text-sm mb-5">{listingTitle(listing)}</p>}
 
       {error ? (

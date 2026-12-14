@@ -26,7 +26,7 @@ export default async function SeoLandingPage({ kind, name }: { kind: "make" | "t
           <nav className="text-xs text-stone-500 mb-3">
             <Link href="/" className="hover:text-stone-900">Home</Link> / <Link href="/cars" className="hover:text-stone-900">Cars</Link> / {name}
           </nav>
-          <h1 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">{heading}</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-ink">{heading}</h1>
           <p className="mt-2 text-[15px] sm:text-base text-stone-600 max-w-3xl">
             {kind === "make"
               ? `Find below-market, urgent-sale, rebuilt and accident-damaged ${name} vehicles from sellers across Namibia.`

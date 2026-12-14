@@ -55,7 +55,7 @@ export default function SavedCarsPage() {
       <Navbar />
       <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
-          <h1 className="text-2xl sm:text-[28px] font-bold text-ink">Saved cars</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-ink">Saved cars</h1>
           <p className="mt-1 mb-6 text-[15px] text-stone-500">Cars you tapped the heart on. Only you can see this list.</p>
           <RequireLogin>{(user) => <SavedCars user={user} />}</RequireLogin>
         </div>

@@ -45,12 +45,12 @@ function Steps({ steps }: { steps: typeof buyerSteps }) {
       {steps.map(({ title, text, Icon }, i) => (
         <div key={title} className="flex items-center gap-6 md:gap-8 flex-1">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-100 flex items-center justify-center shrink-0">
-              <Icon className="w-7 h-7 sm:w-9 sm:h-9 text-brand-600" />
+            <span className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-brand-100 flex items-center justify-center shrink-0">
+              <Icon className="w-6 h-6 md:w-7 md:h-7 text-brand-600" />
             </span>
             <div className="min-w-0">
               <p className="text-xs font-semibold text-brand-600">STEP {i + 1}</p>
-              <p className="text-lg sm:text-xl font-bold text-ink">{title}</p>
+              <p className="text-[16px] md:text-[18px] font-bold text-ink">{title}</p>
               <p className="text-stone-600 text-sm mt-0.5">{text}</p>
             </div>
           </div>
@@ -63,9 +63,9 @@ function Steps({ steps }: { steps: typeof buyerSteps }) {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-center gap-3 sm:gap-6 mb-7 sm:mb-10">
+    <div className="flex items-center justify-center gap-3 sm:gap-6 mb-6 md:mb-10">
       <span className="w-6 sm:w-16 h-0.5 bg-brand-600 shrink-0" />
-      <h2 className="min-w-0 text-center text-2xl sm:text-3xl font-bold text-ink tracking-tight sm:whitespace-nowrap">
+      <h2 className="min-w-0 text-center text-[20px] md:text-[24px] font-bold text-ink sm:whitespace-nowrap">
         {children}
       </h2>
       <span className="w-6 sm:w-16 h-0.5 bg-brand-600 shrink-0" />
@@ -79,29 +79,29 @@ export default function HowItWorksPage() {
       <Navbar />
 
       <main className="pt-16 md:pt-[72px]">
-        <section className="pt-10 sm:pt-14 pb-8 sm:pb-10 text-center px-4">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink">How It Works</h1>
-          <p className="mt-3 sm:mt-4 text-[17px] sm:text-lg text-stone-600 max-w-2xl mx-auto">
+        <section className="pt-6 md:pt-14 pb-6 md:pb-10 text-center px-4">
+          <h1 className="text-[22px] md:text-[32px] lg:text-[40px] font-extrabold text-ink leading-[1.2]">How It Works</h1>
+          <p className="mt-2 md:mt-4 text-[14px] md:text-[16px] text-stone-600 max-w-2xl mx-auto">
             NamBuyer connects people selling bargain, damaged and rebuilt cars with buyers across Namibia — simply and
             safely.
           </p>
         </section>
 
-        <section className="py-10 sm:py-12">
+        <section className="py-8 md:py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle>Buying a car</SectionTitle>
             <Steps steps={buyerSteps} />
           </div>
         </section>
 
-        <section className="py-10 sm:py-12 bg-white border-y border-stone-200">
+        <section className="py-8 md:py-12 bg-white border-y border-stone-200">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle>Selling a car</SectionTitle>
             <Steps steps={sellerSteps} />
           </div>
         </section>
 
-        <section className="py-10 sm:py-14">
+        <section className="py-8 md:py-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-3 gap-4 sm:gap-5">
             {promises.map(({ title, text, Icon }) => (
               <div key={title} className="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200">
@@ -113,20 +113,20 @@ export default function HowItWorksPage() {
           </div>
         </section>
 
-        <section className="pb-14 sm:pb-20 text-center px-4">
+        <section className="pb-12 md:pb-20 text-center px-4">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link
               href="/cars"
-              className="inline-flex items-center justify-center gap-2.5 bg-brand-600 hover:bg-brand-700 text-white px-8 py-4 rounded-xl font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 bg-brand-600 hover:bg-brand-700 text-white h-10 px-5 rounded-[10px] text-[15px] font-semibold transition-colors"
             >
-              <CarFront className="w-5 h-5" />
+              <CarFront className="w-4 h-4" />
               Browse Cars
             </Link>
             <Link
               href="/sell"
-              className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-stone-50 text-ink px-8 py-4 rounded-xl font-semibold border-2 border-ink/80 transition-colors"
+              className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-stone-50 text-ink h-10 px-5 rounded-[10px] text-[15px] font-semibold border border-ink/80 transition-colors"
             >
-              <Tag className="w-5 h-5" />
+              <Tag className="w-4 h-4" />
               Sell Your Car
             </Link>
           </div>

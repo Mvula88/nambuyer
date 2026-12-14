@@ -44,7 +44,7 @@ function ListingsTable() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Listings</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Listings</h1>
         <p className="text-stone-500 text-sm mt-1">Approve, reject and manage cars on the marketplace</p>
       </div>
 

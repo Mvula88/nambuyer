@@ -103,7 +103,7 @@ export default function SellPage() {
       <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6 sm:mb-8">
-            <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">List your car</h1>
+            <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">List your car</h1>
             <p className="mt-2 text-stone-500 text-sm">
               Damaged, urgent sale or just priced to go — list it free and let buyers send you offers.
             </p>

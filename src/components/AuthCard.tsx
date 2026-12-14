@@ -23,7 +23,7 @@ export default function AuthCard({
             <Link href="/" className="flex justify-center mb-4">
               <img src="/logo.svg" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
-            <h1 className="text-2xl font-bold text-stone-900">{title}</h1>
+            <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">{title}</h1>
             <p className="text-sm text-stone-500 mt-1 break-words">{subtitle}</p>
           </div>
           {children}

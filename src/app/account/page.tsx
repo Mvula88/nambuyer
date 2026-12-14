@@ -328,7 +328,7 @@ function AccountContent({ user, profile }: { user: User; profile: Profile | null
     <>
       <div className="flex items-end justify-between flex-wrap gap-3 mb-5 sm:mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">
+          <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">
             Hi{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}
           </h1>
           <p className="text-stone-500 text-sm mt-1">Manage your cars, offers and details.</p>

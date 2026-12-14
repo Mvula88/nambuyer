@@ -233,7 +233,7 @@ function PartsDetail() {
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-bold text-stone-900 tracking-tight">{title}</h1>
+              <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">{title}</h1>
               <p className="text-sm text-stone-500 mt-1">
                 {stripping
                   ? [listing.engine, listing.transmission, listing.location].filter(Boolean).join(" · ")

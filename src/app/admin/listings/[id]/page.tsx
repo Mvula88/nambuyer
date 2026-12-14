@@ -288,7 +288,7 @@ fetchData();
           <Link href="/admin/listings" className="text-sm text-brand-600 hover:text-brand-700 mb-1 inline-block py-1 lg:py-0">
             &larr; Back to Listings
           </Link>
-          <h1 className="text-2xl font-bold text-stone-900 break-words">{listingTitle(listing)}</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900 break-words">{listingTitle(listing)}</h1>
           <p className="text-stone-400 text-sm">Submitted {formatDateTime(listing.created_at)}</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">

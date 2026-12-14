@@ -70,7 +70,7 @@ export default function NotificationsPage() {
       <Navbar />
       <main className="pt-24 sm:pt-28 pb-12 sm:pb-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-bold text-stone-900 tracking-tight mb-4 sm:mb-6">Notifications</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900 mb-4 sm:mb-6">Notifications</h1>
           <RequireLogin>{(user) => <NotificationList user={user} />}</RequireLogin>
         </div>
       </main>

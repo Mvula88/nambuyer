@@ -70,7 +70,7 @@ export default function EditListingPage() {
           <Link href={`/cars/${id}`} className="text-sm text-brand-600 hover:text-brand-700 mb-3 inline-block py-1">
             &larr; Back to listing
           </Link>
-          <h1 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mb-1">Edit listing</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900 mb-1">Edit listing</h1>
           <RequireLogin>{(user) => <EditFlow user={user} id={id} />}</RequireLogin>
         </div>
       </main>

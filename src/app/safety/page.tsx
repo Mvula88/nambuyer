@@ -60,8 +60,8 @@ function NumberedList({ items }: { items: [string, string][] }) {
         <li key={title} className="py-4 sm:py-5 grid grid-cols-[2.25rem_1fr] sm:grid-cols-[3rem_1fr] gap-2">
           <span className="text-sm font-bold text-brand-600 tabular-nums pt-0.5">{String(i + 1).padStart(2, "0")}</span>
           <div>
-            <p className="font-bold text-ink">{title}</p>
-            <p className="text-stone-600 mt-0.5 leading-relaxed">{text}</p>
+            <p className="text-[15px] md:text-[16px] font-bold text-ink">{title}</p>
+            <p className="text-[14px] md:text-[16px] text-stone-600 mt-0.5 leading-relaxed">{text}</p>
           </div>
         </li>
       ))}
@@ -75,12 +75,12 @@ export default function SafetyPage() {
       <Navbar />
 
       <main className="pt-16 md:pt-[72px]">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12 md:pt-20 pb-10 sm:pb-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-14 pb-7 md:pb-12">
           <div className="max-w-3xl">
-            <h1 className="text-[2.5rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+            <h1 className="text-[22px] md:text-[32px] lg:text-[40px] font-extrabold text-ink leading-[1.2]">
               Buying and selling safely
             </h1>
-            <p className="mt-5 sm:mt-6 text-[17px] sm:text-lg text-stone-600 leading-relaxed">
+            <p className="mt-2 md:mt-4 text-[14px] md:text-[16px] text-stone-600 leading-relaxed">
               Most people on NamBuyer are honest. These steps protect you from the few who are not. NamBuyer connects you
               with the other person, but the sale itself is between the two of you.
             </p>
@@ -88,31 +88,31 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20">
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">If you&apos;re buying</h2>
-            <p className="mt-4 text-stone-600 leading-relaxed max-w-2xl">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 lg:py-16">
+            <h2 className="text-[20px] md:text-[24px] font-bold text-ink">If you&apos;re buying</h2>
+            <p className="mt-4 text-[14px] md:text-[16px] text-stone-600 leading-relaxed max-w-2xl">
               Bargains are real, but so is the risk. Go through these before any money changes hands.
             </p>
-            <ol className="mt-6 sm:mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7 sm:gap-y-10">
+            <ol className="mt-5 md:mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7 sm:gap-y-10">
               {buyerSteps.map(([title, text], i) => (
                 <li key={title} className="border-t-2 border-ink pt-5">
                   <span className="text-sm font-bold text-brand-600 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                  <p className="mt-2 text-lg font-bold text-ink">{title}</p>
-                  <p className="mt-2 text-stone-600 leading-relaxed">{text}</p>
+                  <p className="mt-2 text-[16px] font-bold text-ink">{title}</p>
+                  <p className="mt-2 text-[14px] md:text-[16px] text-stone-600 leading-relaxed">{text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 lg:py-16 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Warning signs of a scam</h2>
-            <p className="mt-4 text-stone-600 leading-relaxed">If you notice any of these, stop and report the listing.</p>
+            <h2 className="text-[20px] md:text-[24px] font-bold text-ink">Warning signs of a scam</h2>
+            <p className="mt-4 text-[14px] md:text-[16px] text-stone-600 leading-relaxed">If you notice any of these, stop and report the listing.</p>
           </div>
           <ul className="border-l-4 border-red-500 pl-5 sm:pl-6 space-y-3 sm:space-y-4">
             {warningSigns.map((s) => (
-              <li key={s} className="text-ink leading-relaxed">
+              <li key={s} className="text-[14px] md:text-[16px] text-ink leading-relaxed">
                 {s}
               </li>
             ))}
@@ -120,10 +120,10 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-white border-y border-stone-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 lg:py-16 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">If you&apos;re selling</h2>
-              <p className="mt-4 text-stone-600 leading-relaxed">
+              <h2 className="text-[20px] md:text-[24px] font-bold text-ink">If you&apos;re selling</h2>
+              <p className="mt-4 text-[14px] md:text-[16px] text-stone-600 leading-relaxed">
                 Protect yourself during the sale, and after it.
               </p>
             </div>
@@ -131,9 +131,9 @@ export default function SafetyPage() {
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
-          <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Something wrong?</h2>
-          <div className="space-y-4 text-[17px] text-stone-700 leading-relaxed break-words">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 lg:py-16 grid md:grid-cols-[1fr_1.4fr] gap-5 sm:gap-8 md:gap-16">
+          <h2 className="text-[20px] md:text-[24px] font-bold text-ink">Something wrong?</h2>
+          <div className="space-y-4 text-[14px] md:text-[16px] text-stone-700 leading-relaxed break-words">
             <p>
               Use the <strong className="text-ink">Report this listing</strong> button on the car&apos;s page. Our team looks
               at every report and removes listings that break the rules. We don&apos;t tell the seller who reported it.
@@ -165,13 +165,13 @@ export default function SafetyPage() {
         </section>
 
         <section className="bg-brand-900 text-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <h2 className="text-[1.75rem]/tight sm:text-3xl md:text-4xl font-bold tracking-tight max-w-xl">Ready to find your next car?</h2>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/cars" className="px-7 py-3.5 rounded-xl bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold text-center">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <h2 className="text-[20px] md:text-[28px] leading-tight font-bold max-w-xl">Ready to find your next car?</h2>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/cars" className="inline-flex h-10 items-center justify-center px-5 rounded-[10px] text-[15px] bg-fresh-300 hover:bg-fresh-400 text-brand-950 font-semibold text-center">
                 Browse cars
               </Link>
-              <Link href="/sell" className="px-7 py-3.5 rounded-xl border border-white/40 hover:bg-white/10 font-semibold text-center">
+              <Link href="/sell" className="inline-flex h-10 items-center justify-center px-5 rounded-[10px] text-[15px] border border-white/40 hover:bg-white/10 font-semibold text-center">
                 Sell your car
               </Link>
             </div>

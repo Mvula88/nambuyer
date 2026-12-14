@@ -16,7 +16,7 @@ export default function NewPartsPage() {
             <Link href="/parts" className="text-sm text-stone-500 hover:text-stone-900">
               ← Car parts
             </Link>
-            <h1 className="mt-2 text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">List parts free</h1>
+            <h1 className="mt-2 text-[22px] md:text-[28px] font-bold text-stone-900">List parts free</h1>
             <p className="mt-2 text-stone-500 text-sm">
               Stripping a car or have a spare part? Buyers search by car and part, then WhatsApp or call you.
             </p>

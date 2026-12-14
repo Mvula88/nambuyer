@@ -59,7 +59,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-stone-900">Dashboard</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Dashboard</h1>
         <p className="text-stone-500 text-sm mt-1">Marketplace overview</p>
         {stats.scrapOpen > 0 && (
           <Link

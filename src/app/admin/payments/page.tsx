@@ -84,7 +84,7 @@ export default function AdminPaymentsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Payments</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Payments</h1>
         <p className="text-stone-500 text-sm mt-1">
           Match EFT payments in your bank account by reference, then confirm to switch the promotion on.
         </p>

@@ -48,7 +48,7 @@ export default async function SoldPage() {
       <Navbar />
       <main className="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">Sold on NamBuyer</h1>
+          <h1 className="text-[22px] md:text-[28px] font-bold text-ink">Sold on NamBuyer</h1>
           <p className="mt-2 text-[15px] sm:text-base text-stone-600 max-w-3xl">
             {total} cars sold to buyers who found them on NamBuyer{towns > 1 ? `, from ${towns} towns across Namibia` : ""}.
             Every car was checked by our team before it went live.

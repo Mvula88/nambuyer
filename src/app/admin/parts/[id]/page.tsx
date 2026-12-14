@@ -83,7 +83,7 @@ export default function AdminPartsDetailPage() {
         ← Parts
       </Link>
       <div className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-stone-900">{partsTitle(listing, items)}</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">{partsTitle(listing, items)}</h1>
         <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${partsStatusColors[listing.status]}`}>{partsStatusLabels[listing.status]}</span>
         <Link href={`/parts/${listing.id}`} className="text-sm font-medium text-brand-600">
           View public page →

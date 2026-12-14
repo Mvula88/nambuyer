@@ -33,7 +33,7 @@ export default function AdminPartsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Parts</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Parts</h1>
         <p className="text-stone-500 text-sm mt-1">
           Approve stripping cars (single parts go live straight away). The Parts page appears in the menu once {PARTS_PUBLIC_MIN}{" "}
           listings are live{status === "" ? ` (now ${liveCount})` : ""}. Invite sellers with nambuyer.com/parts/new

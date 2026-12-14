@@ -40,7 +40,7 @@ export default function AdminScrapPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">Scrap cars</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">Scrap cars</h1>
         <p className="text-stone-500 text-sm mt-1">
           End-of-life cars sent in by owners. Private: never shown to buyers. Call the owner, then buy the car or pass it to a
           scrap yard.

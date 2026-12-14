@@ -61,7 +61,7 @@ export default function AdminVerificationsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">ID verification</h1>
+        <h1 className="text-[22px] md:text-[28px] font-bold text-stone-900">ID verification</h1>
         <p className="text-stone-500 text-sm mt-1">
           Buyers and sellers upload their ID before making or accepting an offer. They can go ahead straight away, so check soon: the ID must match the name on the account. Call the phone number if anything looks off.
         </p>
