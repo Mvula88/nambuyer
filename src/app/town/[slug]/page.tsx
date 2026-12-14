@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!town) return {};
   return pageMetadata({
     title: `Bargain & Damaged Cars for Sale in ${town.name} | NamBuyer`,
-    description: `Cars below market price in ${town.name}, Namibia: urgent sales, rebuilt and accident-damaged vehicles. Make an offer or bid on NamBuyer.`,
+    description: `Cars below market price in ${town.name}, Namibia: urgent sales, built-up and accident-damaged vehicles. Make an offer or bid on NamBuyer.`,
     path: `/town/${slug}`,
   });
 }

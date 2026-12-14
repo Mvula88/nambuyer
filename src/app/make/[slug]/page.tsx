@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!make) return {};
   return pageMetadata({
     title: `${make.name} Bargains & Damaged ${make.name} Cars for Sale in Namibia | NamBuyer`,
-    description: `Buy ${make.name} cars below market price in Namibia: urgent sales, rebuilt and accident-damaged ${make.name} vehicles. Make an offer on NamBuyer.`,
+    description: `Buy ${make.name} cars below market price in Namibia: urgent sales, built-up and accident-damaged ${make.name} vehicles. Make an offer on NamBuyer.`,
     path: `/make/${slug}`,
   });
 }

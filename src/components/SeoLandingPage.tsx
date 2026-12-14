@@ -29,8 +29,8 @@ export default async function SeoLandingPage({ kind, name }: { kind: "make" | "t
           <h1 className="text-[22px] md:text-[28px] font-bold text-ink">{heading}</h1>
           <p className="mt-2 text-[15px] sm:text-base text-stone-600 max-w-3xl">
             {kind === "make"
-              ? `Find below-market, urgent-sale, rebuilt and accident-damaged ${name} vehicles from sellers across Namibia.`
-              : `Find below-market, urgent-sale, rebuilt and accident-damaged cars from sellers in and around ${name}.`}{" "}
+              ? `Find below-market, urgent-sale, built-up and accident-damaged ${name} vehicles from sellers across Namibia.`
+              : `Find below-market, urgent-sale, built-up and accident-damaged cars from sellers in and around ${name}.`}{" "}
             Every listing is checked by our team before it goes live. Make an offer or bid, and chat with the seller on NamBuyer.
           </p>
           <p className="mt-3 text-sm text-stone-500">

@@ -5,8 +5,8 @@ export const safetyTips = [
   "View the car in person before you pay anything.",
   "Never pay a deposit to someone you have not met, or to \"hold\" a car.",
   "Check the registration papers: the name and ID must match the seller, and the VIN and engine numbers must match the car.",
-  "Ask a mechanic to check the car, especially if it is damaged or rebuilt.",
-  "Check roadworthiness. A damaged or rebuilt car may need repairs and a roadworthy test before it can be registered or driven.",
+  "Ask a mechanic to check the car, especially if it is damaged or built-up.",
+  "Check roadworthiness. A damaged or built-up car may need repairs and a roadworthy test before it can be registered or driven.",
   "Meet in a busy public place in daylight, and bring someone with you.",
   "Pay by a bank transfer you can trace, and only once you have the car and the signed papers.",
 ];
