@@ -18,7 +18,7 @@ export default function TermsPage() {
       <Section title="1. What NamBuyer is">
         <p>
           NamBuyer is an online marketplace in Namibia where private sellers and businesses list bargain, urgent-sale,
-          rebuilt and accident-damaged cars, and buyers make offers, bid and chat with sellers.
+          built-up and accident-damaged cars, and buyers make offers, bid and chat with sellers.
         </p>
         <p className="bg-stone-50 border border-stone-200 rounded-lg p-4">
           <strong>NamBuyer does not own, buy, sell, inspect or guarantee any car listed on the website.</strong> Every sale
@@ -60,7 +60,7 @@ export default function TermsPage() {
           items={[
             "Only make offers or bids you intend to honour.",
             "Before paying, view the car, check that the registration papers match the seller and the car, and have it checked by a mechanic if you are unsure.",
-            "Damaged and rebuilt cars may need repairs, a police clearance and a roadworthy certificate before they can be registered or driven on public roads. It is your responsibility to check this before you buy.",
+            "Damaged and built-up cars may need repairs, a police clearance and a roadworthy certificate before they can be registered or driven on public roads. It is your responsibility to check this before you buy.",
             "Car parts are arranged directly between buyer and seller by WhatsApp or phone. Check that the part fits your car, and pay only when you collect it. Sellers may only list parts they own, and cars they are allowed to strip.",
           ]}
         />
