@@ -15,7 +15,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Browse cars", href: "/cars" },
       { label: "Below market deals", href: "/cars?deals=1" },
       { label: "Accident-damaged cars", href: "/cars?type=damaged" },
-      { label: "Cars with mechanical issues", href: "/cars?type=mechanical" },
+      { label: "Non-runners", href: "/cars?type=mechanical" },
       { label: "Auctions", href: "/cars?sale=auction" },
     ],
   },
@@ -25,36 +25,46 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Sell your car", href: "/sell" },
       { label: "Scrap your car", href: "/sell" },
       { label: "How it works", href: "/how-it-works" },
-      { label: "Safety tips", href: "/safety" },
     ],
   },
   {
-    title: "NamBuyer",
+    title: "Help",
     links: [
+      { label: "Questions", href: "/#help" },
+      { label: "Safety tips", href: "/safety" },
       { label: "About us", href: "/about" },
-      { label: "Help", href: "/#help" },
-      { label: "WhatsApp +264 83 673 0154", href: "https://wa.me/264836730154", external: true },
-      { label: "info@nambuyer.com", href: "mailto:info@nambuyer.com", external: true },
-      { label: "Facebook", href: "https://www.facebook.com/profile.php?id=100063598640071", external: true },
+    ],
+  },
+  {
+    title: "Popular makes",
+    links: [
+      { label: "Toyota", href: "/make/toyota" },
+      { label: "Volkswagen", href: "/make/volkswagen" },
+      { label: "Mercedes-Benz", href: "/make/mercedes-benz" },
+      { label: "Nissan", href: "/make/nissan" },
+      { label: "Ford", href: "/make/ford" },
+    ],
+  },
+  {
+    title: "Towns",
+    links: [
+      { label: "Windhoek", href: "/town/windhoek" },
+      { label: "Oshakati", href: "/town/oshakati" },
+      { label: "Walvis Bay", href: "/town/walvis-bay" },
+      { label: "Swakopmund", href: "/town/swakopmund" },
+      { label: "Rundu", href: "/town/rundu" },
     ],
   },
 ];
 
-const popular: FooterLink[] = [
-  { label: "Toyota", href: "/make/toyota" },
-  { label: "Volkswagen", href: "/make/volkswagen" },
-  { label: "Mercedes-Benz", href: "/make/mercedes-benz" },
-  { label: "Nissan", href: "/make/nissan" },
-  { label: "Ford", href: "/make/ford" },
-  { label: "Windhoek", href: "/town/windhoek" },
-  { label: "Oshakati", href: "/town/oshakati" },
-  { label: "Walvis Bay", href: "/town/walvis-bay" },
-  { label: "Swakopmund", href: "/town/swakopmund" },
-  { label: "Rundu", href: "/town/rundu" },
+const contact: FooterLink[] = [
+  { label: "WhatsApp 083 673 0154", href: "https://wa.me/264836730154", external: true },
+  { label: "info@nambuyer.com", href: "mailto:info@nambuyer.com", external: true },
+  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=100063598640071", external: true },
 ];
 
-// Extra vertical padding on phones gives each link a comfortable tap area; md and up stay as before
-const linkClass = "inline-block py-1.5 md:py-0 text-sm text-stone-600 hover:text-ink transition-colors break-words";
+// Extra vertical padding on phones gives each link a comfortable tap area
+const linkClass = "inline-block py-1 md:py-0 text-[14px] text-stone-600 hover:text-ink transition-colors";
 
 function FooterAnchor({ link }: { link: FooterLink }) {
   return link.external ? (
@@ -91,8 +101,8 @@ const slimLinks: FooterLink[] = [
 /** Signed-in users are using the app, not being sold on it: no marketing or SEO links. */
 function SlimFooter() {
   return (
-    <footer className="bg-white border-t border-stone-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
+    <footer className="bg-stone-50 border-t border-stone-200">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
         <p>&copy; {new Date().getFullYear()} NamBuyer &middot; We connect buyers and sellers and don&apos;t own or guarantee the cars listed.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1">
           {slimLinks.map((l) => (
@@ -120,46 +130,54 @@ export default function Footer() {
   const signedIn = useSignedIn();
   if (signedIn) return <SlimFooter />;
   return (
-    <footer className="bg-white border-t border-stone-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))]">
-        <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 sm:gap-x-8 gap-y-8 md:gap-y-10">
-          <div className="col-span-2 md:col-span-4">
-            <Link href="/" aria-label="NamBuyer home">
+    <footer className="bg-stone-50 border-t border-stone-200">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-10 md:pt-14 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <div className="lg:flex lg:gap-16">
+          {/* Brand and contact */}
+          <div className="lg:w-[260px] lg:shrink-0">
+            <Link href="/" aria-label="NamBuyer home" className="inline-block">
               <img src="/logo.svg" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
-          </div>
-
-          {columns.map((col) => (
-            <div key={col.title} className="min-w-0 md:col-span-2">
-              <h3 className="text-sm font-semibold text-ink">{col.title}</h3>
-              <ul className="mt-2 md:mt-4 space-y-0.5 md:space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <FooterAnchor link={l} />
-                  </li>
-                ))}
-                {col.title === "Sell" && <SoldPageLink className={linkClass} />}
-                {col.title === "Buy" && <PartsFooterLink className={linkClass} />}
-              </ul>
-            </div>
-          ))}
-
-          <div className="col-span-2 md:col-span-2">
-            <h3 className="text-sm font-semibold text-ink">Popular</h3>
-            <ul className="mt-2 md:mt-4 grid grid-cols-2 md:grid-cols-1 gap-x-6 gap-y-0.5 md:gap-y-2.5">
-              {popular.map((l) => (
+            <p className="mt-3 max-w-[260px] text-[14px] leading-relaxed text-stone-600">
+              Buy and sell cars in Namibia, in any condition.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-x-5 lg:block lg:space-y-2">
+              {contact.map((l) => (
                 <li key={l.label}>
                   <FooterAnchor link={l} />
                 </li>
               ))}
             </ul>
           </div>
+
+          {/* Link columns */}
+          <div className="mt-10 lg:mt-0 flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-8">
+            {columns.map((col) => (
+              <div
+                key={col.title}
+                className={`min-w-0 ${col.title === "Help" ? "col-span-2 sm:col-span-1 order-last lg:order-none" : ""}`}
+              >
+                <h3 className="text-[13px] font-semibold text-ink">{col.title}</h3>
+                <ul
+                  className={`mt-3 ${col.title === "Help" ? "flex flex-wrap gap-x-6 sm:block" : ""} space-y-1 md:space-y-2.5`}
+                >
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <FooterAnchor link={l} />
+                    </li>
+                  ))}
+                  {col.title === "Buy" && <PartsFooterLink className={linkClass} />}
+                  {col.title === "Sell" && <SoldPageLink className={linkClass} />}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 md:mt-12 pt-6 border-t border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-stone-500">
-          <p>&copy; {new Date().getFullYear()} NamBuyer</p>
-          <p className="md:text-center md:flex-1 md:px-8">
-            NamBuyer connects buyers and sellers and does not own or guarantee the cars listed.
+        <div className="mt-10 md:mt-14 pt-5 border-t border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-[13px] text-stone-500">
+          <p>
+            &copy; {new Date().getFullYear()} NamBuyer &middot; We connect buyers and sellers and don&apos;t own or
+            guarantee the cars listed.
           </p>
           <div className="flex gap-5">
             <Link href="/terms" className="py-1.5 md:py-0 hover:text-ink">
@@ -174,6 +192,7 @@ export default function Footer() {
     </footer>
   );
 }
+
 
 /** Footer link to the Parts page, once it has enough listings. */
 function PartsFooterLink({ className }: { className?: string }) {

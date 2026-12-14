@@ -256,8 +256,8 @@ function BrowseCars() {
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-6 mb-5">
         <div>
-          <h1 className="text-2xl sm:text-[28px] font-bold text-ink">{title}</h1>
-          <p className="mt-1 text-[15px] text-stone-500">
+          <h1 className="text-[20px] md:text-[26px] leading-tight font-bold text-ink">{title}</h1>
+          <p className="mt-1 text-[13px] md:text-[15px] text-stone-500">
             {loading ? "Loading..." : `${filtered.length} car${filtered.length === 1 ? "" : "s"}`}
             {term && !loading && <> matching &ldquo;{q.trim()}&rdquo;</>}
             {" · "}Prices from private sellers. Every listing checked.
