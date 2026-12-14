@@ -45,7 +45,7 @@ export default function Home() {
       <Navbar />
 
       {/* Room for the fixed header (and its search bar on phones and tablets) */}
-      <div className="pt-[126px] md:pt-[142px] lg:pt-20">
+      <div className="pt-[138px] md:pt-[154px] lg:pt-20">
         <Suspense>
           <CategoryBar />
         </Suspense>
@@ -53,23 +53,23 @@ export default function Home() {
 
       <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16 space-y-12 sm:space-y-14">
         {/* Welcome */}
-        <section className="rounded-3xl bg-brand-50 px-6 py-8 sm:p-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <section className="rounded-3xl bg-brand-50 px-5 py-7 sm:p-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <h1 className="text-[2rem] leading-[1.12] sm:text-[2.6rem] font-extrabold text-ink">
+            <h1 className="text-[1.95rem] leading-[1.15] sm:text-[2.6rem] font-extrabold text-ink">
               Buy and sell cars <span className="text-brand-600">at better value.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-[17px] sm:text-lg text-stone-700 leading-relaxed">
+            <p className="mt-3 sm:mt-4 max-w-xl text-[17px] sm:text-lg text-stone-700 leading-relaxed">
               Bargains, accident-damaged cars and non-runners from private sellers across Namibia. Any car, any
               condition, and listing is free.
             </p>
             <Link
               href="/sell"
-              className="mt-6 inline-flex items-center rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3.5 text-[17px] font-bold text-white transition-colors"
+              className="mt-5 sm:mt-6 inline-flex items-center rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3.5 text-[17px] font-bold text-white transition-colors"
             >
               List your car free
             </Link>
           </div>
-          <ul className="grid gap-5 sm:gap-6 sm:grid-cols-3">
+          <ul className="hidden sm:grid gap-6 grid-cols-3">
             {trustPoints.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3.5 sm:block">
                 <span className="shrink-0 w-11 h-11 rounded-full bg-white flex items-center justify-center">
@@ -87,8 +87,12 @@ export default function Home() {
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2 className="text-2xl sm:text-[28px] font-bold text-ink">Newest cars in Namibia</h2>
-            <Link href="/cars" className="shrink-0 inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4 hover:text-brand-700">
-              Show all <ArrowRight className="w-4 h-4" />
+            <Link
+              href="/cars"
+              aria-label="Show all"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 w-11 h-11 sm:w-auto sm:h-auto rounded-full bg-stone-100 sm:bg-transparent font-semibold text-ink sm:underline sm:underline-offset-4 hover:text-brand-700"
+            >
+              <span className="hidden sm:inline">Show all</span> <ArrowRight className="w-5 h-5 sm:w-4 sm:h-4" />
             </Link>
           </div>
           <LatestListings limit={10} />
@@ -97,8 +101,12 @@ export default function Home() {
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
             <h2 className="text-2xl sm:text-[28px] font-bold text-ink">Biggest discounts</h2>
-            <Link href="/cars?deals=1&sort=discount" className="shrink-0 inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-4 hover:text-brand-700">
-              Show all <ArrowRight className="w-4 h-4" />
+            <Link
+              href="/cars?deals=1&sort=discount"
+              aria-label="Show all"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 w-11 h-11 sm:w-auto sm:h-auto rounded-full bg-stone-100 sm:bg-transparent font-semibold text-ink sm:underline sm:underline-offset-4 hover:text-brand-700"
+            >
+              <span className="hidden sm:inline">Show all</span> <ArrowRight className="w-5 h-5 sm:w-4 sm:h-4" />
             </Link>
           </div>
           <LatestListings limit={5} mode="deals" />

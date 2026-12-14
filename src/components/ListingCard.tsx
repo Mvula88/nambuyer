@@ -13,10 +13,10 @@ import {
 } from "@/lib/utils";
 
 /** The one label shown on the photo: the most useful thing to know first. */
-function photoLabel(l: ListingWithPhotos, discount: number | null): { text: string; tone: "brand" | "red" | "plain" } | null {
+function photoLabel(l: ListingWithPhotos, discount: number | null): { text: string; short?: string; tone: "brand" | "red" | "plain" } | null {
   if (isFeatured(l)) return { text: "Featured", tone: "brand" };
   if (isUrgent(l)) return { text: "Urgent sale", tone: "red" };
-  if (discount) return { text: `${discount}% below market`, tone: "plain" };
+  if (discount) return { text: `${discount}% below market`, short: `${discount}% off`, tone: "plain" };
   if (l.sale_type === "auction") return { text: "Auction", tone: "plain" };
   if (l.papers_status === "verified") return { text: "Papers checked", tone: "plain" };
   if (l.open_to_swap && l.sale_type === "offers") return { text: "Open to swaps", tone: "plain" };
@@ -25,7 +25,7 @@ function photoLabel(l: ListingWithPhotos, discount: number | null): { text: stri
 
 /** The grid every list of car cards uses: one big card per row on small phones, up to five on wide screens */
 export const cardGridClass =
-  "grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-9";
+  "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 sm:gap-x-5 gap-y-7 sm:gap-y-9";
 
 const toneClass = {
   brand: "bg-brand-600 text-white",
@@ -52,7 +52,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
   return (
     <div className="group relative">
       <Link href={`/cars/${listing.id}`} className="block">
-        <div className="relative aspect-square rounded-2xl overflow-hidden bg-stone-100">
+        <div className="relative aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100">
           {photo ? (
             <img
               src={photo.photo_url}
@@ -65,9 +65,16 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
           )}
           {label && (
             <span
-              className={`absolute top-3 left-3 max-w-[calc(100%-4.5rem)] truncate text-[13px] font-semibold px-3 py-1.5 rounded-full shadow-sm ${toneClass[label.tone]}`}
+              className={`absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-w-[calc(100%-3.75rem)] truncate text-xs sm:text-[13px] font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shadow-sm ${toneClass[label.tone]}`}
             >
-              {label.text}
+              {label.short ? (
+                <>
+                  <span className="sm:hidden">{label.short}</span>
+                  <span className="hidden sm:inline">{label.text}</span>
+                </>
+              ) : (
+                label.text
+              )}
             </span>
           )}
           {sold && (
@@ -79,10 +86,11 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
 
         <div className="mt-3">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-bold text-ink truncate">{listingTitle(listing)}</h3>
-            <span className="shrink-0 text-sm text-stone-500">{listing.location}</span>
+            <h3 className="text-[15px] sm:text-base font-bold text-ink truncate">{listingTitle(listing)}</h3>
+            <span className="hidden sm:inline shrink-0 text-sm text-stone-500">{listing.location}</span>
           </div>
-          <p className="mt-0.5 text-[15px] text-stone-500 truncate">{facts.join(" · ")}</p>
+          <p className="sm:hidden mt-0.5 text-sm text-stone-500 truncate">{listing.location}</p>
+          <p className="mt-0.5 text-sm sm:text-[15px] text-stone-500 truncate">{facts.join(" · ")}</p>
           {listing.sale_type === "auction" ? (
             <p className="mt-1.5 text-[15px] text-ink">
               {listing.highest_bid ? (
@@ -104,7 +112,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
               {listing.market_value && discount && (
                 <>
                   {" "}
-                  <span className="text-sm text-stone-500 line-through tabular-nums">{formatCurrency(listing.market_value)}</span>{" "}
+                  <span className="hidden sm:inline text-sm text-stone-500 line-through tabular-nums">{formatCurrency(listing.market_value)}</span>{" "}
                   <span className="text-sm font-bold text-brand-700">-{discount}%</span>
                 </>
               )}
@@ -112,7 +120,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
           )}
         </div>
       </Link>
-      {!sold && <SaveCarButton listingId={listing.id} className="absolute top-1.5 right-1.5" />}
+      {!sold && <SaveCarButton listingId={listing.id} className="absolute top-0.5 right-0.5 sm:top-1.5 sm:right-1.5" />}
     </div>
   );
 }

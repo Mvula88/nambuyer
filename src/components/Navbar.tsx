@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Bell, Heart, Menu, Search, UserRound, X } from "lucide-react";
+import { Bell, Heart, Menu, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { signOutToHome } from "@/lib/signOut";
@@ -36,11 +36,27 @@ function SearchPill({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <form onSubmit={submit} role="search" className="flex items-center gap-2 rounded-full border border-stone-300 bg-white pl-4 pr-1.5 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.07)]">
-        <Search className="w-4 h-4 shrink-0 text-stone-500" aria-hidden />
+      <form onSubmit={submit} role="search" className="flex items-center gap-1 rounded-full border border-stone-200 bg-white pl-1.5 pr-1.5 py-1.5 shadow-[0_3px_14px_rgba(0,0,0,0.10)]">
+        <button type="submit" aria-label="Search" className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-ink">
+          <Search className="w-5 h-5" strokeWidth={2.25} />
+        </button>
         <label className="sr-only" htmlFor="nav-search-m">Search cars</label>
-        <input id="nav-search-m" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search make or model" className={`${field} min-w-0 flex-1`} />
-        <button type="submit" className="shrink-0 rounded-full bg-brand-600 px-4 h-9 text-sm font-semibold text-white">Search</button>
+        <input
+          id="nav-search-m"
+          type="search"
+          enterKeyHint="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search make, model or town"
+          className={`${field} min-w-0 flex-1`}
+        />
+        <Link
+          href={`/cars?${new URLSearchParams({ ...(onCars ? Object.fromEntries(params) : {}), filters: "1" })}`}
+          aria-label="Filters"
+          className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-stone-200 text-ink"
+        >
+          <SlidersHorizontal className="w-5 h-5" />
+        </Link>
       </form>
     );
   }
@@ -205,7 +221,7 @@ export default function Navbar() {
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-4 h-16 md:h-20">
           <Link href={user ? "/cars" : "/"} className="flex items-center shrink-0">
-            <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-10 md:h-12 w-auto" />
+            <img src="/logo.svg" alt="NamBuyer – Cars at Better Value" className="h-9 md:h-12 w-auto" />
           </Link>
 
           <div className="hidden lg:block flex-1 max-w-[640px]">
@@ -258,9 +274,13 @@ export default function Navbar() {
             </div>
           </div>
 
+          <div className="md:hidden flex items-center gap-1">
+          <Link href="/sell" className="px-2.5 py-2.5 text-[15px] font-semibold text-ink">
+            Sell your car
+          </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden relative flex items-center gap-2.5 rounded-full border border-stone-300 pl-3 pr-1.5 py-1.5"
+            className="relative flex items-center gap-2 rounded-full border border-stone-300 pl-2.5 pr-1 py-1"
             aria-label="Menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -270,10 +290,11 @@ export default function Navbar() {
             </span>
             {unread + unreadNotifs > 0 && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white" aria-hidden />}
           </button>
+          </div>
         </div>
 
         {mobileSearch && (
-          <div className="lg:hidden pb-3">
+          <div className="lg:hidden pt-1 pb-3">
             <Suspense>
               <SearchPill compact />
             </Suspense>

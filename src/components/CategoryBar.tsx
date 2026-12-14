@@ -5,15 +5,15 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowLeftRight, LayoutGrid, Tag, TriangleAlert, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-type Category = { label: string; icon: LucideIcon; key: string; value: string };
+type Category = { label: string; short?: string; icon: LucideIcon; key: string; value: string };
 
 // Each category is one Browse cars filter, so the row and the filters always agree
 const categories: Category[] = [
   { label: "All", icon: LayoutGrid, key: "", value: "" },
-  { label: "Accident damaged", icon: TriangleAlert, key: "type", value: "damaged" },
+  { label: "Accident damaged", short: "Damaged", icon: TriangleAlert, key: "type", value: "damaged" },
   { label: "Non-runners", icon: Wrench, key: "type", value: "mechanical" },
   { label: "Swaps", icon: ArrowLeftRight, key: "swap", value: "1" },
-  { label: "Under N$50k", icon: Tag, key: "max", value: "50000" },
+  { label: "Under N$50k", short: "Under 50k", icon: Tag, key: "max", value: "50000" },
 ];
 
 const categoryKeys = ["type", "swap", "max"];
@@ -37,8 +37,8 @@ export default function CategoryBar() {
 
   return (
     <nav aria-label="Categories" className="border-b border-stone-200 bg-white">
-      <div className="max-w-[1320px] mx-auto px-2 sm:px-6">
-        <ul className="flex gap-2 sm:gap-6 lg:gap-8 overflow-x-auto lg:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="max-w-[1320px] mx-auto px-3 sm:px-6">
+        <ul className="flex justify-between sm:justify-center sm:gap-8 lg:gap-10 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => {
             const active = isActive(c);
             const Icon = c.icon;
@@ -47,12 +47,19 @@ export default function CategoryBar() {
                 <Link
                   href={hrefFor(c)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1.5 px-2 pt-3 pb-2.5 border-b-2 text-[13px] sm:text-sm whitespace-nowrap transition-colors ${
+                  className={`flex flex-col items-center gap-1.5 px-1.5 sm:px-2 pt-3 pb-2.5 border-b-2 text-[13px] sm:text-sm whitespace-nowrap transition-colors ${
                     active ? "border-ink text-ink font-semibold" : "border-transparent text-stone-500 hover:text-ink hover:border-stone-300"
                   }`}
                 >
                   <Icon className="w-6 h-6" strokeWidth={1.6} aria-hidden />
-                  {c.label}
+                  {c.short ? (
+                    <>
+                      <span className="sm:hidden">{c.short}</span>
+                      <span className="hidden sm:inline">{c.label}</span>
+                    </>
+                  ) : (
+                    c.label
+                  )}
                 </Link>
               </li>
             );

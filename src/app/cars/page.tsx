@@ -24,7 +24,7 @@ const bodyPlural: Record<BodyType, string> = {
 const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
 
 const chipBase =
-  "h-11 rounded-full border px-4 text-[15px] font-medium text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50";
+  "h-11 [field-sizing:content] rounded-full border px-4 text-[15px] font-medium text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50";
 const chipClass = (on: boolean) => `${chipBase} ${on ? "border-brand-600 bg-brand-50" : "border-stone-300 bg-white hover:border-ink"}`;
 const panelSelect =
   "w-full h-11 rounded-xl border border-stone-300 bg-white px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500/40";
@@ -51,7 +51,7 @@ function BrowseCars() {
 
   const [listings, setListings] = useState<ListingWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(params.get("filters") === "1");
 
   /** Change one filter in the address; the page reloads the cars from it */
   const setParam = (key: string, value: string) => {
@@ -102,7 +102,7 @@ function BrowseCars() {
   const term = q.trim().toLowerCase();
   const filtered = listings.filter(
     (l) =>
-      (!term || `${l.year} ${l.make} ${l.model} ${l.color}`.toLowerCase().includes(term)) &&
+      (!term || `${l.year} ${l.make} ${l.model} ${l.color} ${l.location}`.toLowerCase().includes(term)) &&
       (!dealsOnly || discountPercent(l) !== null)
   );
 
@@ -112,7 +112,7 @@ function BrowseCars() {
   return (
     <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pb-20">
       {/* Filter buttons */}
-      <div className="flex flex-wrap items-center gap-2.5 pb-5 border-b border-stone-200">
+      <div className="flex sm:flex-wrap items-center gap-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 pb-5 overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 border-b border-stone-200">
         <button
           type="button"
           onClick={() => setMoreOpen((o) => !o)}
@@ -274,7 +274,7 @@ export default function CarsPage() {
     <div className="min-h-screen bg-white">
       <Navbar />
       {/* Room for the fixed header (and its search bar on phones and tablets) */}
-      <div className="pt-[126px] md:pt-[142px] lg:pt-20">
+      <div className="pt-[138px] md:pt-[154px] lg:pt-20">
         <Suspense>
           <CategoryBar />
         </Suspense>
