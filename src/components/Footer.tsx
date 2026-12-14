@@ -15,7 +15,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Browse cars", href: "/cars" },
       { label: "Below market deals", href: "/cars?deals=1" },
       { label: "Accident-damaged cars", href: "/cars?type=damaged" },
-      { label: "Non-runners", href: "/cars?type=mechanical" },
+      { label: "Cars with mechanical issues", href: "/cars?type=mechanical" },
       { label: "Auctions", href: "/cars?sale=auction" },
     ],
   },
@@ -138,9 +138,6 @@ export default function Footer() {
             <Link href="/" aria-label="NamBuyer home" className="inline-block">
               <img src="/logo.svg" alt="NamBuyer" className="h-10 w-auto" />
             </Link>
-            <p className="mt-3 max-w-[260px] text-[14px] leading-relaxed text-stone-600">
-              Buy and sell cars in Namibia, in any condition.
-            </p>
             <ul className="mt-4 flex flex-wrap gap-x-5 lg:block lg:space-y-2">
               {contact.map((l) => (
                 <li key={l.label}>

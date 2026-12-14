@@ -59,7 +59,7 @@ export default function Home() {
               Buy and sell cars <span className="text-brand-600">at better value.</span>
             </h1>
             <p className="mt-2 md:mt-3 max-w-xl text-[14px] md:text-[16px] text-stone-700 leading-relaxed">
-              Bargains, accident-damaged cars and non-runners from private sellers across Namibia. Any car, any
+              Bargains, accident-damaged cars and cars with mechanical issues from private sellers across Namibia. Any car, any
               condition, and listing is free.
             </p>
             <Link

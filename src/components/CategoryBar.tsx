@@ -12,7 +12,7 @@ const categories: Category[] = [
   { label: "All", icon: LayoutGrid, key: "", value: "" },
   { label: "Bargains", icon: BadgePercent, key: "deals", value: "1" },
   { label: "Accident damaged", short: "Damaged", icon: TriangleAlert, key: "type", value: "damaged" },
-  { label: "Non-runners", icon: Wrench, key: "type", value: "mechanical" },
+  { label: "Mechanical issues", short: "Mechanical", icon: Wrench, key: "type", value: "mechanical" },
   { label: "Swaps", icon: ArrowLeftRight, key: "swap", value: "1" },
   { label: "Under N$50k", short: "Under 50k", icon: Tag, key: "max", value: "50000" },
 ];
