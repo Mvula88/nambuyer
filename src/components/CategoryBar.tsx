@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, LayoutGrid, Tag, TriangleAlert, Wrench } from "lucide-react";
+import { ArrowLeftRight, BadgePercent, LayoutGrid, Tag, TriangleAlert, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type Category = { label: string; short?: string; icon: LucideIcon; key: string; value: string };
@@ -10,13 +10,14 @@ type Category = { label: string; short?: string; icon: LucideIcon; key: string; 
 // Each category is one Browse cars filter, so the row and the filters always agree
 const categories: Category[] = [
   { label: "All", icon: LayoutGrid, key: "", value: "" },
+  { label: "Bargains", icon: BadgePercent, key: "deals", value: "1" },
   { label: "Accident damaged", short: "Damaged", icon: TriangleAlert, key: "type", value: "damaged" },
   { label: "Non-runners", icon: Wrench, key: "type", value: "mechanical" },
   { label: "Swaps", icon: ArrowLeftRight, key: "swap", value: "1" },
   { label: "Under N$50k", short: "Under 50k", icon: Tag, key: "max", value: "50000" },
 ];
 
-const categoryKeys = ["type", "swap", "max"];
+const categoryKeys = ["deals", "type", "swap", "max"];
 
 export default function CategoryBar() {
   const pathname = usePathname();
@@ -37,8 +38,8 @@ export default function CategoryBar() {
 
   return (
     <nav aria-label="Categories" className="border-b border-stone-200 bg-white">
-      <div className="max-w-[1320px] mx-auto px-3 sm:px-6">
-        <ul className="flex justify-between sm:justify-center sm:gap-8 lg:gap-10 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="max-w-[1320px] mx-auto">
+        <ul className="flex gap-6 px-4 md:justify-center md:gap-8 md:px-6 lg:gap-10 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => {
             const active = isActive(c);
             const Icon = c.icon;
@@ -47,11 +48,11 @@ export default function CategoryBar() {
                 <Link
                   href={hrefFor(c)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-1.5 px-1.5 sm:px-2 pt-3 pb-2.5 border-b-2 text-[13px] sm:text-sm whitespace-nowrap transition-colors ${
-                    active ? "border-ink text-ink font-semibold" : "border-transparent text-stone-500 hover:text-ink hover:border-stone-300"
+                  className={`flex flex-col items-center gap-1.5 pt-3 pb-2.5 border-b-2 text-[12px] md:text-[13px] font-medium whitespace-nowrap transition-colors ${
+                    active ? "border-ink text-ink !font-semibold" : "border-transparent text-stone-500 hover:text-ink hover:border-stone-300"
                   }`}
                 >
-                  <Icon className="w-6 h-6" strokeWidth={1.6} aria-hidden />
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={1.5} aria-hidden />
                   {c.short ? (
                     <>
                       <span className="sm:hidden">{c.short}</span>

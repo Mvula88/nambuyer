@@ -53,31 +53,31 @@ export default function Home() {
 
       <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16 space-y-12 sm:space-y-14">
         {/* Welcome */}
-        <section className="rounded-3xl bg-brand-50 px-5 py-7 sm:p-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <section className="rounded-[16px] md:rounded-[20px] bg-brand-50 p-[18px] md:p-7 lg:px-8 lg:py-8 grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
-            <h1 className="text-[1.95rem] leading-[1.15] sm:text-[2.6rem] font-extrabold text-ink">
+            <h1 className="text-[22px] md:text-[28px] lg:text-[32px] leading-[1.2] font-extrabold text-ink">
               Buy and sell cars <span className="text-brand-600">at better value.</span>
             </h1>
-            <p className="mt-3 sm:mt-4 max-w-xl text-[17px] sm:text-lg text-stone-700 leading-relaxed">
+            <p className="mt-2 md:mt-3 max-w-xl text-[14px] md:text-[16px] text-stone-700 leading-relaxed">
               Bargains, accident-damaged cars and non-runners from private sellers across Namibia. Any car, any
               condition, and listing is free.
             </p>
             <Link
               href="/sell"
-              className="mt-5 sm:mt-6 inline-flex items-center rounded-xl bg-brand-600 hover:bg-brand-700 px-6 py-3.5 text-[17px] font-bold text-white transition-colors"
+              className="mt-4 md:mt-5 inline-flex h-10 items-center rounded-[10px] bg-brand-600 hover:bg-brand-700 px-5 text-[15px] font-semibold text-white transition-colors"
             >
               List your car free
             </Link>
           </div>
-          <ul className="hidden sm:grid gap-6 grid-cols-3">
+          <ul className="hidden md:grid gap-8 lg:gap-6 grid-cols-3">
             {trustPoints.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3.5 sm:block">
-                <span className="shrink-0 w-11 h-11 rounded-full bg-white flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-brand-600" strokeWidth={2} aria-hidden />
+              <li key={title}>
+                <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center">
+                  <Icon className="w-[18px] h-[18px] text-brand-600" strokeWidth={1.75} aria-hidden />
                 </span>
                 <div>
-                  <p className="sm:mt-3 font-bold text-ink">{title}</p>
-                  <p className="mt-0.5 sm:mt-1 text-[15px] text-stone-600 leading-snug">{text}</p>
+                  <p className="mt-3 text-[14px] font-semibold text-ink">{title}</p>
+                  <p className="mt-1 text-[13px] text-stone-600 leading-snug">{text}</p>
                 </div>
               </li>
             ))}
@@ -86,7 +86,7 @@ export default function Home() {
 
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="text-2xl sm:text-[28px] font-bold text-ink">Newest cars in Namibia</h2>
+            <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Newest cars in Namibia</h2>
             <Link
               href="/cars"
               aria-label="Show all"
@@ -100,7 +100,7 @@ export default function Home() {
 
         <section>
           <div className="flex items-center justify-between gap-4 mb-5">
-            <h2 className="text-2xl sm:text-[28px] font-bold text-ink">Biggest discounts</h2>
+            <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Biggest discounts</h2>
             <Link
               href="/cars?deals=1&sort=discount"
               aria-label="Show all"
@@ -113,7 +113,7 @@ export default function Home() {
         </section>
 
         <section>
-          <h2 className="text-2xl sm:text-[28px] font-bold text-ink mb-4">Cars near you</h2>
+          <h2 className="text-[20px] md:text-[22px] font-bold text-ink mb-4">Cars near you</h2>
           <ul className="flex flex-wrap gap-2.5">
             {namibianTowns.slice(0, 12).map((t) => (
               <li key={t}>
@@ -130,7 +130,7 @@ export default function Home() {
 
         {/* Help */}
         <section id="help" className="scroll-mt-28 max-w-3xl">
-          <h2 className="text-2xl sm:text-[28px] font-bold text-ink">Questions?</h2>
+          <h2 className="text-[20px] md:text-[22px] font-bold text-ink">Questions?</h2>
           <div className="mt-5 divide-y divide-stone-200 border-y border-stone-200">
             {faqs.map((f) => (
               <details key={f.q} className="group py-5">
