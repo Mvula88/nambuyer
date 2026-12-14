@@ -11,6 +11,7 @@ type State = { userId: string | null; ids: Set<string>; ready: boolean };
 
 let state: State = { userId: null, ids: new Set(), ready: false };
 let loading: Promise<void> | null = null;
+let watchingAuth = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -28,7 +29,10 @@ function load() {
       state = { userId, ids, ready: true };
       emit();
     })();
-    // Log in or out: fetch the list again
+  }
+  // Log in or out: fetch the list again. Subscribe once per page, not on every reload.
+  if (!watchingAuth) {
+    watchingAuth = true;
     createClient().auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
         loading = null;
