@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Bus, Car, CarFront, LayoutGrid, Tag, TriangleAlert, Truck, Wrench } from "lucide-react";
+import { ArrowLeftRight, LayoutGrid, Tag, TriangleAlert, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type Category = { label: string; icon: LucideIcon; key: string; value: string };
@@ -10,17 +10,13 @@ type Category = { label: string; icon: LucideIcon; key: string; value: string };
 // Each category is one Browse cars filter, so the row and the filters always agree
 const categories: Category[] = [
   { label: "All", icon: LayoutGrid, key: "", value: "" },
-  { label: "Cars", icon: Car, key: "body", value: "car" },
-  { label: "Bakkies", icon: Truck, key: "body", value: "bakkie" },
-  { label: "SUVs", icon: CarFront, key: "body", value: "suv" },
-  { label: "Minibuses", icon: Bus, key: "body", value: "minibus" },
   { label: "Accident damaged", icon: TriangleAlert, key: "type", value: "damaged" },
   { label: "Non-runners", icon: Wrench, key: "type", value: "mechanical" },
   { label: "Swaps", icon: ArrowLeftRight, key: "swap", value: "1" },
   { label: "Under N$50k", icon: Tag, key: "max", value: "50000" },
 ];
 
-const categoryKeys = ["body", "type", "swap", "max"];
+const categoryKeys = ["type", "swap", "max"];
 
 export default function CategoryBar() {
   const pathname = usePathname();
