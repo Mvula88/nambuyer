@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-client";
-import { consumeAuthLink } from "@/lib/authLink";
+import { consumeAuthLink, LinkConfirmedError } from "@/lib/authLink";
 import { rememberAccount } from "@/lib/accountMemory";
 import { safeNext } from "@/lib/utils";
 import AuthCard, { authButtonClass } from "@/components/AuthCard";
@@ -36,6 +36,7 @@ function destination(): string {
 export default function AuthConfirmPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [confirmedOnly, setConfirmedOnly] = useState(false);
 
   useEffect(() => {
     const { search, hash } = window.location;
@@ -62,8 +63,23 @@ export default function AuthConfirmPage() {
         rememberAccount();
         window.location.replace(destination());
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (e instanceof LinkConfirmedError) {
+          rememberAccount();
+          setConfirmedOnly(true);
+        } else setError(e.message);
+      });
   }, []);
+
+  if (confirmedOnly) {
+    return (
+      <AuthCard title="Email confirmed" subtitle="Your account is ready. Log in with your email and password to continue.">
+        <Link href={`/login?next=${encodeURIComponent(destination())}`} className={`${authButtonClass} block text-center`}>
+          Log in
+        </Link>
+      </AuthCard>
+    );
+  }
 
   if (notice) {
     return (
