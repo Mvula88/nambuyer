@@ -108,11 +108,16 @@ export function yearRange(l: Pick<PartsListing, "year_from" | "year_to">): strin
   return "";
 }
 
+/** "Toyota Hilux", or just the model text when the make is "Other" (e.g. "any car", "Chery Tiggo"). */
+export function makeModel(l: Pick<PartsListing, "make" | "model">): string {
+  return l.make === "Other" ? l.model : `${l.make} ${l.model}`;
+}
+
 /** "2014 Volkswagen Polo Vivo" for a stripping car, "Rims for Toyota Hilux 2016–2022" for a part. */
 export function partsTitle(l: Pick<PartsListing, "kind" | "make" | "model" | "year_from" | "year_to">, items?: Pick<PartsItem, "label">[]): string {
-  if (l.kind === "stripping") return `${l.year_from ?? ""} ${l.make} ${l.model}`.trim();
+  if (l.kind === "stripping") return `${l.year_from ?? ""} ${makeModel(l)}`.trim();
   const years = yearRange(l);
-  return `${items?.[0]?.label ?? "Part"} for ${l.make} ${l.model}${years ? ` ${years}` : ""}`;
+  return `${items?.[0]?.label ?? "Part"} for ${makeModel(l)}${years ? ` ${years}` : ""}`;
 }
 
 /** Turn a Namibian phone number into international digits, e.g. "081 234 5678" -> "264812345678". */

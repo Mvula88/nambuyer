@@ -1,10 +1,11 @@
-// The branded first image of every Facebook car post: photo on top, details below,
+// The branded first image of every Facebook car and parts post: photo on top, details below,
 // in NamBuyer's colours and Barlow type. Rendered on the server with next/og.
 
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Listing } from "@/types";
+import { Listing, PartsListingFull } from "@/types";
+import { makeModel, partConditionLabels, yearRange } from "@/lib/parts";
 import { discountPercent, formatCurrency } from "@/lib/utils";
 
 export const CARD_SIZE = { width: 1080, height: 1350 }; // 4:5, the tallest Facebook shows in the feed
@@ -57,27 +58,79 @@ function badges(l: Listing): string[] {
   return out.slice(0, 2);
 }
 
-/** PNG bytes of the branded card for a listing. `photoUrl` is the cover photo (optional). */
-export async function renderListingCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
-  if (!photoUrl) return drawCard(l);
+/** What the card shows, so cars and parts share one design. */
+type CardContent = {
+  kicker: string;
+  title: string;
+  price: string;
+  priceNote: string;
+  specs: string[];
+  tags: string[];
+  footerNote: string;
+};
+
+function listingContent(l: Listing): CardContent {
+  return {
+    kicker: String(l.year),
+    title: `${l.make} ${l.model}`,
+    price: formatCurrency(l.asking_price),
+    priceNote: l.sale_type === "auction" ? "starting bid" : "offers welcome",
+    specs: [l.location, `${l.mileage.toLocaleString("en-US")} km`, l.transmission === "automatic" ? "Automatic" : "Manual", l.fuel_type === "diesel" ? "Diesel" : "Petrol"],
+    tags: badges(l),
+    footerNote: "See every photo and make an offer",
+  };
+}
+
+function partsContent(l: PartsListingFull): CardContent {
+  const items = [...l.parts_items].sort((a, b) => a.position - b.position).filter((i) => i.available);
+  const years = yearRange(l);
+  if (l.kind === "stripping") {
+    return {
+      kicker: l.year_from ? `${l.year_from} · STRIPPING FOR PARTS` : "STRIPPING FOR PARTS",
+      title: makeModel(l),
+      price: `${items.length} parts`,
+      priceNote: "available",
+      specs: [l.location, l.engine, l.transmission === "automatic" ? "Automatic" : l.transmission === "manual" ? "Manual" : null].filter((s): s is string => !!s),
+      tags: ["Stripping for parts"],
+      footerNote: "See the parts list and contact the seller",
+    };
+  }
+  const price = items[0]?.price;
+  return {
+    kicker: "CAR PART",
+    title: items[0]?.label ?? "Car part",
+    price: price != null ? formatCurrency(price) : "Ask for a quote",
+    priceNote: "",
+    specs: [`Fits ${makeModel(l)}${years ? ` ${years}` : ""}`, l.location],
+    tags: l.part_condition ? [partConditionLabels[l.part_condition]] : [],
+    footerNote: "See the photos and contact the seller",
+  };
+}
+
+/** PNG bytes of the branded card for a car listing. `photoUrl` is the cover photo (optional). */
+export function renderListingCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
+  return renderCard(listingContent(l), photoUrl);
+}
+
+/** PNG bytes of the branded card for a parts listing. `photoUrl` is the cover photo (optional). */
+export function renderPartsCard(l: PartsListingFull, photoUrl?: string): Promise<ArrayBuffer> {
+  return renderCard(partsContent(l), photoUrl);
+}
+
+async function renderCard(c: CardContent, photoUrl?: string): Promise<ArrayBuffer> {
+  if (!photoUrl) return drawCard(c);
   try {
-    return await drawCard(l, photoUrl);
+    return await drawCard(c, photoUrl);
   } catch (err) {
     // The photo couldn't be loaded (bad URL, blocked address, download failed): still post a card, without it.
     console.error("Facebook card: drawing without the photo.", err);
-    return drawCard(l);
+    return drawCard(c);
   }
 }
 
-async function drawCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
+async function drawCard(c: CardContent, photoUrl?: string): Promise<ArrayBuffer> {
   const { fonts, logo } = await loadAssets();
-  const specs = [
-    l.location,
-    `${l.mileage.toLocaleString("en-US")} km`,
-    l.transmission === "automatic" ? "Automatic" : "Manual",
-    l.fuel_type === "diesel" ? "Diesel" : "Petrol",
-  ];
-  const tags = badges(l);
+  const { specs, tags } = c;
 
   const res = new ImageResponse(
     (
@@ -127,7 +180,7 @@ async function drawCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
         {/* Details */}
         <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "8px 64px 52px" }}>
           <div style={{ display: "flex", color: C.lime, fontFamily: "Barlow Cond", fontWeight: 700, fontSize: 36, letterSpacing: 3 }}>
-            {l.year}
+            {c.kicker}
           </div>
           <div
             style={{
@@ -142,19 +195,17 @@ async function drawCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
               overflow: "hidden",
             }}
           >
-            {`${l.make} ${l.model}`}
+            {c.title}
           </div>
 
           <div style={{ display: "flex", alignItems: "baseline", gap: 22, marginTop: 22 }}>
             <div style={{ display: "flex", color: C.lime, fontFamily: "Barlow Cond", fontWeight: 800, fontSize: 92, lineHeight: 1 }}>
-              {formatCurrency(l.asking_price)}
+              {c.price}
             </div>
-            <div style={{ display: "flex", color: C.mint, fontWeight: 500, fontSize: 32 }}>
-              {l.sale_type === "auction" ? "starting bid" : "offers welcome"}
-            </div>
+            {c.priceNote && <div style={{ display: "flex", color: C.mint, fontWeight: 500, fontSize: 32 }}>{c.priceNote}</div>}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", marginTop: 30, color: C.mint, fontWeight: 600, fontSize: 30 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", rowGap: 10, marginTop: 30, color: C.mint, fontWeight: 600, fontSize: 30 }}>
             {specs.map((s, i) => (
               <div key={s + i} style={{ display: "flex", alignItems: "center" }}>
                 {i > 0 && <div style={{ width: 2, height: 30, background: C.line, margin: "0 26px" }} />}
@@ -178,7 +229,7 @@ async function drawCard(l: Listing, photoUrl?: string): Promise<ArrayBuffer> {
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
               <div style={{ display: "flex", color: "#ffffff", fontWeight: 600, fontSize: 32 }}>nambuyer.com</div>
               <div style={{ display: "flex", color: C.muted, fontWeight: 500, fontSize: 26, marginTop: 2 }}>
-                See every photo and make an offer
+                {c.footerNote}
               </div>
             </div>
           </div>

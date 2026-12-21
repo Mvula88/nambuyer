@@ -1,8 +1,9 @@
 // Posting to the NamBuyer Facebook Page through the Meta Graph API.
 // Server only: reads the Page token from FB_PAGE_ACCESS_TOKEN, which must never reach the browser.
 
-import { Listing } from "@/types";
+import { Listing, PartsListingFull } from "@/types";
 import { damageTypeLabels, formatCurrency, listingTitle, natisLabels, siteUrl } from "@/lib/utils";
+import { makeModel, partConditionLabels, partsTitle, yearRange } from "@/lib/parts";
 
 const GRAPH = "https://graph.facebook.com/v27.0";
 
@@ -95,6 +96,33 @@ export function listingPostMessage(l: Listing): string {
     "",
     "#NamBuyer #CarsForSale #Namibia",
   ].join("\n");
+}
+
+/** The post text for a parts listing: a single part, or a car being stripped with its parts list. */
+export function partsPostMessage(l: PartsListingFull): string {
+  const items = [...l.parts_items].sort((a, b) => a.position - b.position).filter((i) => i.available);
+  const price = (p: number | null) => (p != null ? formatCurrency(p) : "ask for a quote");
+  const years = yearRange(l);
+  const lines: string[] = [];
+
+  if (l.kind === "stripping") {
+    lines.push(`Stripping for parts: ${partsTitle(l, items)}`);
+    lines.push([l.engine, l.transmission === "automatic" ? "Automatic" : l.transmission === "manual" ? "Manual" : null, l.location].filter(Boolean).join(" · "));
+    lines.push("", "Parts available:");
+    const shown = items.slice(0, 12);
+    lines.push(...shown.map((i) => `•  ${i.label}: ${price(i.price)}`));
+    if (items.length > shown.length) lines.push(`•  and ${items.length - shown.length} more`);
+  } else {
+    lines.push(partsTitle(l, items));
+    lines.push([price(items[0]?.price ?? null), l.part_condition ? partConditionLabels[l.part_condition] : null].filter(Boolean).join(" · "));
+    lines.push("", `•  Fits ${makeModel(l)}${years ? ` ${years}` : ""}`, `•  ${l.location}`);
+  }
+  if (l.description) {
+    const d = l.description.trim();
+    lines.push("", d.length > 300 ? `${d.slice(0, 297).trimEnd()}...` : d);
+  }
+  lines.push("", "See the photos and contact the seller:", `${siteUrl}/parts/${l.id}`, "", "#NamBuyer #CarParts #Namibia");
+  return lines.join("\n");
 }
 
 /**

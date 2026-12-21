@@ -17,6 +17,7 @@ import { uploadListingPhotos } from "@/lib/listingPhotos";
 import { uploadPrivateDoc } from "@/lib/privateDocs";
 import {
   intlPhone,
+  makeModel,
   partConditionLabels,
   partsStatusColors,
   partsStatusLabels,
@@ -272,7 +273,7 @@ function PartsDetail() {
                   ? [listing.engine, listing.transmission, listing.location].filter(Boolean).join(" · ")
                   : [
                       listing.part_condition ? partConditionLabels[listing.part_condition] : null,
-                      `Fits ${listing.make} ${listing.model}${yearRange(listing) ? ` ${yearRange(listing)}` : ""}`,
+                      `Fits ${makeModel(listing)}${yearRange(listing) ? ` ${yearRange(listing)}` : ""}`,
                       listing.location,
                     ]
                       .filter(Boolean)
