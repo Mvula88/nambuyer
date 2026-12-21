@@ -24,7 +24,7 @@ const bodyPlural: Record<BodyType, string> = {
 const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
 
 const chipBase =
-  "h-9 sm:h-11 rounded-full border px-3.5 sm:px-4 text-[13px] sm:text-[15px] font-medium text-ink whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 has-[:focus-visible]:ring-2 focus-visible:ring-brand-500/50 has-[:focus-visible]:ring-brand-500/50";
+  "h-9 sm:h-10 rounded-full border px-3.5 sm:px-4 text-[13px] sm:text-[14px] font-medium text-ink whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 has-[:focus-visible]:ring-2 focus-visible:ring-brand-500/50 has-[:focus-visible]:ring-brand-500/50";
 const chipClass = (on: boolean) => `${chipBase} ${on ? "border-brand-600 bg-brand-50" : "border-stone-300 bg-white hover:border-ink"}`;
 const panelSelect =
   "w-full h-11 rounded-xl border border-stone-300 bg-white px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500/40";
@@ -195,7 +195,7 @@ function BrowseCars() {
           Open to swaps
         </button>
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-[13px] sm:text-[15px] text-stone-500" aria-hidden>Sort</span>
+          <span className="text-[13px] sm:text-[14px] text-stone-500" aria-hidden>Sort</span>
           <ChipSelect
             label="Sort"
             value={sort}
