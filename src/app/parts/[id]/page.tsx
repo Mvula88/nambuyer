@@ -3,7 +3,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Check, MessageCircle, Phone, ShieldAlert, Wrench } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MessageCircle, Phone, ShieldAlert, Wrench } from "lucide-react";
+import PhotoViewer, { arrowButtonClass, useSwipe } from "@/components/PhotoViewer";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PhotoUploader from "@/components/PhotoUploader";
@@ -42,6 +43,7 @@ function PartsDetail() {
   const [listing, setListing] = useState<Row | null>(null);
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const [hasCheck, setHasCheck] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -73,6 +75,17 @@ function PartsDetail() {
   }, [load]);
 
   const isSeller = !!user && listing?.seller_id === user.id;
+  const photoCount = listing?.parts_photos.length ?? 0;
+  const prevPhoto = () => photoCount && setActive((i) => (i - 1 + photoCount) % photoCount);
+  const nextPhoto = () => photoCount && setActive((i) => (i + 1) % photoCount);
+  const mainSwipe = useSwipe(prevPhoto, nextPhoto);
+  // Keep the chosen thumbnail in view by scrolling the strip sideways (never the page)
+  const thumbs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = thumbs.current;
+    const el = row?.children[active] as HTMLElement | undefined;
+    if (row && el) row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
+  }, [active]);
 
   // The seller sees a reminder if the car check photo never arrived
   useEffect(() => {
@@ -221,15 +234,39 @@ function PartsDetail() {
 
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
           <div className="lg:col-span-3 space-y-3">
-            <div className="aspect-[4/3] bg-stone-100 rounded-xl overflow-hidden">
+            <div className="relative aspect-[4/3] bg-stone-100 rounded-xl overflow-hidden" {...mainSwipe}>
               {photos[active] ? (
-                <img src={photos[active].photo_url} alt={title} className="w-full h-full object-cover" />
+                <button type="button" onClick={() => setViewerOpen(true)} aria-label="Open photos full screen" className="block w-full h-full cursor-zoom-in">
+                  <img src={photos[active].photo_url} alt={title} className="w-full h-full object-contain" draggable={false} />
+                </button>
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">No photo</div>
               )}
+              {photos.length > 1 && (
+                <>
+                  <button type="button" onClick={prevPhoto} aria-label="Previous photo" className={`${arrowButtonClass} left-2 sm:left-3`}>
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button type="button" onClick={nextPhoto} aria-label="Next photo" className={`${arrowButtonClass} right-2 sm:right-3`}>
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                  <span className="absolute bottom-3 right-3 bg-black/55 text-white text-xs font-medium px-2 py-1 rounded">
+                    {active + 1} / {photos.length}
+                  </span>
+                </>
+              )}
             </div>
+            {viewerOpen && photos.length > 0 && (
+              <PhotoViewer
+                photos={photos.map((p) => p.photo_url)}
+                index={active}
+                onIndexChange={setActive}
+                onClose={() => setViewerOpen(false)}
+                alt={title}
+              />
+            )}
             {photos.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div ref={thumbs} className="relative flex gap-2 overflow-x-auto pb-1">
                 {photos.map((p, i) => (
                   <button
                     key={p.id}
