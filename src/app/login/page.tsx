@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase-client";
 import { friendlyAuthError } from "@/lib/authErrors";
 import { toast } from "sonner";
 import { safeNext } from "@/lib/utils";
-import { rememberAccount } from "@/lib/accountMemory";
+import { rememberAccount, useFillPassedEmail } from "@/lib/accountMemory";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
 
@@ -17,6 +17,7 @@ function LoginForm() {
   const asSeller = searchParams.get("as") === "seller";
   const next = safeNext(searchParams.get("next"), "/cars");
   const [email, setEmail] = useState("");
+  useFillPassedEmail(setEmail);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const captcha = useCaptcha();

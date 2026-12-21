@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase-client";
 import { friendlyAuthError } from "@/lib/authErrors";
 import { toast } from "sonner";
 import { namibianTowns, safeNext } from "@/lib/utils";
-import { rememberAccount } from "@/lib/accountMemory";
+import { passEmail, rememberAccount } from "@/lib/accountMemory";
 import { getFirstTouch } from "@/lib/tracking";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
@@ -23,6 +23,7 @@ function SignupForm() {
   const [form, setForm] = useState({ full_name: "", phone: "", location: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [existingAccount, setExistingAccount] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const captcha = useCaptcha();
 
@@ -68,6 +69,17 @@ function SignupForm() {
     }
 
     rememberAccount();
+
+    // The email already has a confirmed account: Supabase sends no email and returns a user with no
+    // identities (it doesn't say so outright, to keep emails private). Send them to log in instead.
+    if (data.user && data.user.identities?.length === 0) {
+      passEmail(form.email);
+      captcha.reset();
+      setExistingAccount(true);
+      setLoading(false);
+      return;
+    }
+
     trackPixel("CompleteRegistration", { content_name: asSeller ? "seller" : "buyer" });
 
     // If email confirmation is switched on in Supabase there is no session yet
@@ -80,6 +92,33 @@ function SignupForm() {
     router.push(next);
     router.refresh();
   };
+
+  if (existingAccount) {
+    return (
+      <AuthCard title="You already have an account" subtitle={`${form.email.trim()} is already registered on NamBuyer.`}>
+        <div className="space-y-4">
+          <p className="text-sm text-stone-600 text-center">
+            No need to sign up again. Log in with this email and your password.
+          </p>
+          <Link href={`/login?${new URLSearchParams({ next, ...(asSeller ? { as: "seller" } : {}) })}`} className={`${authButtonClass} block text-center`}>
+            Log in
+          </Link>
+          <p className="text-sm text-stone-600 text-center">
+            Forgot your password?{" "}
+            <Link href="/forgot-password" className="text-brand-600 font-medium">
+              Set a new one
+            </Link>
+          </p>
+          <p className="text-sm text-stone-500 text-center">
+            Not your email?{" "}
+            <button type="button" onClick={() => setExistingAccount(false)} className="text-brand-600 font-medium">
+              Go back
+            </button>
+          </p>
+        </div>
+      </AuthCard>
+    );
+  }
 
   if (checkEmail) {
     return (

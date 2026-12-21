@@ -7,9 +7,11 @@ import { friendlyAuthError } from "@/lib/authErrors";
 import { toast } from "sonner";
 import AuthCard, { authButtonClass, authInputClass, authLabelClass } from "@/components/AuthCard";
 import { useCaptcha } from "@/components/Captcha";
+import { useFillPassedEmail } from "@/lib/accountMemory";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  useFillPassedEmail(setEmail);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const captcha = useCaptcha();
