@@ -195,7 +195,7 @@ export default function Navbar() {
   const menuLinks = (
     <>
       <Link href="/cars" className={menuItem}>Browse cars</Link>
-      {showParts && <Link href="/parts" className={menuItem}>Car parts</Link>}
+      {showParts && <Link href="/parts" className={`${menuItem} lg:hidden`}>Car parts</Link>}
       {user ? (
         <>
           <Link href="/messages" className={menuItem}>Messages {badge(unread)}</Link>
@@ -231,6 +231,14 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-1">
+            {showParts && (
+              <Link
+                href="/parts"
+                className={`hidden lg:inline-flex px-4 py-3 rounded-full text-[15px] font-semibold text-ink hover:bg-stone-100 transition-colors ${isActive("/parts") ? "bg-stone-100" : ""}`}
+              >
+                Car parts
+              </Link>
+            )}
             <Link
               href="/sell"
               className={`px-4 py-3 rounded-full text-[15px] font-semibold text-ink hover:bg-stone-100 transition-colors ${isActive("/sell") ? "bg-stone-100" : ""}`}
