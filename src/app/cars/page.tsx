@@ -23,43 +23,10 @@ const bodyPlural: Record<BodyType, string> = {
 
 const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
 
-const chipBase =
-  "h-9 sm:h-10 rounded-full border px-3.5 sm:px-4 text-[13px] sm:text-[14px] font-medium text-ink whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 has-[:focus-visible]:ring-2 focus-visible:ring-brand-500/50 has-[:focus-visible]:ring-brand-500/50";
-const chipClass = (on: boolean) => `${chipBase} ${on ? "border-brand-600 bg-brand-50" : "border-stone-300 bg-white hover:border-ink"}`;
-const panelSelect =
-  "w-full h-11 rounded-xl border border-stone-300 bg-white px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500/40";
-
-type Choice = { value: string; label: string };
-
-/**
- * A filter button that opens the phone's own list of choices. The label is small,
- * but the real select on top of it keeps 16px text so iPhones don't zoom in on tap.
- */
-function ChipSelect({ label, value, choices, onChange, className }: {
-  label: string;
-  value: string;
-  choices: Choice[];
-  onChange: (value: string) => void;
-  className: string;
-}) {
-  const shown = choices.find((c) => c.value === value)?.label ?? choices[0].label;
-  return (
-    <div className={`relative inline-flex items-center gap-1.5 ${className}`}>
-      <span aria-hidden>{shown}</span>
-      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-stone-500" aria-hidden />
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
-      >
-        {choices.map((c) => (
-          <option key={c.value} value={c.value}>{c.label}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
+// Same look as the Parts page filters. 16px on phones so iPhones don't zoom in when tapped.
+const filterClass =
+  "w-full min-w-0 bg-white border border-stone-200 rounded-lg px-3 py-2.5 text-base sm:text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/40";
+const checkClass = "flex items-center gap-2 cursor-pointer text-sm text-stone-700";
 
 function BrowseCars() {
   const params = useSearchParams();
@@ -93,7 +60,7 @@ function BrowseCars() {
     router.replace(`${pathname}${next.toString() ? `?${next}` : ""}`, { scroll: false });
   };
 
-  const moreCount = [natis, saleType, condition, hideWriteoffs, showSold].filter(Boolean).length;
+  const moreCount = [natis, saleType, hideWriteoffs, showSold].filter(Boolean).length;
   const anyFilter = [q, make, condition, body, natis, saleType, location, maxPrice, dealsOnly, swapOnly, showSold, hideWriteoffs].some(Boolean);
 
   useEffect(() => {
@@ -143,116 +110,94 @@ function BrowseCars() {
 
   return (
     <main className="max-w-[1320px] mx-auto px-4 sm:px-6 pt-5 pb-16 sm:pb-20">
-      {/* Filter buttons */}
-      <div className="flex sm:flex-wrap items-center gap-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 pb-5 overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 border-b border-stone-200">
-        <button
-          type="button"
-          onClick={() => setMoreOpen((o) => !o)}
-          aria-expanded={moreOpen}
-          className={`${chipClass(moreCount > 0)} inline-flex items-center gap-1.5 sm:gap-2 rounded-xl font-semibold`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          Filters{moreCount ? ` (${moreCount})` : ""}
-        </button>
-        <ChipSelect
-          label="Make"
-          value={make}
-          onChange={(v) => setParam("make", v)}
-          className={chipClass(!!make)}
-          choices={[{ value: "", label: "Any make" }, ...carMakes.map((m) => ({ value: m, label: m }))]}
-        />
-        <ChipSelect
-          label="Body type"
-          value={body}
-          onChange={(v) => setParam("body", v)}
-          className={chipClass(!!body)}
-          choices={[
-            { value: "", label: "Any body type" },
-            ...(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => ({ value: b, label: bodyTypeLabels[b] })),
-          ]}
-        />
-        <ChipSelect
-          label="Max price"
-          value={maxPrice}
-          onChange={(v) => setParam("max", v)}
-          className={chipClass(!!maxPrice)}
-          choices={[
-            { value: "", label: "Any price" },
-            ...priceSteps.map((p) => ({ value: String(p), label: `Up to N$${p.toLocaleString("en-US")}` })),
-          ]}
-        />
-        <ChipSelect
-          label="Town"
-          value={location}
-          onChange={(v) => setParam("location", v)}
-          className={chipClass(!!location)}
-          choices={[{ value: "", label: "All of Namibia" }, ...namibianTowns.map((t) => ({ value: t, label: t }))]}
-        />
-        <button type="button" aria-pressed={dealsOnly} onClick={() => setParam("deals", dealsOnly ? "" : "1")} className={chipClass(dealsOnly)}>
-          Below market
-        </button>
-        <button type="button" aria-pressed={swapOnly} onClick={() => setParam("swap", swapOnly ? "" : "1")} className={chipClass(swapOnly)}>
-          Open to swaps
-        </button>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-[13px] sm:text-[14px] text-stone-500" aria-hidden>Sort</span>
-          <ChipSelect
-            label="Sort"
-            value={sort}
-            onChange={(v) => setParam("sort", v === "newest" ? "" : v)}
-            className={`${chipBase} rounded-xl border-stone-300 bg-white font-semibold`}
-            choices={[
-              { value: "newest", label: "Newest first" },
-              { value: "discount", label: "Biggest discount" },
-              { value: "price_asc", label: "Lowest price" },
-              { value: "price_desc", label: "Highest price" },
-            ]}
-          />
+      {/* Filters */}
+      <div className="bg-stone-50 border border-stone-200 rounded-xl p-3 sm:p-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <select value={make} onChange={(e) => setParam("make", e.target.value)} className={filterClass} aria-label="Make">
+            <option value="">Any make</option>
+            {carMakes.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+          <select value={body} onChange={(e) => setParam("body", e.target.value)} className={filterClass} aria-label="Body type">
+            <option value="">Any body type</option>
+            {(Object.keys(bodyTypeLabels) as BodyType[]).map((b) => (
+              <option key={b} value={b}>{bodyTypeLabels[b]}</option>
+            ))}
+          </select>
+          <select value={maxPrice} onChange={(e) => setParam("max", e.target.value)} className={filterClass} aria-label="Max price">
+            <option value="">Any price</option>
+            {priceSteps.map((p) => (
+              <option key={p} value={String(p)}>Up to N${p.toLocaleString("en-US")}</option>
+            ))}
+          </select>
+          <select value={location} onChange={(e) => setParam("location", e.target.value)} className={filterClass} aria-label="Town">
+            <option value="">All of Namibia</option>
+            {namibianTowns.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+          <select value={condition} onChange={(e) => setParam("type", e.target.value)} className={filterClass} aria-label="Condition">
+            <option value="">Any condition</option>
+            {conditionFilters.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
+          </select>
+          <select value={sort} onChange={(e) => setParam("sort", e.target.value === "newest" ? "" : e.target.value)} className={filterClass} aria-label="Sort">
+            <option value="newest">Newest first</option>
+            <option value="discount">Biggest discount</option>
+            <option value="price_asc">Lowest price</option>
+            <option value="price_desc">Highest price</option>
+          </select>
         </div>
-      </div>
 
-      {moreOpen && (
-        <div className="mt-4 rounded-2xl border border-stone-200 p-4 sm:p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="text-sm font-semibold text-ink">
-            Condition
-            <select value={condition} onChange={(e) => setParam("type", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
-              <option value="">Any condition</option>
-              {conditionFilters.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <label className={checkClass}>
+            <input type="checkbox" className="w-4 h-4 accent-brand-600" checked={dealsOnly} onChange={(e) => setParam("deals", e.target.checked ? "1" : "")} />
+            Below market
           </label>
-          <label className="text-sm font-semibold text-ink">
-            NaTIS status
-            <select value={natis} onChange={(e) => setParam("natis", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
-              <option value="">Any NaTIS status</option>
+          <label className={checkClass}>
+            <input type="checkbox" className="w-4 h-4 accent-brand-600" checked={swapOnly} onChange={(e) => setParam("swap", e.target.checked ? "1" : "")} />
+            Open to swaps
+          </label>
+          <button
+            type="button"
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-expanded={moreOpen}
+            className="ml-auto inline-flex items-center gap-1.5 text-sm font-semibold text-stone-700 hover:text-ink py-1"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            More filters{moreCount ? ` (${moreCount})` : ""}
+            <ChevronDown className={`w-4 h-4 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+
+        {moreOpen && (
+          <div className="mt-3 pt-3 border-t border-stone-200 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <select value={natis} onChange={(e) => setParam("natis", e.target.value)} className={filterClass} aria-label="NaTIS status">
+              <option value="">Any NaTIS</option>
               {(Object.keys(natisLabels) as NatisStatus[])
                 .filter((n) => n !== "unknown")
                 .map((n) => (
                   <option key={n} value={n}>{natisLabels[n].label}</option>
                 ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold text-ink">
-            How it&apos;s sold
-            <select value={saleType} onChange={(e) => setParam("sale", e.target.value)} className={`${panelSelect} mt-1.5 font-normal`}>
-              <option value="">Offers & auctions</option>
+            <select value={saleType} onChange={(e) => setParam("sale", e.target.value)} className={filterClass} aria-label="How it's sold">
+              <option value="">Any sale type</option>
               <option value="offers">Offers only</option>
               <option value="auction">Auctions only</option>
             </select>
-          </label>
-          <div className="flex flex-col justify-end gap-2 text-[15px] text-ink">
-            <label className="flex items-center gap-2.5 cursor-pointer min-h-8">
-              <input type="checkbox" className="w-[18px] h-[18px] accent-brand-600" checked={hideWriteoffs} onChange={(e) => setParam("nowriteoff", e.target.checked ? "1" : "")} />
+            <label className={`${checkClass} md:col-span-1`}>
+              <input type="checkbox" className="w-4 h-4 accent-brand-600" checked={hideWriteoffs} onChange={(e) => setParam("nowriteoff", e.target.checked ? "1" : "")} />
               Hide write-offs
             </label>
-            <label className="flex items-center gap-2.5 cursor-pointer min-h-8">
-              <input type="checkbox" className="w-[18px] h-[18px] accent-brand-600" checked={showSold} onChange={(e) => setParam("sold", e.target.checked ? "1" : "")} />
+            <label className={checkClass}>
+              <input type="checkbox" className="w-4 h-4 accent-brand-600" checked={showSold} onChange={(e) => setParam("sold", e.target.checked ? "1" : "")} />
               Show sold cars
             </label>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-6 mb-5">
         <div>
