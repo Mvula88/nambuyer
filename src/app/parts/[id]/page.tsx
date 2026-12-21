@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Check, MessageCircle, Phone, ShieldAlert, Wrench } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PhotoUploader from "@/components/PhotoUploader";
+import SortablePhotoGrid from "@/components/SortablePhotoGrid";
 import DocPicker from "@/components/DocPicker";
 import { CarCheckHelp } from "@/components/CarDocumentsHelp";
 import { createClient } from "@/lib/supabase-client";
@@ -48,13 +49,18 @@ function PartsDetail() {
   const [newCheck, setNewCheck] = useState<File[]>([]);
   const [priceDraft, setPriceDraft] = useState<Record<string, string>>({});
 
+  // Bumped by every load and every photo reorder, so a slow older load can't undo a newer change
+  const loadSeq = useRef(0);
+
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     const supabase = createClient();
     const { data } = await supabase
       .from("parts_listings")
       .select("*, parts_items(*), parts_photos(*), seller:profiles!parts_listings_seller_id_fkey(full_name)")
       .eq("id", id)
       .maybeSingle();
+    if (seq !== loadSeq.current) return;
     setListing(data as Row | null);
     setLoading(false);
   }, [id]);
@@ -156,6 +162,33 @@ function PartsDetail() {
       setNewPhotos([]);
       if (failed) throw new Error(`${failed} photo${failed === 1 ? "" : "s"} could not be uploaded. Please try again.`);
     }, "Photos added.");
+
+  // Shows the new order straight away, then saves it. The first photo is the cover.
+  const reorderPhotos = async (ids: string[]) => {
+    const byId = new Map(listing.parts_photos.map((p) => [p.id, p]));
+    loadSeq.current++;
+    setListing({ ...listing, parts_photos: ids.map((pid, i) => ({ ...byId.get(pid)!, position: i })) });
+    setActive(0);
+    setError("");
+    setNotice("");
+    const { error } = await createClient().rpc("reorder_parts_photos", { p_listing: listing.id, p_photo_ids: ids });
+    if (error) {
+      setError(errorMessage(error));
+      await load();
+    } else setNotice("Photo order saved.");
+  };
+
+  const removePhoto = (photoId: string) => {
+    const photo = photos.find((p) => p.id === photoId);
+    if (!photo || !window.confirm("Remove this photo from your listing?")) return;
+    run(async () => {
+      const supabase = createClient();
+      const { error } = await supabase.from("parts_photos").delete().eq("id", photo.id);
+      if (error) throw error;
+      await supabase.storage.from("car-photos").remove([photo.photo_path]);
+      setActive(0);
+    }, "Photo removed.");
+  };
 
   const addCheck = () =>
     run(async () => {
@@ -405,6 +438,24 @@ function PartsDetail() {
                     {busy ? "Sending..." : "Send car check photo"}
                   </button>
                 )}
+              </div>
+            )}
+
+            {canManage && photos.length > 1 && (
+              <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-3">
+                <div>
+                  <p className="text-sm font-semibold text-stone-900">Your photos</p>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Drag to change the order (on a phone, press and hold first). Tap the ☆ star to make a photo the cover, or × to remove one. Changes save straight away.
+                  </p>
+                </div>
+                <SortablePhotoGrid
+                  photos={photos.map((p) => ({ id: p.id, src: p.photo_url }))}
+                  onReorder={reorderPhotos}
+                  onRemove={removePhoto}
+                  disabled={busy}
+                  className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2"
+                />
               </div>
             )}
 
