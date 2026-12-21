@@ -52,7 +52,7 @@ export default function ListingCard({ listing }: { listing: ListingWithPhotos })
   return (
     <div className="group relative">
       <Link href={`/cars/${listing.id}`} className="block">
-        <div className="relative aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100">
+        <div className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100">
           {photo ? (
             <img
               src={photo.photo_url}
