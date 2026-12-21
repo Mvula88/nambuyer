@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PartsCard from "@/components/PartsCard";
+import { cardGridClass } from "@/components/ListingCard";
 import { createClient } from "@/lib/supabase-client";
 import { useAuth } from "@/lib/useAuth";
 import { carMakes, namibianTowns } from "@/lib/utils";
@@ -174,7 +175,7 @@ function PartsSearch() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <div className={cardGridClass}>
             {results.map((l) => (
               <PartsCard key={l.id} listing={l} part={part || undefined} />
             ))}

@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { Wrench } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { partConditionLabels, partsTitle } from "@/lib/parts";
 import { PartsListingFull } from "@/types";
 
-/** A stripping car or single part in the Parts search results. `part` highlights the part the buyer searched for. */
+/**
+ * A stripping car or single part in the Parts search results, in the same style as the car cards.
+ * `part` highlights the part the buyer searched for.
+ */
 export default function PartsCard({ listing, part }: { listing: PartsListingFull; part?: string }) {
   const photo = [...(listing.parts_photos || [])].sort((a, b) => a.position - b.position)[0];
   const items = [...(listing.parts_items || [])].sort((a, b) => a.position - b.position);
@@ -12,53 +14,58 @@ export default function PartsCard({ listing, part }: { listing: PartsListingFull
   const match = part ? available.find((i) => i.part_key === part) : undefined;
   const stripping = listing.kind === "stripping";
   const title = partsTitle(listing, items);
+  const facts = stripping
+    ? [listing.engine, listing.transmission === "automatic" ? "Auto" : listing.transmission === "manual" ? "Manual" : null]
+    : [listing.part_condition ? partConditionLabels[listing.part_condition] : null];
 
   return (
-    <Link
-      href={`/parts/${listing.id}`}
-      className="group block bg-white rounded-xl border border-stone-200 hover:border-stone-300 overflow-hidden hover:shadow-sm transition-all"
-    >
-      <div className="relative aspect-[4/3] bg-stone-100">
+    <Link href={`/parts/${listing.id}`} className="group block">
+      <div className="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100">
         {photo ? (
-          <img src={photo.photo_url} alt={title} className="w-full h-full object-cover" />
+          <img
+            src={photo.photo_url}
+            alt={title}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">No photo</div>
+          <div className="w-full h-full flex items-center justify-center text-stone-400 text-sm">No photo</div>
         )}
-        <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
-          {stripping ? (
-            <span className="bg-stone-900 text-lime-300 text-[11px] font-semibold px-2 py-0.5 rounded inline-flex items-center gap-1">
-              <Wrench className="w-3 h-3" />
-              Stripping for parts
-            </span>
-          ) : (
-            <span className="bg-white/95 text-stone-800 text-[11px] font-semibold px-2 py-0.5 rounded">Single part</span>
-          )}
-        </div>
+        <span
+          className={`absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-w-[calc(100%-1.25rem)] truncate text-xs sm:text-[13px] font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shadow-sm ${
+            stripping ? "bg-ink text-white" : "bg-white text-ink"
+          }`}
+        >
+          {stripping ? "Stripping for parts" : "Single part"}
+        </span>
       </div>
 
-      <div className="p-4">
-        <h3 className="font-semibold text-stone-900 truncate">{title}</h3>
-        <p className="text-xs text-stone-500 mt-0.5 truncate">
-          {stripping
-            ? [listing.engine, listing.transmission, listing.location].filter(Boolean).join(" · ")
-            : [listing.part_condition ? partConditionLabels[listing.part_condition] : null, listing.location].filter(Boolean).join(" · ")}
-        </p>
-
-        <div className="mt-3">
-          {match ? (
-            <p className="text-sm font-semibold text-brand-700">
-              {match.label} available{match.price != null ? ` · ${formatCurrency(match.price)}` : " · ask for a quote"}
-            </p>
-          ) : stripping ? (
-            <p className="text-sm text-stone-700">
-              <span className="font-semibold">{available.length}</span> part{available.length === 1 ? "" : "s"} available
-            </p>
-          ) : (
-            <p className="font-display text-lg font-bold text-stone-900 tabular-nums">
-              {items[0]?.price != null ? formatCurrency(items[0].price) : <span className="text-sm font-semibold">Ask for a quote</span>}
-            </p>
-          )}
+      <div className="mt-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-[15px] sm:text-base font-bold text-ink truncate">{title}</h3>
+          <span className="hidden sm:inline shrink-0 text-sm text-stone-500">{listing.location}</span>
         </div>
+        <p className="sm:hidden mt-0.5 text-sm text-stone-500 truncate">{listing.location}</p>
+        {facts.some(Boolean) && <p className="mt-0.5 text-sm sm:text-[15px] text-stone-500 truncate">{facts.filter(Boolean).join(" · ")}</p>}
+        {match ? (
+          <p className="mt-1.5 text-[15px] text-ink truncate">
+            <span className="font-bold">{match.label}</span>{" "}
+            <span className="text-stone-500">· {match.price != null ? formatCurrency(match.price) : "ask for a quote"}</span>
+          </p>
+        ) : stripping ? (
+          <p className="mt-1.5 text-[15px] text-ink">
+            <span className="font-bold tabular-nums">{available.length}</span>{" "}
+            <span className="text-stone-500">part{available.length === 1 ? "" : "s"} available</span>
+          </p>
+        ) : (
+          <p className="mt-1.5 text-ink">
+            {items[0]?.price != null ? (
+              <span className="font-bold tabular-nums">{formatCurrency(items[0].price)}</span>
+            ) : (
+              <span className="text-[15px] text-stone-500">Ask for a quote</span>
+            )}
+          </p>
+        )}
       </div>
     </Link>
   );
