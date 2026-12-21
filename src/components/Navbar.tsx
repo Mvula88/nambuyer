@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/useAuth";
 import { signOutToHome } from "@/lib/signOut";
 import { usePartsLive } from "@/lib/usePartsLive";
 import { conditionFilters } from "@/lib/utils";
+import HolidayBanner, { holidayBannerHeight, useHolidayBanner } from "@/components/HolidayBanner";
 
 const priceSteps = [20000, 50000, 100000, 150000, 250000, 400000];
 
@@ -180,6 +181,8 @@ export default function Navbar() {
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
   // The Parts link appears once the Parts page has enough listings (admins see it straight away)
   const showParts = partsLive || !!profile?.is_admin || isActive("/parts");
+  // Not on the sell form: the banner only points there
+  const banner = useHolidayBanner(isActive("/sell"));
   // Home and Browse cars show the search bar on phones too
   const mobileSearch = pathname === "/" || pathname === "/cars";
   const menuItem = "flex items-center justify-between px-4 py-3 text-[15px] text-ink hover:bg-stone-100 transition-colors";
@@ -217,7 +220,9 @@ export default function Navbar() {
   );
 
   return (
+    <>
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-stone-200">
+      {banner && <HolidayBanner />}
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between gap-4 h-16 md:h-20">
           <Link href={user ? "/cars" : "/"} className="flex items-center shrink-0">
@@ -313,12 +318,12 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div
           aria-hidden
-          className="md:hidden fixed inset-x-0 top-16 bottom-0 bg-ink/40"
+          className={`md:hidden fixed inset-x-0 bottom-0 bg-ink/40 ${banner ? "top-[116px] sm:top-[104px]" : "top-16"}`}
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
       {mobileMenuOpen && (
-        <div className="md:hidden relative bg-white border-t border-stone-200 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
+        <div className={`md:hidden relative bg-white border-t border-stone-200 shadow-lg ${banner ? "max-h-[calc(100dvh-116px)] sm:max-h-[calc(100dvh-104px)]" : "max-h-[calc(100dvh-4rem)]"} overflow-y-auto overscroll-contain`}>
           <div
             className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-0.5"
             onClick={() => setMobileMenuOpen(false)}
@@ -351,5 +356,8 @@ export default function Navbar() {
         </div>
       )}
     </nav>
+    {/* Keeps the page below the fixed header from sliding under the banner */}
+    {banner && <div aria-hidden className={holidayBannerHeight} />}
+    </>
   );
 }
